@@ -102,7 +102,7 @@ const SLIDES = [
       // Generated scene. TODO: check the display-strip pill and card proportions against a real unit.
       <div className="relative h-full">
         <img src="/flow/hero-desk.jpg" alt="Thread One on a wooden desk beside a coffee cup and an open notebook" width="1200" height="1200" loading="lazy" className="h-full w-full object-cover" />
-        <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-[#ef4e44] px-3 py-1 text-xs font-semibold text-white"><span className="h-2 w-2 animate-pulse rounded-full bg-white" />Recording · 00:42:18</div>
+        <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-[#ef4e44] px-3 py-1 text-xs font-semibold text-[#21200b]"><span className="h-2 w-2 animate-pulse rounded-full bg-[#21200b]" />Recording · 00:42:18</div>
       </div>) },
   { id: "transcript", label: "Transcription", Icon: FileText, description: "A full transcript with audio playback. Words you can replay.",
     render: () => (
