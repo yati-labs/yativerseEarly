@@ -234,15 +234,15 @@ export default function YatiFlow() {
       <SEO raw title={FLOW_SEO.title} description={FLOW_SEO.description} image={FLOW_SEO.image} path={FLOW_PATH} />
 
       <header className="sticky top-0 z-30 px-3 pt-3">
-        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between rounded-full border border-[#21200b]/[0.06] bg-[#f7f3f0]/85 pl-3 pr-2 backdrop-blur-md">
-          <Link to="/" aria-label="yAtIverse home"><img src="/logo.jpeg" alt="yAtIverse" width="44" height="44" className="h-11 w-11 rounded-full object-contain" /></Link>
+        <div className="mx-auto flex h-14 md:h-16 max-w-[1320px] items-center justify-between rounded-full border border-[#21200b]/[0.06] bg-[#f7f3f0]/85 pl-3 pr-2 backdrop-blur-md">
+          <Link to="/" aria-label="yAtIverse home"><img src="/logo.jpeg" alt="yAtIverse" width="44" height="44" className="h-10 w-10 md:h-11 md:w-11 rounded-full object-contain" /></Link>
           <nav aria-label="Page" className="hidden items-center gap-7 text-sm font-medium md:flex">
             <a href="#features" className="opacity-70 hover:opacity-100">Features</a>
             <a href="#models" className="opacity-70 hover:opacity-100">Models</a>
             <a href="#integrations" className="opacity-70 hover:opacity-100">Integrations</a>
             <a href="#faq" className="opacity-70 hover:opacity-100">FAQ</a>
           </nav>
-          <button onClick={() => openModal("header")} className={`${btnDark} !px-5 !py-2.5 text-sm`}>Get early access</button>
+          <button onClick={() => openModal("header")} className={`${btnDark} !px-5 !py-2.5 text-sm ${showBar ? "max-sm:invisible" : ""}`}>Get early access</button>
         </div>
       </header>
 
@@ -266,7 +266,7 @@ export default function YatiFlow() {
 
         {/* Featured duo */}
         <section className={`${wrapX} pt-6`}>
-          <R className="grid items-center gap-10 overflow-hidden rounded-[2rem] p-8 md:grid-cols-[1fr_1.1fr] md:rounded-[3rem] md:p-16" style={{ background: C.yellow }}>
+          <R className="grid items-center gap-8 overflow-hidden rounded-[2rem] p-6 md:gap-10 md:grid-cols-[1fr_1.1fr] md:rounded-[3rem] md:p-16" style={{ background: C.yellow }}>
             <div>
               <Pill className="!bg-[#21200b]/10">Early access</Pill>
               <h2 className="dsp t-display mt-6 font-bold">Thread One. Thread Max.</h2>
@@ -283,27 +283,27 @@ export default function YatiFlow() {
         </section>
 
         {/* Statement */}
-        <section className={`${wrapX} py-24 md:py-36`}>
+        <section className={`${wrapX} py-16 md:py-36`}>
           <ScrollReveal className="dsp t-2 mx-auto max-w-5xl text-center font-semibold !leading-[1.08]"
             text="yAtI Flow listens so you don't have to take notes. It captures the conversation, pulls out what mattered, and drafts the follow-up. You review, you approve, and nothing goes out without you." />
         </section>
 
         {/* Benefits */}
         <section className={wrapX}>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
             {BENEFITS.map(([I, big, small], i) => (
-              <R key={big} delay={i * 0.06} className="rounded-[2rem] bg-white p-8">
-                <I size={26} aria-hidden="true" />
-                <p className="dsp t-3 mt-10 font-bold">{big}</p>
-                <p className="mt-2 opacity-65">{small}</p>
+              <R key={big} delay={i * 0.06} className="flex items-start gap-4 rounded-[1.5rem] bg-white p-5 md:block md:rounded-[2rem] md:p-8">
+                <I size={26} className="mt-1 shrink-0" aria-hidden="true" />
+                <div><p className="dsp t-3 font-bold md:mt-10">{big}</p>
+                <p className="mt-1 opacity-70 md:mt-2">{small}</p></div>
               </R>
             ))}
           </div>
         </section>
 
         {/* Feature carousel */}
-        <section id="features" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
-          <R className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <section id="features" className={`${wrapX} scroll-mt-24 pt-16 md:pt-36`}>
+          <R className="mb-8 md:mb-10 flex flex-wrap items-end justify-between gap-6">
             <h2 className="dsp t-1 max-w-[12ch] font-bold">Understand more. Do more.</h2>
             <p className="max-w-sm text-lg opacity-65">From the moment you hit record to the follow-up in their inbox.</p>
           </R>
@@ -311,9 +311,9 @@ export default function YatiFlow() {
         </section>
 
         {/* Comparison */}
-        <section className={`${wrapX} pt-24 md:pt-36`}>
+        <section className={`${wrapX} pt-16 md:pt-36`}>
           <R><p className={eyebrow}>The difference</p><h2 className="dsp t-1 mt-4 max-w-[16ch] font-bold">Not just another AI voice recorder.</h2></R>
-          <div className="mt-12 grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
+          <div className="mt-8 md:mt-12 grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
             <R className="rounded-[2rem] bg-[#ededf1] p-8 md:p-10">
               <h3 className="text-lg font-semibold opacity-75">A typical AI recorder</h3>
               <ul className="mt-6 space-y-3.5 opacity-75">{COMPARE_BASE.map((c) => <li key={c} className="flex gap-3"><Minus size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{c}</li>)}</ul>
@@ -326,42 +326,44 @@ export default function YatiFlow() {
         </section>
 
         {/* Journey */}
-        <section id="journey" className="mt-24 bg-[#21200b] py-24 text-[#f7f3f0] md:mt-36 md:py-32">
+        <section id="journey" className="mt-16 bg-[#21200b] py-16 text-[#f7f3f0] md:mt-36 md:py-32">
           <div className={wrapX}>
             <R><p className="text-sm font-semibold opacity-75">From conversation to action</p><h2 className="dsp t-1 mt-4 font-bold">Say it once. Let it work.</h2></R>
-            <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+            <ol className="mt-8 grid grid-cols-3 gap-2 md:mt-14 md:gap-3 lg:grid-cols-6">
               {FLOW.map(([I, t], i) => {
                 const on = active === i && !reduce;
                 return (
-                  <li key={t} aria-current={on} className={`rounded-[1.5rem] p-5 transition duration-500 ${on ? "bg-[#ffd900] text-[#21200b]" : "bg-white/[0.06]"}`}>
+                  <li key={t} aria-current={on} className={`rounded-2xl p-3 transition duration-500 md:rounded-[1.5rem] md:p-5 ${on ? "bg-[#ffd900] text-[#21200b]" : "bg-white/[0.06]"}`}>
                     <span className="text-xs font-semibold opacity-75">0{i + 1}</span>
-                    <I size={24} className="mt-6" aria-hidden="true" /><p className="mt-3 font-semibold">{t}</p>
+                    <I size={22} className="mt-3 md:mt-6" aria-hidden="true" /><p className="mt-2 text-sm font-semibold leading-tight md:mt-3 md:text-base">{t}</p>
                   </li>
                 );
               })}
             </ol>
-            <p className="mt-8 min-h-[2rem] text-xl opacity-80" aria-live="off">{FLOW[active][2]}</p>
-            <div className="mt-20 grid gap-8 border-t border-white/10 pt-12 md:grid-cols-4">
-              {STEPS.map(([t, d], i) => (<div key={t}><span className="text-sm opacity-70">Step {i + 1}</span><h3 className="dsp mt-2 text-3xl font-bold">{t}</h3><p className="mt-2 opacity-65">{d}</p></div>))}
+            <p className="mt-6 min-h-[3.5rem] text-lg opacity-80 md:mt-8 md:min-h-[2rem] md:text-xl" aria-live="off">{FLOW[active][2]}</p>
+            <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 border-t border-white/10 pt-10 md:mt-20 md:grid-cols-4 md:gap-8 md:pt-12">
+              {STEPS.map(([t, d], i) => (<div key={t}><span className="text-sm opacity-70">Step {i + 1}</span><h3 className="dsp mt-2 text-2xl font-bold md:text-3xl">{t}</h3><p className="mt-2 text-sm opacity-75 md:text-base">{d}</p></div>))}
             </div>
-            <button onClick={() => openModal("how_it_works")} className="mt-12 inline-flex items-center gap-2 rounded-full bg-[#f7f3f0] px-7 py-3.5 font-semibold text-[#21200b] transition hover:bg-white">Get early access <ArrowRight size={16} aria-hidden="true" /></button>
+            <button onClick={() => openModal("how_it_works")} className="mt-10 md:mt-12 inline-flex items-center gap-2 rounded-full bg-[#f7f3f0] px-7 py-3.5 font-semibold text-[#21200b] transition hover:bg-white">Get early access <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
         </section>
 
         {/* Integrations */}
-        <section id="integrations" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
+        <section id="integrations" className={`${wrapX} scroll-mt-24 pt-16 md:pt-36`}>
           <R className="flex flex-wrap items-end justify-between gap-6">
             <h2 className="dsp t-1 max-w-[12ch] font-bold">Works where you work.</h2>
             <p className="max-w-sm text-lg opacity-65">Each connection is labeled with where it stands today.</p>
           </R>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 md:mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {INTEG.map(({ n, I, tag, b, d }, i) => (
-              <R key={n} delay={i * 0.05} className="flex flex-col rounded-[2rem] bg-white p-6">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: INTEG_TONE[i] }}><I size={26} aria-hidden="true" /></span>
-                <div className="mt-8 flex flex-wrap items-center gap-2"><h3 className="text-xl font-semibold">{n}</h3><Pill>{tag}</Pill></div>
+              <R key={n} delay={i * 0.05} className="flex flex-col rounded-[1.5rem] bg-white p-5 md:rounded-[2rem] md:p-6">
+                <div className="flex items-center gap-4 md:block">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl md:h-14 md:w-14" style={{ background: INTEG_TONE[i] }}><I size={24} aria-hidden="true" /></span>
+                  <div className="flex flex-wrap items-center gap-2 md:mt-8"><h3 className="text-xl font-semibold">{n}</h3><Pill>{tag}</Pill></div>
+                </div>
                 <p className="mt-2 opacity-70">{b}</p>
                 {open === n && <p className="mt-4 border-t border-[#21200b]/10 pt-4 text-sm leading-relaxed opacity-70">{d}</p>}
-                <button onClick={() => toggle(n)} aria-expanded={open === n} className="mt-auto flex items-center gap-1.5 pt-6 text-sm font-semibold">
+                <button onClick={() => toggle(n)} aria-expanded={open === n} className="mt-auto flex min-h-[44px] items-center gap-1.5 pt-3 text-sm font-semibold md:pt-6">
                   {open === n ? "Less" : "Details"}<ChevronDown size={16} className={`transition-transform ${open === n ? "rotate-180" : ""}`} aria-hidden="true" />
                 </button>
               </R>
@@ -370,15 +372,15 @@ export default function YatiFlow() {
         </section>
 
         {/* Models */}
-        <section id="models" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
+        <section id="models" className={`${wrapX} scroll-mt-24 pt-16 md:pt-36`}>
           <R><p className={eyebrow}>One family, two form factors</p><h2 className="dsp t-1 mt-4 font-bold">Choose how yAtI fits you.</h2></R>
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
+          <div className="mt-8 md:mt-12 grid gap-4 md:grid-cols-2">
             {MODELS.map((m, i) => (
               <R key={m.id} delay={i * 0.06} className="flex flex-col overflow-hidden rounded-[2rem] bg-white md:rounded-[2.5rem]">
-                <div className="flex h-80 items-center justify-center p-8 md:h-96" style={{ background: i === 0 ? C.violet : C.yellow }}>
+                <div className="flex h-64 items-center justify-center p-6 md:h-96 md:p-8" style={{ background: i === 0 ? C.violet : C.yellow }}>
                   <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" className="max-h-full w-auto rounded-2xl shadow-2xl shadow-black/20" />
                 </div>
-                <div className="flex flex-1 flex-col p-8">
+                <div className="flex flex-1 flex-col p-6 md:p-8">
                   <Pill className="self-start">{m.tag}</Pill>
                   <h3 className="dsp mt-4 text-4xl font-bold">{m.id}</h3>
                   <p className="mt-3 opacity-75">{m.d}</p><p className="mt-2 text-sm opacity-70">{m.fit}</p>
@@ -388,7 +390,14 @@ export default function YatiFlow() {
               </R>
             ))}
           </div>
-          <R className="mt-4 overflow-x-auto rounded-[2rem] bg-white">
+          <R className="mt-4 rounded-[1.5rem] bg-white p-5 sm:hidden">
+            <p className="text-sm font-semibold">Specifications</p>
+            <div className="mt-2 grid grid-cols-2 gap-x-4 border-b border-[#21200b]/10 pb-2 text-xs font-semibold opacity-75"><span>Thread One</span><span>Thread Max</span></div>
+            <dl className="divide-y divide-[#21200b]/[0.07]">{SPEC_ROWS.map(([k, a, b]) => (
+              <div key={k} className="py-3"><dt className="text-xs opacity-70">{k}</dt><dd className="mt-1 grid grid-cols-2 gap-x-4 text-sm"><span>{a}</span><span>{b}</span></dd></div>
+            ))}</dl>
+          </R>
+          <R className="mt-4 hidden overflow-x-auto rounded-[2rem] bg-white sm:block">
             <table className="w-full min-w-[560px] text-left text-sm">
               <caption className="sr-only">Thread One and Thread Max specifications</caption>
               <thead><tr className="border-b border-[#21200b]/10"><th scope="col" className="p-5 font-semibold opacity-70">Specification</th><th scope="col" className="p-5 font-semibold">Thread One</th><th scope="col" className="p-5 font-semibold">Thread Max</th></tr></thead>
@@ -398,20 +407,20 @@ export default function YatiFlow() {
         </section>
 
         {/* Uses */}
-        <section className={`${wrapX} pt-24 md:pt-36`}>
+        <section className={`${wrapX} pt-16 md:pt-36`}>
           <R><h2 className="dsp t-1 max-w-[18ch] font-bold">Built for people who live in conversations.</h2></R>
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 md:mt-12 grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
             {USES.map(([I, t, d], i) => (
-              <R key={t} delay={(i % 3) * 0.05} className="rounded-[2rem] border border-[#21200b]/10 p-7">
-                <I size={22} aria-hidden="true" /><h3 className="mt-8 text-xl font-semibold">{t}</h3><p className="mt-1.5 opacity-65">{d}</p>
+              <R key={t} delay={(i % 3) * 0.05} className="flex items-start gap-4 rounded-[1.5rem] border border-[#21200b]/10 p-5 md:block md:rounded-[2rem] md:p-7">
+                <I size={22} className="mt-0.5 shrink-0" aria-hidden="true" /><div><h3 className="text-lg font-semibold md:mt-8 md:text-xl">{t}</h3><p className="mt-1 opacity-70 md:mt-1.5">{d}</p></div>
               </R>
             ))}
           </div>
         </section>
 
         {/* Control */}
-        <section className={`${wrapX} pt-24 md:pt-36`}>
-          <R className="grid gap-10 rounded-[2rem] bg-[#21200b] p-8 text-[#f7f3f0] md:grid-cols-2 md:items-end md:rounded-[3rem] md:p-16">
+        <section className={`${wrapX} pt-16 md:pt-36`}>
+          <R className="grid gap-8 rounded-[2rem] bg-[#21200b] p-6 text-[#f7f3f0] md:gap-10 md:grid-cols-2 md:items-end md:rounded-[3rem] md:p-16">
             <div><ShieldCheck size={32} aria-hidden="true" /><h2 className="dsp t-2 mt-8 font-bold">Nothing goes out without you.</h2></div>
             <div className="space-y-4 text-lg opacity-75">
               <p>yAtI drafts. You review, edit and approve. Approved emails are sent from your own account.</p>
@@ -421,7 +430,7 @@ export default function YatiFlow() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
+        <section id="faq" className={`${wrapX} scroll-mt-24 pt-16 md:pt-36`}>
           <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
             <R><h2 className="dsp t-1 font-bold">Questions, answered.</h2></R>
             <div className="divide-y divide-[#21200b]/10 border-y border-[#21200b]/10">
@@ -436,10 +445,10 @@ export default function YatiFlow() {
         </section>
 
         {/* Final CTA */}
-        <section id="join" className={`${wrapX} pt-24 md:pt-36`}>
-          <div className="grid gap-10 rounded-[2rem] p-8 md:grid-cols-2 md:items-center md:rounded-[3rem] md:p-16" style={{ background: C.violet }}>
+        <section id="join" className={`${wrapX} pt-16 md:pt-36`}>
+          <div className="grid gap-8 rounded-[2rem] p-5 pt-8 md:grid-cols-2 md:items-center md:gap-10 md:rounded-[3rem] md:p-16" style={{ background: C.violet }}>
             <div><h2 className="dsp t-1 font-bold">Stop taking notes. Start getting things done.</h2><p className="mt-6 text-lg opacity-70">Free to join. No purchase required. We will email you when orders open.</p></div>
-            <div id="final-form" className="rounded-[1.75rem] bg-[#f7f3f0] p-7"><WaitlistForm tone="light" where="final" source={SOURCE} askPhone askConsent stacked cta="Get early access" model={model} onModelChange={setModel} {...formEvents} /></div>
+            <div id="final-form" className="rounded-[1.5rem] bg-[#f7f3f0] p-5 md:rounded-[1.75rem] md:p-7"><WaitlistForm tone="light" where="final" source={SOURCE} askPhone askConsent stacked cta="Get early access" model={model} onModelChange={setModel} {...formEvents} /></div>
           </div>
         </section>
       </main>
