@@ -99,11 +99,11 @@ const Line = ({ w = "100%", o = 0.12 }) => <div className="h-2.5 rounded-full" s
 const SLIDES = [
   { id: "capture", label: "Capture", Icon: Mic, description: "Record with a wearable capsule or a slim card. Never rely on memory.",
     render: () => (
-      <Screen dark>
-        <div className="flex items-center gap-2 self-start rounded-full bg-[#ef4e44] px-3 py-1 text-xs font-semibold"><span className="h-2 w-2 animate-pulse rounded-full bg-white" />Recording · 00:42:18</div>
-        <div className="flex flex-1 items-center justify-center"><img src="/flow/thread-max.jpg" alt="" className="max-h-[220px] w-auto rounded-2xl" loading="lazy" /></div>
-        <div className="flex items-end justify-center gap-1" aria-hidden="true">{[8, 14, 22, 12, 28, 18, 10, 24, 16, 8, 20, 12].map((h, i) => <span key={i} className="w-1.5 rounded-full bg-[#ffd900]" style={{ height: h }} />)}</div>
-      </Screen>) },
+      // Generated scene. TODO: check the display-strip pill and card proportions against a real unit.
+      <div className="relative h-full">
+        <img src="/flow/hero-desk.jpg" alt="Thread One on a wooden desk beside a coffee cup and an open notebook" width="1200" height="1200" loading="lazy" className="h-full w-full object-cover" />
+        <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-[#ef4e44] px-3 py-1 text-xs font-semibold text-white"><span className="h-2 w-2 animate-pulse rounded-full bg-white" />Recording · 00:42:18</div>
+      </div>) },
   { id: "transcript", label: "Transcription", Icon: FileText, description: "A full transcript with audio playback. Words you can replay.",
     render: () => (
       <Screen>
@@ -162,9 +162,6 @@ const SLIDES = [
         </div>
       </Screen>) },
 ];
-
-// Hero still until the new loop video exists. TODO: check the display-strip pill and card proportions against a real unit.
-const HERO_STILL = { src: "/flow/hero-desk.jpg", w: 1200, h: 1200, alt: "yAtI Flow Thread One recorder standing on a wooden desk beside a coffee cup and an open notebook" };
 
 const BENEFITS = [
   [Battery, "Up to 21 h", "of recording on Thread Max. About 18 h on Thread One."],
@@ -264,7 +261,7 @@ export default function YatiFlow() {
               <p className="mt-3 text-xs opacity-75">Free to join. No purchase required. Works with iPhone and Mac. Android is planned.</p>
             </R>
           </div>
-          <R delay={0.2}><FlowHeroMedia still={HERO_STILL} className="mx-auto aspect-square w-full max-w-[600px] overflow-hidden rounded-[2rem] bg-[#21200b] md:rounded-[3rem]" /></R>
+          <R delay={0.2}><FlowHeroMedia className="mx-auto aspect-square w-full max-w-[600px] overflow-hidden rounded-[2rem] bg-[#21200b] md:rounded-[3rem]" /></R>
         </section>
 
         {/* Featured duo */}

@@ -9,15 +9,7 @@ export const HERO_VIDEO = {
   poster: "/flow/hero-poster.jpg",
 };
 
-// `still` = { src, alt, w, h }: show that photo instead of the video (used by /yati-flow until its new loop exists).
-export default function FlowHeroMedia({ className = "", still }) {
-  if (still) {
-    return (
-      <div className={className}>
-        <img src={still.src} alt={still.alt} width={still.w} height={still.h} fetchpriority="high" decoding="async" className="h-full w-full object-cover" />
-      </div>
-    );
-  }
+export default function FlowHeroMedia({ className = "" }) {
   if (HERO_VIDEO.mp4) {
     return <HeroVideo className={className} poster={HERO_VIDEO.poster} mp4={HERO_VIDEO.mp4} webm={HERO_VIDEO.webm} />;
   }
