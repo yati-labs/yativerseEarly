@@ -3,10 +3,15 @@ import { getAttribution, track } from "../lib/tracking";
 import { joinWaitlist } from "../lib/api";
 
 const field = "w-full rounded-lg border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-brand-gold";
+const fieldLight = "w-full rounded-xl border border-[#21200b]/15 bg-white px-4 py-3 text-[#21200b] outline-none focus:border-[#21200b]";
 
 // Shared waitlist form. `source` tags each signup by campaign.
-// Optional: askPhone (device select), model + onModelChange (model select), askConsent (marketing checkbox).
-export default function WaitlistForm({ where, source, askPhone = false, model, onModelChange, askConsent = false, stacked = false, cta = "Join the waitlist", note, successText, onStart, onSuccess }) {
+// Optional: askPhone (device select), model + onModelChange (model select), askConsent (marketing checkbox),
+// tone="light" for light backgrounds.
+export default function WaitlistForm({ where, source, askPhone = false, model, onModelChange, askConsent = false, stacked = false, cta = "Join the waitlist", note, successText, onStart, onSuccess, tone = "dark" }) {
+  const light = tone === "light";
+  const fld = light ? fieldLight : field;
+  const sub = light ? "text-[#21200b]/60" : "text-white/65";
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
@@ -32,7 +37,7 @@ export default function WaitlistForm({ where, source, askPhone = false, model, o
 
   if (status === "success") {
     return (
-      <p role="status" className="rounded-xl border border-brand-teal/30 bg-brand-teal/10 p-4 text-white">
+      <p role="status" className={`rounded-xl border p-4 ${light ? "border-[#21200b]/15 bg-white text-[#21200b]" : "border-brand-teal/30 bg-brand-teal/10 text-white"}`}>
         {successText || "You are on the list. We will email you when orders open."}
       </p>
     );
@@ -50,37 +55,37 @@ export default function WaitlistForm({ where, source, askPhone = false, model, o
           <label className={stacked ? "mb-1.5 block text-sm" : "sr-only"} htmlFor={`email-${where}`}>Email address</label>
           <input id={`email-${where}`} type="email" required autoComplete="email" placeholder="you@company.com"
             value={email} onChange={(e) => setEmail(e.target.value)}
-            className={stacked ? field : "w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-white placeholder-white/35 outline-none focus:border-brand-purple"} />
+            className={stacked ? fld : light ? "w-full rounded-full border border-[#21200b]/15 bg-white px-5 py-3.5 text-[#21200b] placeholder-[#21200b]/40 outline-none focus:border-[#21200b]" : "w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-white placeholder-white/35 outline-none focus:border-brand-purple"} />
         </div>
         {onModelChange && (
           <div>
             <label className="mb-1.5 block text-sm" htmlFor={`model-${where}`}>Which model interests you?</label>
-            <select id={`model-${where}`} value={model} onChange={(e) => onModelChange(e.target.value)} className={field}>
+            <select id={`model-${where}`} value={model} onChange={(e) => onModelChange(e.target.value)} className={fld}>
               {["Not sure yet", "Thread Max", "Thread One", "Both"].map((m) => <option key={m}>{m}</option>)}
             </select>
           </div>
         )}
         {askPhone && (
           <div>
-            <label className="mb-1.5 block text-sm" htmlFor={`phone-${where}`}>Your device <span className="text-white/45">(optional)</span></label>
-            <select id={`phone-${where}`} value={phone} onChange={(e) => setPhone(e.target.value)} className={field}>
+            <label className="mb-1.5 block text-sm" htmlFor={`phone-${where}`}>Your device <span className={light ? "text-[#21200b]/45" : "text-white/45"}>(optional)</span></label>
+            <select id={`phone-${where}`} value={phone} onChange={(e) => setPhone(e.target.value)} className={fld}>
               <option value="">Prefer not to say</option>
               <option>iPhone</option><option>Mac</option><option value="Android">Android (planned)</option>
             </select>
           </div>
         )}
         {askConsent && (
-          <label className="flex items-start gap-3 text-sm text-white/65">
+          <label className={`flex items-start gap-3 text-sm ${sub}`}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 accent-[#C9A84C]" />
             <span>Email me product and launch updates (optional). See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</span>
           </label>
         )}
-        <button type="submit" disabled={status === "loading"} className="btn-primary justify-center disabled:opacity-50">
+        <button type="submit" disabled={status === "loading"} className={light ? "inline-flex items-center justify-center rounded-full bg-[#21200b] px-7 py-3.5 font-semibold text-[#f7f3f0] transition hover:bg-black disabled:opacity-50" : "btn-primary justify-center disabled:opacity-50"}>
           {status === "loading" ? "Joining…" : cta}
         </button>
       </div>
       {!askConsent && (
-        <p className="mt-3 text-xs leading-5 text-white/65">
+        <p className={`mt-3 text-xs leading-5 ${sub}`}>
           {note || "We will email you about launch timing and availability."} Unsubscribe anytime. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.
         </p>
       )}

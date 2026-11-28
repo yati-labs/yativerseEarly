@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "framer-motion";
-import { Briefcase, Check, ChevronDown, CalendarDays, FileText, Hash, ListChecks, Mail, Mic, Minus, Send, ShieldCheck, Sparkles, Users, Workflow } from "lucide-react";
+import { ArrowRight, Battery, Briefcase, Check, ChevronDown, CalendarDays, FileText, Hash, ListChecks, Mail, Mic, Minus, Plug, Send, ShieldCheck, Sparkles, Users, Workflow } from "lucide-react";
 import SEO from "../components/SEO";
 import WaitlistForm from "../components/WaitlistForm";
 import WaitlistModal from "../components/WaitlistModal";
 import ScrollPopup from "../components/ScrollPopup";
 import FlowHeroMedia from "../components/FlowHeroMedia";
+import ScrollReveal from "../components/flow/ScrollReveal";
+import FeatureCarousel from "../components/flow/FeatureCarousel";
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking";
 import { FLOW_SEO, FLOW_PATH, SITE } from "../seo/yatiFlow";
 
@@ -87,15 +89,106 @@ const FAQ = [
   ["How long does the battery last?", "Thread One records for about 18 hours. Thread Max records for 21 hours continuously."],
 ];
 
-function R({ children, className = "" }) {
+// Light, editorial look: warm off-white base, near-black ink, oversized display type, big rounded cards and
+// full-bleed color blocks. Fonts load only on this page.
+const FONT_HREF = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&family=Inter:wght@400..700&display=swap";
+const C = { bg: "#f7f3f0", ink: "#21200b", stone: "#ededf1", yellow: "#ffd900", violet: "#d2c4ff", poppy: "#ef4e44" };
+const PAGE_CSS = `
+.yf { font-family: 'Inter', system-ui, sans-serif; background: ${C.bg}; color: ${C.ink}; }
+.yf .dsp { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 112%; letter-spacing: -0.035em; line-height: 0.95; }
+.yf .t-display { font-size: clamp(3rem, 1.2rem + 7.25vw, 7.75rem); }
+.yf .t-1 { font-size: clamp(2.75rem, 1.9rem + 4.2vw, 5.75rem); }
+.yf .t-2 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); }
+.yf .t-3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
+`;
+
+// Example screens inside the feature carousel. Illustrative content, not real customer data.
+const Screen = ({ children, dark }) => <div className={`flex h-full flex-col gap-3 p-6 text-[13px] ${dark ? "bg-[#21200b] text-[#f7f3f0]" : "bg-[#fbfbfb] text-[#21200b]"}`}>{children}</div>;
+const Line = ({ w = "100%", o = 0.12 }) => <div className="h-2.5 rounded-full" style={{ width: w, background: `rgba(33,32,11,${o})` }} />;
+const SLIDES = [
+  { id: "capture", label: "Capture", Icon: Mic, description: "Record with a wearable capsule or a slim card. Never rely on memory.",
+    render: () => (
+      <Screen dark>
+        <div className="flex items-center gap-2 self-start rounded-full bg-[#ef4e44] px-3 py-1 text-xs font-semibold"><span className="h-2 w-2 animate-pulse rounded-full bg-white" />Recording · 00:42:18</div>
+        <div className="flex flex-1 items-center justify-center"><img src="/flow/thread-max.jpg" alt="" className="max-h-[220px] w-auto rounded-2xl" loading="lazy" /></div>
+        <div className="flex items-end justify-center gap-1" aria-hidden="true">{[8, 14, 22, 12, 28, 18, 10, 24, 16, 8, 20, 12].map((h, i) => <span key={i} className="w-1.5 rounded-full bg-[#ffd900]" style={{ height: h }} />)}</div>
+      </Screen>) },
+  { id: "transcript", label: "Transcription", Icon: FileText, description: "A full transcript with audio playback. Words you can replay.",
+    render: () => (
+      <Screen>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Transcript · Example</p>
+        {[["You", "So the pilot would start with the sales team?", "88%"], ["Client", "Yes, ten seats first, then we review in March.", "95%"], ["You", "Great. I will send the proposal by Friday.", "70%"], ["Client", "Perfect. Copy our ops lead on it.", "80%"]].map(([who, t], i) => (
+          <div key={i} className="rounded-2xl bg-white p-3 shadow-sm"><p className="text-[11px] font-semibold opacity-50">{who}</p><p className="mt-0.5 leading-snug">{t}</p></div>
+        ))}
+        <div className="mt-auto flex items-center gap-3 rounded-full bg-[#ededf1] px-4 py-2"><span className="text-xs">▶</span><div className="h-1.5 flex-1 rounded-full bg-[#21200b]/15"><div className="h-full w-2/5 rounded-full bg-[#21200b]" /></div><span className="text-[11px] opacity-60">12:04</span></div>
+      </Screen>) },
+  { id: "summary", label: "AI summaries", Icon: Sparkles, description: "The point, in seconds. A short summary of what mattered.",
+    render: () => (
+      <Screen>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Summary · Example</p>
+        <div className="rounded-2xl bg-[#d2c4ff] p-4"><p className="font-semibold">Pilot with the sales team</p><p className="mt-1 leading-snug opacity-80">Ten seats to start, review in March. Proposal due Friday, copy the ops lead.</p></div>
+        <div className="space-y-2.5 rounded-2xl bg-white p-4 shadow-sm"><Line w="90%" /><Line w="75%" /><Line w="82%" /><Line w="40%" /></div>
+        <div className="space-y-2.5 rounded-2xl bg-white p-4 shadow-sm"><Line w="70%" /><Line w="88%" /><Line w="55%" /></div>
+      </Screen>) },
+  { id: "actions", label: "Action items", Icon: ListChecks, description: "Next steps pulled from the conversation, editable before you act.",
+    render: () => (
+      <Screen>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Action items · Example</p>
+        {[["Send pilot proposal", "Due Friday", true], ["Copy ops lead on the email", "With the proposal", true], ["Book March review", "Suggested", false], ["Share pricing for ten seats", "This week", false]].map(([t, d, done]) => (
+          <div key={t} className="flex items-start gap-3 rounded-2xl bg-white p-3.5 shadow-sm">
+            <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${done ? "border-[#21200b] bg-[#21200b] text-white" : "border-[#21200b]/25"}`}>{done && <Check size={13} />}</span>
+            <span><span className="block font-medium">{t}</span><span className="text-[11px] opacity-50">{d}</span></span>
+          </div>
+        ))}
+      </Screen>) },
+  { id: "drafts", label: "Email drafting", Icon: Mail, description: "Follow-ups drafted from what was said. You review, then send.",
+    render: () => (
+      <Screen>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Draft · Waiting for you</p>
+        <div className="flex-1 rounded-2xl bg-white p-4 shadow-sm">
+          <p className="text-[11px] opacity-50">Subject</p><p className="font-semibold">Pilot proposal: ten seats for sales</p>
+          <div className="mt-4 space-y-2.5"><Line w="95%" /><Line w="88%" /><Line w="92%" /><Line w="60%" /><div className="h-2" /><Line w="80%" /><Line w="45%" /></div>
+        </div>
+        <div className="flex gap-2"><span className="flex-1 rounded-full border border-[#21200b]/20 py-2.5 text-center font-medium">Edit</span><span className="flex-1 rounded-full bg-[#21200b] py-2.5 text-center font-medium text-[#f7f3f0]">Approve & send</span></div>
+      </Screen>) },
+  { id: "scheduling", label: "Scheduling", Icon: CalendarDays, tag: "Planned", description: "Calendar-aware drafts can suggest free times today. Full scheduling is planned.",
+    render: () => (
+      <Screen>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Suggested times · Example</p>
+        {["Tue · 10:00", "Tue · 14:30", "Wed · 09:00"].map((t, i) => (
+          <div key={t} className={`flex items-center justify-between rounded-2xl p-4 ${i === 0 ? "bg-[#ffd900]" : "bg-white shadow-sm"}`}><span className="font-semibold">{t}</span><span className="text-[11px] opacity-60">30 min · free</span></div>
+        ))}
+        <div className="mt-auto grid grid-cols-7 gap-1.5" aria-hidden="true">{Array.from({ length: 21 }).map((_, i) => <span key={i} className={`aspect-square rounded-md ${[3, 4, 9].includes(i) ? "bg-[#21200b]" : "bg-[#21200b]/10"}`} />)}</div>
+      </Screen>) },
+  { id: "tools", label: "Connected tools", Icon: Plug, description: "Works where you work: Gmail, Google Calendar, Slack and HubSpot.",
+    render: () => (
+      <Screen>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Connections</p>
+        <div className="grid flex-1 grid-cols-2 gap-3">
+          {[[Mail, "Gmail", C.poppy], [CalendarDays, "Calendar", C.violet], [Hash, "Slack", C.yellow], [Users, "HubSpot", "#ff762c"]].map(([I, n, bg]) => (
+            <div key={n} className="flex flex-col justify-between rounded-2xl p-4" style={{ background: bg }}><I size={22} aria-hidden="true" /><span className="font-semibold">{n}</span></div>
+          ))}
+        </div>
+      </Screen>) },
+];
+
+const BENEFITS = [
+  [Battery, "Up to 21 h", "of recording on Thread Max. About 18 h on Thread One."],
+  [ShieldCheck, "You approve", "every email. Nothing is sent without you."],
+  [Plug, "4 tools", "Gmail, Google Calendar, Slack and HubSpot."],
+];
+const INTEG_TONE = [C.poppy, C.violet, C.yellow, "#ff762c"];
+
+function R({ children, className = "", delay = 0, style }) {
   const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return <motion.div className={className} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.5 }}>{children}</motion.div>;
+  if (reduce) return <div className={className} style={style}>{children}</div>;
+  return <motion.div className={className} style={style} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
 }
-const Tag = ({ children, tone = "gold" }) => <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${tone === "gold" ? "bg-brand-gold/15 text-brand-gold2" : "bg-white/10 text-white/60"}`}>{children}</span>;
-const cream = "bg-[#f4f1e9] text-[#191b1d]";
-const h2 = "text-3xl font-semibold tracking-tight md:text-5xl";
-const eyebrow = "text-xs font-bold uppercase tracking-[0.16em]";
+const Pill = ({ children, className = "" }) => <span className={`inline-flex items-center rounded-full bg-[#21200b]/[0.07] px-3 py-1 text-xs font-semibold ${className}`}>{children}</span>;
+const btnDark = "inline-flex items-center justify-center gap-2 rounded-full bg-[#21200b] px-7 py-3.5 font-semibold text-[#f7f3f0] transition hover:bg-black";
+const btnLine = "inline-flex items-center justify-center gap-2 rounded-full border border-[#21200b]/20 px-7 py-3.5 font-semibold transition hover:border-[#21200b]";
+const eyebrow = "text-sm font-semibold tracking-tight opacity-60";
+const wrapX = "mx-auto max-w-[1320px] px-4 md:px-8";
 
 export default function YatiFlow() {
   const [model, setModel] = useState("Not sure yet");
@@ -109,6 +202,9 @@ export default function YatiFlow() {
   const formEvents = { onStart: (where) => ev("thread_signup_start", { location: where }), onSuccess: (where, m) => ev("thread_signup_complete", { location: where, model: m }) };
 
   useEffect(() => {
+    if (!document.getElementById("yf-fonts")) {
+      const l = document.createElement("link"); l.id = "yf-fonts"; l.rel = "stylesheet"; l.href = FONT_HREF; document.head.appendChild(l);
+    }
     captureAttribution(); initMetaPixel();
     if (!viewed.current) { viewed.current = true; ev("thread_page_view"); track("campaign_view", { campaign: "yati_flow" }); }
     const ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld-yati-flow";
@@ -142,164 +238,231 @@ export default function YatiFlow() {
   function toggle(n) { ev("thread_integration_click", { integration: n }); setOpen(open === n ? null : n); }
 
   return (
-    <div className="min-h-screen bg-brand-bg pb-20 font-body text-white">
+    <div className="yf min-h-screen pb-20 antialiased">
+      <style>{PAGE_CSS}</style>
       <SEO raw title={FLOW_SEO.title} description={FLOW_SEO.description} image={FLOW_SEO.image} path={FLOW_PATH} />
 
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-brand-bg/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <Link to="/" aria-label="yAtIverse home"><img src="/logo.jpeg" alt="yAtIverse" width="48" height="48" className="h-12 w-12 object-contain" /></Link>
-          <button onClick={() => openModal("header")} className="btn-primary !px-5 !py-2">Get early access</button>
+      <header className="sticky top-0 z-30 px-3 pt-3">
+        <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between rounded-full border border-[#21200b]/[0.06] bg-[#f7f3f0]/85 pl-3 pr-2 backdrop-blur-md">
+          <Link to="/" aria-label="yAtIverse home"><img src="/logo.jpeg" alt="yAtIverse" width="44" height="44" className="h-11 w-11 rounded-full object-contain" /></Link>
+          <nav aria-label="Page" className="hidden items-center gap-7 text-sm font-medium md:flex">
+            <a href="#features" className="opacity-70 hover:opacity-100">Features</a>
+            <a href="#models" className="opacity-70 hover:opacity-100">Models</a>
+            <a href="#integrations" className="opacity-70 hover:opacity-100">Integrations</a>
+            <a href="#faq" className="opacity-70 hover:opacity-100">FAQ</a>
+          </nav>
+          <button onClick={() => openModal("header")} className={`${btnDark} !px-5 !py-2.5 text-sm`}>Get early access</button>
         </div>
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-12 pt-12 md:grid-cols-[1.05fr_1fr] md:pt-20">
-          <div>
-            <p className={`${eyebrow} text-brand-gold`}><span className="normal-case">yAtI</span> Flow + Founder OS</p>
-            <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight md:text-6xl">Your conversations. <span className="text-brand-gold2">Put to work.</span></h1>
-            <p className="mt-5 max-w-lg text-lg leading-relaxed text-white/70">Meet yAtI Flow: Thread One and Thread Max. AI-powered companions that record, transcribe and summarize your conversations, then help turn them into email drafts, follow-ups and action.</p>
-            <div id="hero-form" className="mt-8" onClickCapture={(e) => e.target.closest?.('button[type="submit"]') && ev("thread_hero_cta_click", { location: "hero" })}>
-              <WaitlistForm where="hero" source={SOURCE} cta="Get early access" model={model} {...formEvents} />
+        {/* Hero */}
+        <section className={`${wrapX} pt-16 text-center md:pt-24`}>
+          <R><p className={eyebrow}><span>yAtI</span> Flow + Founder OS</p></R>
+          <R delay={0.05}><h1 className="dsp t-display mx-auto mt-5 max-w-[14ch] font-bold">Your conversations. Put to work.</h1></R>
+          <R delay={0.1}><p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed opacity-70 md:text-xl">Thread One and Thread Max record, transcribe and summarize your conversations, then help turn them into email drafts, follow-ups and action.</p></R>
+          <R delay={0.15}>
+            <div id="hero-form" className="mx-auto mt-9 flex max-w-lg justify-center text-left" onClickCapture={(e) => e.target.closest?.('button[type="submit"]') && ev("thread_hero_cta_click", { location: "hero" })}>
+              <WaitlistForm tone="light" where="hero" source={SOURCE} cta="Get early access" model={model} {...formEvents} />
             </div>
-            <a href="#journey" onClick={() => ev("thread_demo_click")} className="mt-5 inline-block text-sm font-semibold text-brand-gold2 underline-offset-4 hover:underline">Discover what it can do →</a>
-            <p className="mt-4 text-xs leading-relaxed text-white/65">Free to join. No purchase required. Works with iPhone and Mac. Android is planned.</p>
-          </div>
-          <FlowHeroMedia className="mx-auto aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-brand-bg2" />
+            <a href="#features" onClick={() => ev("thread_demo_click")} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">Discover what it can do <ArrowRight size={15} aria-hidden="true" /></a>
+            <p className="mt-3 text-xs opacity-55">Free to join. No purchase required. Works with iPhone and Mac. Android is planned.</p>
+          </R>
+          <R delay={0.2}><FlowHeroMedia className="mt-14 aspect-[4/3] w-full overflow-hidden rounded-[2rem] bg-[#21200b] md:aspect-[16/8] md:rounded-[3rem]" /></R>
         </section>
 
-        <div className="mx-auto grid max-w-6xl gap-3 border-t border-white/10 px-5 py-6 text-sm text-white/65 sm:grid-cols-3">
-          <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-brand-gold" aria-hidden="true" /> You review and approve every email</span>
-          <span className="flex items-center gap-2"><Mail size={16} className="text-brand-gold" aria-hidden="true" /> Gmail, Calendar, Slack, HubSpot</span>
-          <span className="flex items-center gap-2"><Check size={16} className="text-brand-gold" aria-hidden="true" /> Two models, one yAtI account</span>
-        </div>
-
-        <section className="mx-auto max-w-6xl px-5 py-20">
-          <R><p className={`${eyebrow} text-brand-gold`}>The difference</p><h2 className={`${h2} mt-3`}>Not just another AI voice recorder.</h2></R>
-          <div className="mt-10 grid gap-6 md:grid-cols-[0.8fr_1.2fr]">
-            <R className="rounded-2xl border border-white/10 p-7 opacity-80">
-              <h3 className="font-display text-lg font-bold text-white/70">A typical AI recorder</h3>
-              <ul className="mt-5 space-y-3 text-white/60">{COMPARE_BASE.map((c) => <li key={c} className="flex gap-3"><Minus size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{c}</li>)}</ul>
-            </R>
-            <R className="rounded-2xl border border-brand-gold/40 bg-gradient-to-br from-brand-gold/10 to-transparent p-7">
-              <h3 className="font-display text-lg font-bold text-brand-gold2">yAtI Flow</h3>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">{COMPARE_FLOW.map(([c, note]) => <li key={c} className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-brand-teal" aria-hidden="true" /><span>{c}{note && <span className="block text-xs text-white/65">{note}</span>}</span></li>)}</ul>
-            </R>
-          </div>
-        </section>
-
-        <section id="journey" className={`${cream} py-20`}>
-          <div className="mx-auto max-w-6xl px-5">
-            <R><p className={`${eyebrow} text-[#7b5c06]`}>From conversation to action</p><h2 className={`${h2} mt-3`}>Say it once. Let it work.</h2></R>
-            <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-              {FLOW.map(([I, t], i) => (
-                <li key={t} aria-current={active === i && !reduce} className={`rounded-2xl border p-5 text-center transition ${active === i && !reduce ? "border-[#c49b28] bg-white shadow-lg" : "border-[#d9d4c9] bg-white/60"}`}>
-                  <I size={26} className="mx-auto text-[#856914]" aria-hidden="true" /><p className="mt-3 font-display font-bold">{t}</p>
-                </li>
-              ))}
-            </ol>
-            <p className="mt-6 min-h-[2rem] text-center text-lg text-[#3a3d40]" aria-live="off">{FLOW[active][2]}</p>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-5 py-20">
-          <R><h2 className={h2}>Your favorite tools, connected.</h2><p className="mt-4 max-w-xl text-white/65">Each connection is labeled with where it stands today.</p></R>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2">
-            {INTEG.map(({ n, I, tag, b, d }) => (
-              <div key={n} className="rounded-2xl border border-white/10 bg-brand-bg2 p-6">
-                <button onClick={() => toggle(n)} aria-expanded={open === n} className="flex w-full items-start justify-between gap-4 text-left">
-                  <span className="flex items-start gap-4"><I size={26} className="mt-1 shrink-0 text-brand-gold" aria-hidden="true" /><span><span className="flex items-center gap-3"><span className="font-display text-xl font-bold">{n}</span><Tag>{tag}</Tag></span><span className="mt-1 block text-white/70">{b}</span></span></span>
-                  <ChevronDown size={18} className={`mt-1 shrink-0 transition-transform ${open === n ? "rotate-180" : ""}`} aria-hidden="true" />
-                </button>
-                {open === n && <p className="mt-4 border-t border-white/10 pt-4 text-sm leading-relaxed text-white/65">{d}</p>}
+        {/* Featured duo */}
+        <section className={`${wrapX} pt-6`}>
+          <R className="grid items-center gap-10 overflow-hidden rounded-[2rem] p-8 md:grid-cols-[1fr_1.1fr] md:rounded-[3rem] md:p-16" style={{ background: C.yellow }}>
+            <div>
+              <Pill className="!bg-[#21200b]/10">Early access</Pill>
+              <h2 className="dsp t-display mt-6 font-bold">Thread One. Thread Max.</h2>
+              <p className="mt-6 max-w-md text-lg opacity-75">A slim card for the meeting table and a 23 g capsule for conversations on the move. Two form factors, one yAtI account.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href="#models" onClick={() => ev("thread_models_click", { location: "featured" })} className={btnDark}>Compare models <ArrowRight size={16} aria-hidden="true" /></a>
+                <button onClick={() => openModal("featured")} className={`${btnLine} !border-[#21200b]/30`}>Get early access</button>
               </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="border-y border-white/[0.06] bg-brand-bg2 py-20">
-          <div className="mx-auto max-w-6xl px-5">
-            <R><h2 className={h2}>Features that make a difference.</h2></R>
-            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map(([t, o, d, tag]) => (
-                <R key={t}><p className="text-xs uppercase tracking-wider text-brand-gold">{t} {tag && <Tag tone="mute">{tag}</Tag>}</p><h3 className="mt-2 font-display text-xl font-bold">{o}</h3><p className="mt-2 text-white/65">{d}</p></R>
-              ))}
             </div>
-          </div>
+            <div className="flex items-end justify-center gap-5">
+              {MODELS.map((m, i) => <img key={m.id} src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" className={`w-auto rounded-3xl shadow-2xl shadow-black/25 ${i === 0 ? "max-h-[340px] md:max-h-[420px]" : "max-h-[260px] md:max-h-[320px]"}`} />)}
+            </div>
+          </R>
         </section>
 
-        <section className={`${cream} py-20`}>
-          <div className="mx-auto max-w-6xl px-5">
-            <R><h2 className={h2}>How it works.</h2></R>
-            <ol className="mt-10 grid gap-6 md:grid-cols-4">
-              {STEPS.map(([t, d], i) => (<li key={t} className="border-t-2 border-[#c49b28] pt-4"><span className="text-sm text-[#856914]">0{i + 1}</span><h3 className="font-display text-xl font-bold">{t}</h3><p className="mt-1 text-[#3a3d40]">{d}</p></li>))}
-            </ol>
-            <div className="mt-10"><button onClick={() => openModal("how_it_works")} className="btn-primary">Get early access</button></div>
-          </div>
+        {/* Statement */}
+        <section className={`${wrapX} py-24 md:py-36`}>
+          <ScrollReveal className="dsp t-2 mx-auto max-w-5xl text-center font-semibold !leading-[1.08]"
+            text="yAtI Flow listens so you don't have to take notes. It captures the conversation, pulls out what mattered, and drafts the follow-up. You review, you approve, and nothing goes out without you." />
         </section>
 
-        <section id="models" className="mx-auto max-w-6xl px-5 py-20">
-          <R><p className={`${eyebrow} text-brand-gold`}>One family, two form factors</p><h2 className={`${h2} mt-3`}>Thread One or Thread Max.</h2></R>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {MODELS.map((m) => (
-              <article key={m.id} className="rounded-2xl border border-white/10 bg-brand-bg2 p-7">
-                <Tag>{m.tag}</Tag>
-                <div className="my-6 flex h-72 items-center justify-center rounded-xl bg-[#14151a]"><img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" className="max-h-full w-auto" /></div>
-                <h3 className="font-display text-2xl font-bold">{m.id}</h3>
-                <p className="mt-2 text-white/70">{m.d}</p><p className="mt-2 text-sm text-white/55">{m.fit}</p>
-                <ul className="mt-4 flex flex-wrap gap-2">{m.hl.map((h) => <li key={h} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/70">{h}</li>)}</ul>
-                <button onClick={() => pick(m.id)} className="btn-primary mt-6 !px-6 !py-2.5">I’m interested in {m.id}</button>
-              </article>
+        {/* Benefits */}
+        <section className={wrapX}>
+          <div className="grid gap-4 md:grid-cols-3">
+            {BENEFITS.map(([I, big, small], i) => (
+              <R key={big} delay={i * 0.06} className="rounded-[2rem] bg-white p-8">
+                <I size={26} aria-hidden="true" />
+                <p className="dsp t-3 mt-10 font-bold">{big}</p>
+                <p className="mt-2 opacity-65">{small}</p>
+              </R>
             ))}
           </div>
-          <R className="mt-12 overflow-x-auto rounded-2xl border border-white/10">
+        </section>
+
+        {/* Feature carousel */}
+        <section id="features" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
+          <R className="mb-10 flex flex-wrap items-end justify-between gap-6">
+            <h2 className="dsp t-1 max-w-[12ch] font-bold">Understand more. Do more.</h2>
+            <p className="max-w-sm text-lg opacity-65">From the moment you hit record to the follow-up in their inbox.</p>
+          </R>
+          <FeatureCarousel items={SLIDES} accent={C.violet} onSelect={(id) => ev("thread_feature_select", { feature: id })} />
+        </section>
+
+        {/* Comparison */}
+        <section className={`${wrapX} pt-24 md:pt-36`}>
+          <R><p className={eyebrow}>The difference</p><h2 className="dsp t-1 mt-4 max-w-[16ch] font-bold">Not just another AI voice recorder.</h2></R>
+          <div className="mt-12 grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
+            <R className="rounded-[2rem] bg-[#ededf1] p-8 md:p-10">
+              <h3 className="text-lg font-semibold opacity-60">A typical AI recorder</h3>
+              <ul className="mt-6 space-y-3.5 opacity-60">{COMPARE_BASE.map((c) => <li key={c} className="flex gap-3"><Minus size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{c}</li>)}</ul>
+            </R>
+            <R delay={0.06} className="rounded-[2rem] bg-white p-8 md:p-10">
+              <h3 className="dsp text-3xl font-bold">yAtI Flow</h3>
+              <ul className="mt-6 grid gap-3.5 sm:grid-cols-2">{COMPARE_FLOW.map(([c, note]) => <li key={c} className="flex gap-3"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#21200b] text-[#f7f3f0]"><Check size={12} aria-hidden="true" /></span><span className="font-medium">{c}{note && <span className="block text-xs font-normal opacity-60">{note}</span>}</span></li>)}</ul>
+            </R>
+          </div>
+        </section>
+
+        {/* Journey */}
+        <section id="journey" className="mt-24 bg-[#21200b] py-24 text-[#f7f3f0] md:mt-36 md:py-32">
+          <div className={wrapX}>
+            <R><p className="text-sm font-semibold opacity-60">From conversation to action</p><h2 className="dsp t-1 mt-4 font-bold">Say it once. Let it work.</h2></R>
+            <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+              {FLOW.map(([I, t], i) => {
+                const on = active === i && !reduce;
+                return (
+                  <li key={t} aria-current={on} className={`rounded-[1.5rem] p-5 transition duration-500 ${on ? "bg-[#ffd900] text-[#21200b]" : "bg-white/[0.06]"}`}>
+                    <span className="text-xs font-semibold opacity-60">0{i + 1}</span>
+                    <I size={24} className="mt-6" aria-hidden="true" /><p className="mt-3 font-semibold">{t}</p>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-8 min-h-[2rem] text-xl opacity-80" aria-live="off">{FLOW[active][2]}</p>
+            <div className="mt-20 grid gap-8 border-t border-white/10 pt-12 md:grid-cols-4">
+              {STEPS.map(([t, d], i) => (<div key={t}><span className="text-sm opacity-50">Step {i + 1}</span><h3 className="dsp mt-2 text-3xl font-bold">{t}</h3><p className="mt-2 opacity-65">{d}</p></div>))}
+            </div>
+            <button onClick={() => openModal("how_it_works")} className="mt-12 inline-flex items-center gap-2 rounded-full bg-[#f7f3f0] px-7 py-3.5 font-semibold text-[#21200b] transition hover:bg-white">Get early access <ArrowRight size={16} aria-hidden="true" /></button>
+          </div>
+        </section>
+
+        {/* Integrations */}
+        <section id="integrations" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
+          <R className="flex flex-wrap items-end justify-between gap-6">
+            <h2 className="dsp t-1 max-w-[12ch] font-bold">Works where you work.</h2>
+            <p className="max-w-sm text-lg opacity-65">Each connection is labeled with where it stands today.</p>
+          </R>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {INTEG.map(({ n, I, tag, b, d }, i) => (
+              <R key={n} delay={i * 0.05} className="flex flex-col rounded-[2rem] bg-white p-6">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: INTEG_TONE[i] }}><I size={26} aria-hidden="true" /></span>
+                <div className="mt-8 flex flex-wrap items-center gap-2"><h3 className="text-xl font-semibold">{n}</h3><Pill>{tag}</Pill></div>
+                <p className="mt-2 opacity-70">{b}</p>
+                {open === n && <p className="mt-4 border-t border-[#21200b]/10 pt-4 text-sm leading-relaxed opacity-70">{d}</p>}
+                <button onClick={() => toggle(n)} aria-expanded={open === n} className="mt-auto flex items-center gap-1.5 pt-6 text-sm font-semibold">
+                  {open === n ? "Less" : "Details"}<ChevronDown size={16} className={`transition-transform ${open === n ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+              </R>
+            ))}
+          </div>
+        </section>
+
+        {/* Models */}
+        <section id="models" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
+          <R><p className={eyebrow}>One family, two form factors</p><h2 className="dsp t-1 mt-4 font-bold">Choose how yAtI fits you.</h2></R>
+          <div className="mt-12 grid gap-4 md:grid-cols-2">
+            {MODELS.map((m, i) => (
+              <R key={m.id} delay={i * 0.06} className="flex flex-col overflow-hidden rounded-[2rem] bg-white md:rounded-[2.5rem]">
+                <div className="flex h-80 items-center justify-center p-8 md:h-96" style={{ background: i === 0 ? C.violet : C.yellow }}>
+                  <img src={m.img} alt={m.alt} width={m.w} height={m.h} loading="lazy" className="max-h-full w-auto rounded-2xl shadow-2xl shadow-black/20" />
+                </div>
+                <div className="flex flex-1 flex-col p-8">
+                  <Pill className="self-start">{m.tag}</Pill>
+                  <h3 className="dsp mt-4 text-4xl font-bold">{m.id}</h3>
+                  <p className="mt-3 opacity-75">{m.d}</p><p className="mt-2 text-sm opacity-55">{m.fit}</p>
+                  <ul className="mt-5 flex flex-wrap gap-2">{m.hl.map((h) => <li key={h} className="rounded-full border border-[#21200b]/15 px-3 py-1 text-xs">{h}</li>)}</ul>
+                  <button onClick={() => pick(m.id)} className={`${btnDark} mt-8 self-start`}>I’m interested in {m.id}</button>
+                </div>
+              </R>
+            ))}
+          </div>
+          <R className="mt-4 overflow-x-auto rounded-[2rem] bg-white">
             <table className="w-full min-w-[560px] text-left text-sm">
               <caption className="sr-only">Thread One and Thread Max specifications</caption>
-              <thead className="bg-brand-bg2 text-white/70"><tr><th scope="col" className="p-4 font-semibold">Specification</th><th scope="col" className="p-4 font-semibold">Thread One</th><th scope="col" className="p-4 font-semibold">Thread Max</th></tr></thead>
-              <tbody className="divide-y divide-white/10">{SPEC_ROWS.map(([k, a, b]) => <tr key={k}><th scope="row" className="p-4 font-normal text-white/55">{k}</th><td className="p-4">{a}</td><td className="p-4">{b}</td></tr>)}</tbody>
+              <thead><tr className="border-b border-[#21200b]/10"><th scope="col" className="p-5 font-semibold opacity-55">Specification</th><th scope="col" className="p-5 font-semibold">Thread One</th><th scope="col" className="p-5 font-semibold">Thread Max</th></tr></thead>
+              <tbody className="divide-y divide-[#21200b]/[0.07]">{SPEC_ROWS.map(([k, a, b]) => <tr key={k}><th scope="row" className="p-5 font-normal opacity-55">{k}</th><td className="p-5">{a}</td><td className="p-5">{b}</td></tr>)}</tbody>
             </table>
           </R>
         </section>
 
-        <section className="border-y border-white/[0.06] bg-brand-bg2 py-20">
-          <div className="mx-auto max-w-6xl px-5">
-            <R><h2 className={h2}>Built for people who live in conversations.</h2></R>
-            <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {USES.map(([I, t, d]) => (<R key={t}><I size={22} className="text-brand-gold" aria-hidden="true" /><h3 className="mt-3 font-display text-lg font-bold">{t}</h3><p className="mt-1 text-white/65">{d}</p></R>))}
-            </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-3xl px-5 py-20">
-          <h2 className={h2}>Questions, answered.</h2>
-          <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="group py-4" onToggle={(e) => e.currentTarget.open && track("faq_open", { question: q })}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-semibold">{q}<ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" /></summary>
-                <p className="mt-3 leading-relaxed text-white/65">{a}</p>
-              </details>
+        {/* Uses */}
+        <section className={`${wrapX} pt-24 md:pt-36`}>
+          <R><h2 className="dsp t-1 max-w-[18ch] font-bold">Built for people who live in conversations.</h2></R>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {USES.map(([I, t, d], i) => (
+              <R key={t} delay={(i % 3) * 0.05} className="rounded-[2rem] border border-[#21200b]/10 p-7">
+                <I size={22} aria-hidden="true" /><h3 className="mt-8 text-xl font-semibold">{t}</h3><p className="mt-1.5 opacity-65">{d}</p>
+              </R>
             ))}
           </div>
         </section>
 
-        <section id="join" className="border-t border-white/[0.06] bg-brand-bg2 py-24">
-          <div className="mx-auto grid max-w-5xl gap-10 px-5 md:grid-cols-2 md:items-center">
-            <div><h2 className={h2}>Stop just taking notes. Start getting things done.</h2><p className="mt-4 text-white/65">Free to join. No purchase required. We will email you when orders open.</p></div>
-            <div id="final-form" className="rounded-2xl border border-white/10 bg-brand-bg p-7"><WaitlistForm where="final" source={SOURCE} askPhone askConsent stacked cta="Get early access" model={model} onModelChange={setModel} {...formEvents} /></div>
+        {/* Control */}
+        <section className={`${wrapX} pt-24 md:pt-36`}>
+          <R className="grid gap-10 rounded-[2rem] bg-[#21200b] p-8 text-[#f7f3f0] md:grid-cols-2 md:items-end md:rounded-[3rem] md:p-16">
+            <div><ShieldCheck size={32} aria-hidden="true" /><h2 className="dsp t-2 mt-8 font-bold">Nothing goes out without you.</h2></div>
+            <div className="space-y-4 text-lg opacity-75">
+              <p>yAtI drafts. You review, edit and approve. Approved emails are sent from your own account.</p>
+              <p className="text-base">Details on storage and deletion will be published before orders open. Rules on recording vary by place, so get consent where it is required. <Link to="/privacy-policy" className="underline underline-offset-4">Privacy Policy</Link></p>
+            </div>
+          </R>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className={`${wrapX} scroll-mt-24 pt-24 md:pt-36`}>
+          <div className="grid gap-10 md:grid-cols-[0.8fr_1.2fr]">
+            <R><h2 className="dsp t-1 font-bold">Questions, answered.</h2></R>
+            <div className="divide-y divide-[#21200b]/10 border-y border-[#21200b]/10">
+              {FAQ.map(([q, a]) => (
+                <details key={q} className="group py-5" onToggle={(e) => e.currentTarget.open && track("faq_open", { question: q })}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">{q}<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#21200b]/[0.07] transition-transform group-open:rotate-180"><ChevronDown size={16} aria-hidden="true" /></span></summary>
+                  <p className="mt-3 max-w-2xl leading-relaxed opacity-70">{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Final CTA */}
+        <section id="join" className={`${wrapX} pt-24 md:pt-36`}>
+          <div className="grid gap-10 rounded-[2rem] p-8 md:grid-cols-2 md:items-center md:rounded-[3rem] md:p-16" style={{ background: C.violet }}>
+            <div><h2 className="dsp t-1 font-bold">Stop taking notes. Start getting things done.</h2><p className="mt-6 text-lg opacity-70">Free to join. No purchase required. We will email you when orders open.</p></div>
+            <div id="final-form" className="rounded-[1.75rem] bg-[#f7f3f0] p-7"><WaitlistForm tone="light" where="final" source={SOURCE} askPhone askConsent stacked cta="Get early access" model={model} onModelChange={setModel} {...formEvents} /></div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.06] py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-sm text-white/65">
+      <footer className={`${wrapX} pt-24`}>
+        <p className="dsp select-none text-[clamp(4rem,18vw,16rem)] font-bold leading-none opacity-[0.07]" aria-hidden="true">yAtI Flow</p>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#21200b]/10 py-8 text-sm opacity-70">
           <span>© {new Date().getFullYear()} yAtIverse · Start Up Right!</span>
-          <nav aria-label="Legal" className="flex gap-5"><Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link><Link to="/cookie-policy" className="hover:text-white">Cookie Policy</Link><a href="mailto:support@yativerse.ai" className="hover:text-white">support@yativerse.ai</a></nav>
+          <nav aria-label="Legal" className="flex flex-wrap gap-5"><Link to="/privacy-policy" className="hover:opacity-100">Privacy Policy</Link><Link to="/cookie-policy" className="hover:opacity-100">Cookie Policy</Link><a href="mailto:support@yativerse.ai" className="hover:opacity-100">support@yativerse.ai</a></nav>
         </div>
       </footer>
 
-      <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-brand-bg/95 px-5 py-3 backdrop-blur transition-transform ${showBar ? "translate-y-0" : "translate-y-full"}`} aria-hidden={!showBar}>
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
-          <p className="hidden text-sm sm:block"><b>yAtI Flow</b> <span className="text-white/55">· Free to join</span></p>
-          <button tabIndex={showBar ? 0 : -1} onClick={() => openModal("sticky_bar")} className="btn-primary w-full justify-center !py-2.5 sm:w-auto sm:!px-6">Get early access</button>
+      <div className={`fixed inset-x-0 bottom-0 z-40 px-3 pb-3 transition-transform ${showBar ? "translate-y-0" : "translate-y-[120%]"}`} aria-hidden={!showBar}>
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 rounded-full border border-[#21200b]/[0.08] bg-[#f7f3f0]/90 py-2 pl-6 pr-2 backdrop-blur-md">
+          <p className="hidden text-sm sm:block"><b>yAtI Flow</b> <span className="opacity-55">· Free to join</span></p>
+          <button tabIndex={showBar ? 0 : -1} onClick={() => openModal("sticky_bar")} className={`${btnDark} w-full !py-2.5 sm:w-auto`}>Get early access</button>
         </div>
       </div>
 
