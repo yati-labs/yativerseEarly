@@ -163,6 +163,9 @@ const SLIDES = [
       </Screen>) },
 ];
 
+// Hero still until the new loop video exists. TODO: check the display-strip pill and card proportions against a real unit.
+const HERO_STILL = { src: "/flow/hero-desk.jpg", w: 1200, h: 1200, alt: "yAtI Flow Thread One recorder standing on a wooden desk beside a coffee cup and an open notebook" };
+
 const BENEFITS = [
   [Battery, "Up to 21 h", "of recording on Thread Max. About 18 h on Thread One."],
   [ShieldCheck, "You approve", "every email. Nothing is sent without you."],
@@ -261,7 +264,7 @@ export default function YatiFlow() {
               <p className="mt-3 text-xs opacity-75">Free to join. No purchase required. Works with iPhone and Mac. Android is planned.</p>
             </R>
           </div>
-          <R delay={0.2}><FlowHeroMedia className="mx-auto aspect-square w-full max-w-[600px] overflow-hidden rounded-[2rem] bg-[#21200b] md:rounded-[3rem]" /></R>
+          <R delay={0.2}><FlowHeroMedia still={HERO_STILL} className="mx-auto aspect-square w-full max-w-[600px] overflow-hidden rounded-[2rem] bg-[#21200b] md:rounded-[3rem]" /></R>
         </section>
 
         {/* Featured duo */}
