@@ -17,7 +17,7 @@ const DAY = 864e5;
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const shownSet = () => { try { return JSON.parse(sessionStorage.getItem(SESSION)) || []; } catch { return []; } };
 
-export default function ScrollPopup({ source, blocked, model, onModelChange, onEvent, formEvents, onOpenSignup }) {
+export default function ScrollPopup({ light = false, source, blocked, model, onModelChange, onEvent, formEvents, onOpenSignup }) {
   const [stage, setStage] = useState(null);
   const blockedRef = useRef(blocked);
   blockedRef.current = blocked;
@@ -57,17 +57,17 @@ export default function ScrollPopup({ source, blocked, model, onModelChange, onE
 
   if (!stage) return null;
   if (stage.kind === "overlay") {
-    return <WaitlistModal open onClose={dismiss} source={source} where="scroll_overlay" compact trackDismiss={false}
+    return <WaitlistModal light={light} open onClose={dismiss} source={source} where="scroll_overlay" compact trackDismiss={false}
       model={model} onModelChange={onModelChange} cta="Get early access" {...formEvents}
       onCta={() => onEvent("thread_popup_cta_click", { stage: stage.at, kind: "overlay" })} title={stage.title} body={stage.body} />;
   }
   return (
-    <div role="dialog" aria-label={stage.title} className="fixed inset-x-3 bottom-20 z-40 rounded-2xl border border-brand-gold/30 bg-brand-bg2 p-5 text-white shadow-2xl shadow-black/50 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[360px]">
-      <button onClick={dismiss} aria-label="Close" className="absolute right-3 top-3 rounded p-1 text-white/60 hover:text-white"><X size={18} /></button>
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-gold"><span className="normal-case">yAtI</span> Flow</p>
+    <div role="dialog" aria-label={stage.title} className={`fixed inset-x-3 bottom-20 z-40 p-5 shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[360px] ${light ? "rounded-[1.5rem] border border-[#21200b]/10 bg-white text-[#21200b] shadow-black/15" : "rounded-2xl border border-brand-gold/30 bg-brand-bg2 text-white shadow-black/50"}`}>
+      <button onClick={dismiss} aria-label="Close" className={`absolute right-3 top-3 rounded p-1 ${light ? "text-[#21200b]/70 hover:text-[#21200b]" : "text-white/60 hover:text-white"}`}><X size={18} /></button>
+      <p className={light ? "text-xs font-semibold text-[#21200b]/75" : "text-[11px] font-bold uppercase tracking-[0.16em] text-brand-gold"}><span className="normal-case">yAtI</span> Flow</p>
       <h2 className="mt-2 pr-6 text-lg font-semibold tracking-tight">{stage.title}</h2>
-      <p className="mb-4 mt-1 text-sm text-white/65">{stage.body}</p>
-      <button className="btn-primary w-full justify-center !py-2.5" onClick={() => { onEvent("thread_popup_cta_click", { stage: stage.at, kind: "card" }); setStage(null); onOpenSignup("scroll_card_" + stage.at); }}>Get early access</button>
+      <p className={`mb-4 mt-1 text-sm ${light ? "text-[#21200b]/75" : "text-white/65"}`}>{stage.body}</p>
+      <button className={light ? "inline-flex w-full items-center justify-center rounded-full bg-[#21200b] py-2.5 font-semibold text-[#f7f3f0] transition hover:bg-black" : "btn-primary w-full justify-center !py-2.5"} onClick={() => { onEvent("thread_popup_cta_click", { stage: stage.at, kind: "card" }); setStage(null); onOpenSignup("scroll_card_" + stage.at); }}>Get early access</button>
     </div>
   );
 }

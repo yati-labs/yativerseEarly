@@ -32,10 +32,11 @@ export default function ScrollReveal({ text, className = "", muted = "#21200b33"
   }, [reduce, words.length]);
 
   return (
-    <p ref={ref} className={className} aria-label={text}>
-      {words.map((w, i) => (
-        <span key={i} aria-hidden="true" style={{ color: i < count ? ink : muted, transition: "color 0.3s ease-out" }}>{w} </span>
-      ))}
+    <p ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((w, i) => <span key={i} style={{ color: i < count ? ink : muted, transition: "color 0.3s ease-out" }}>{w} </span>)}
+      </span>
     </p>
   );
 }

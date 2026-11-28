@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Pause, Play } from "lucide-react";
 
 // Auto-playing feature carousel, adapted from 21st.dev "Feature Carousel" (0xUrvish).
 // Left: a rolling column of chips. Right: stacked cards, the active one in front.
+// Autoplay pauses on hover or focus, and the visible pause button stops it for good.
 // Each item: { id, label, Icon, title, description, tag?, render: () => JSX }.
 const INTERVAL = 3500;
 const ITEM_H = 64;
@@ -12,16 +14,17 @@ const wrap = (min, max, v) => { const r = max - min; return ((((v - min) % r) + 
 export default function FeatureCarousel({ items, accent = "#d2c4ff", onSelect }) {
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
   const reduce = useReducedMotion();
   const n = items.length;
   const current = ((step % n) + n) % n;
 
   const next = useCallback(() => setStep((s) => s + 1), []);
   useEffect(() => {
-    if (paused || reduce) return;
+    if (paused || stopped || reduce) return;
     const t = setInterval(next, INTERVAL);
     return () => clearInterval(t);
-  }, [next, paused, reduce]);
+  }, [next, paused, stopped, reduce]);
 
   function choose(i) {
     const diff = (i - current + n) % n;
@@ -53,7 +56,7 @@ export default function FeatureCarousel({ items, accent = "#d2c4ff", onSelect })
                 animate={{ y: dist * ITEM_H, opacity: Math.max(0, 1 - Math.abs(dist) * 0.28) }}>
                 <button role="tab" aria-selected={active} tabIndex={active ? 0 : -1} onClick={() => choose(i)}
                   onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); choose((current + 1) % n); } if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); choose((current - 1 + n) % n); } }}
-                  className={`flex items-center gap-3 whitespace-nowrap rounded-full border px-6 py-3.5 text-[15px] font-medium tracking-tight transition-all duration-500 ${active ? "border-[#21200b] bg-[#21200b] text-[#f7f3f0]" : "border-[#21200b]/20 text-[#21200b]/60 hover:border-[#21200b]/50 hover:text-[#21200b]"}`}>
+                  className={`flex items-center gap-3 whitespace-nowrap rounded-full border px-6 py-3.5 text-[15px] font-medium tracking-tight transition-all duration-500 ${active ? "border-[#21200b] bg-[#21200b] text-[#f7f3f0]" : "border-[#21200b]/25 text-[#21200b]/75 hover:border-[#21200b]/50 hover:text-[#21200b]"}`}>
                   <it.Icon size={18} aria-hidden="true" />{it.label}
                   {it.tag && <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${active ? "bg-[#f7f3f0]/15" : "bg-[#21200b]/10"}`}>{it.tag}</span>}
                 </button>
@@ -63,6 +66,12 @@ export default function FeatureCarousel({ items, accent = "#d2c4ff", onSelect })
         </div>
       </div>
 
+      {!reduce && (
+        <button onClick={() => setStopped((s) => !s)} aria-label={stopped ? "Play feature slideshow" : "Pause feature slideshow"}
+          className="absolute bottom-5 right-5 z-50 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#21200b] shadow-md transition hover:scale-105">
+          {stopped ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        </button>
+      )}
       <div className="relative flex min-h-[560px] flex-1 items-center justify-center overflow-hidden bg-[#ededf1] px-6 py-14 md:px-12">
         <div className="relative aspect-[4/5] w-full max-w-[400px]">
           {items.map((it, i) => {
@@ -77,7 +86,7 @@ export default function FeatureCarousel({ items, accent = "#d2c4ff", onSelect })
                 <AnimatePresence>
                   {active && (
                     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="border-t border-black/5 px-6 py-5">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#21200b]/50">{i + 1} · {it.label}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#21200b]/70">{i + 1} · {it.label}</p>
                       <p className="mt-1.5 text-lg font-medium leading-snug tracking-tight text-[#21200b]">{it.description}</p>
                     </motion.div>
                   )}

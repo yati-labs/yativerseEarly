@@ -7,7 +7,7 @@ import { track } from "../lib/tracking";
 // Full-page waitlist overlay. Opens from buttons and from the scroll prompt; closes on Esc, backdrop or the X.
 export default function WaitlistModal({
   open, onClose, source, model, onModelChange, cta, onStart, onSuccess, onCta,
-  where = "modal", compact = false, trackDismiss = true,
+  where = "modal", compact = false, trackDismiss = true, light = false,
   eyebrow = "yAtI Flow · Early access", title = "Be first when orders open.", body = "Free to join. No purchase required.",
 }) {
   const ref = useRef(null);
@@ -40,15 +40,15 @@ export default function WaitlistModal({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-4 backdrop-blur-sm sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && close()}>
+    <div className={`fixed inset-0 z-50 flex items-end justify-center p-4 ${light ? "bg-[#21200b]/50" : "bg-black/75"} backdrop-blur-sm sm:items-center`} onMouseDown={(e) => e.target === e.currentTarget && close()}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={`${where}-title`}
         onClickCapture={(e) => onCta && e.target.closest?.('button[type="submit"]') && onCta()}
-        className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-brand-gold/25 bg-brand-bg2 p-7 text-white shadow-2xl">
-        <button onClick={close} aria-label="Close" className="absolute right-4 top-4 text-white/60 hover:text-white"><X size={20} /></button>
-        <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-gold"><BrandText>{eyebrow}</BrandText></p>
+        className={light ? "relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[1.75rem] bg-[#f7f3f0] p-7 text-[#21200b] shadow-2xl" : "relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-brand-gold/25 bg-brand-bg2 p-7 text-white shadow-2xl"}>
+        <button onClick={close} aria-label="Close" className={`absolute right-4 top-4 ${light ? "text-[#21200b]/70 hover:text-[#21200b]" : "text-white/60 hover:text-white"}`}><X size={20} /></button>
+        <p className={light ? "text-sm font-semibold text-[#21200b]/75" : "text-xs font-bold uppercase tracking-[0.16em] text-brand-gold"}><BrandText>{eyebrow}</BrandText></p>
         <h2 id={`${where}-title`} className="mt-2 pr-6 text-2xl font-semibold tracking-tight">{title}</h2>
-        <p className="mb-5 mt-2 text-sm text-white/65">{body}</p>
-        <WaitlistForm where={where} source={source} askPhone={!compact} askConsent={!compact} stacked model={model} onModelChange={onModelChange} cta={cta} onStart={onStart} onSuccess={onSuccess} />
+        <p className={`mb-5 mt-2 text-sm ${light ? "text-[#21200b]/75" : "text-white/65"}`}>{body}</p>
+        <WaitlistForm where={where} source={source} askPhone={!compact} askConsent={!compact} stacked model={model} onModelChange={onModelChange} cta={cta} onStart={onStart} onSuccess={onSuccess} tone={light ? "light" : "dark"} />
       </div>
     </div>
   );

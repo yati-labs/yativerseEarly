@@ -10,7 +10,7 @@ import FlowHeroMedia from "../components/FlowHeroMedia";
 import ScrollReveal from "../components/flow/ScrollReveal";
 import FeatureCarousel from "../components/flow/FeatureCarousel";
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking";
-import { FLOW_SEO, FLOW_PATH, SITE } from "../seo/yatiFlow";
+import { FLOW_SEO, FLOW_PATH, SITE, FLOW_FONT_HREF } from "../seo/yatiFlow";
 
 // yAtI Flow campaign page (/yati-flow). One goal: early-access signup.
 // Claims below come from the product docs and dashboard code. "Planned" items are labelled as planned.
@@ -58,15 +58,6 @@ const INTEG = [
   { n: "HubSpot", I: Users, tag: "Read-only today", b: "Ground follow-ups in your real deals and contacts.", d: "Your contacts and deals are read from your HubSpot. Saving notes and tasks back to HubSpot is planned for January 2027." },
 ];
 
-const FEATURES = [
-  ["Capture", "Never rely on memory", "Record conversations with a wearable or slim recorder."],
-  ["Transcription", "Words you can replay", "A full transcript with audio playback."],
-  ["AI summaries", "The point, in seconds", "A short summary of what mattered."],
-  ["Action items", "Nothing slips", "Next steps, editable before you act."],
-  ["Email drafting", "Follow-ups written for you", "Drafted from the conversation. You review and send."],
-  ["Smarter scheduling", "Fewer back-and-forths", "Calendar-aware drafts can suggest free times. Full scheduling is planned.", "Planned"],
-  ["Connected tools", "Works where you work", "Gmail, Google Calendar, Slack and HubSpot."],
-];
 
 const STEPS = [["Capture", "Record the conversation with Thread One or Thread Max."], ["Review", "Read the transcript, summary and action items."], ["Draft", "yAtI drafts the follow-up from what was said."], ["Approve", "You edit and approve. Nothing goes out without you."]];
 
@@ -90,13 +81,13 @@ const FAQ = [
 ];
 
 // Light, editorial look: warm off-white base, near-black ink, oversized display type, big rounded cards and
-// full-bleed color blocks. Fonts load only on this page.
-const FONT_HREF = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500..800&family=Inter:wght@400..700&display=swap";
+// full-bleed color blocks. Fonts load only on this page (FLOW_FONT_HREF, also linked in the static head).
 const C = { bg: "#f7f3f0", ink: "#21200b", stone: "#ededf1", yellow: "#ffd900", violet: "#d2c4ff", poppy: "#ef4e44" };
 const PAGE_CSS = `
 .yf { font-family: 'Inter', system-ui, sans-serif; background: ${C.bg}; color: ${C.ink}; }
 .yf .dsp { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 112%; letter-spacing: -0.035em; line-height: 0.95; }
 .yf .t-display { font-size: clamp(3rem, 1.2rem + 7.25vw, 7.75rem); }
+.yf .t-hero { font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5.5rem); }
 .yf .t-1 { font-size: clamp(2.75rem, 1.9rem + 4.2vw, 5.75rem); }
 .yf .t-2 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); }
 .yf .t-3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
@@ -116,16 +107,16 @@ const SLIDES = [
   { id: "transcript", label: "Transcription", Icon: FileText, description: "A full transcript with audio playback. Words you can replay.",
     render: () => (
       <Screen>
-        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Transcript · Example</p>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Transcript · Example</p>
         {[["You", "So the pilot would start with the sales team?", "88%"], ["Client", "Yes, ten seats first, then we review in March.", "95%"], ["You", "Great. I will send the proposal by Friday.", "70%"], ["Client", "Perfect. Copy our ops lead on it.", "80%"]].map(([who, t], i) => (
-          <div key={i} className="rounded-2xl bg-white p-3 shadow-sm"><p className="text-[11px] font-semibold opacity-50">{who}</p><p className="mt-0.5 leading-snug">{t}</p></div>
+          <div key={i} className="rounded-2xl bg-white p-3 shadow-sm"><p className="text-[11px] font-semibold opacity-70">{who}</p><p className="mt-0.5 leading-snug">{t}</p></div>
         ))}
-        <div className="mt-auto flex items-center gap-3 rounded-full bg-[#ededf1] px-4 py-2"><span className="text-xs">▶</span><div className="h-1.5 flex-1 rounded-full bg-[#21200b]/15"><div className="h-full w-2/5 rounded-full bg-[#21200b]" /></div><span className="text-[11px] opacity-60">12:04</span></div>
+        <div className="mt-auto flex items-center gap-3 rounded-full bg-[#ededf1] px-4 py-2"><span className="text-xs">▶</span><div className="h-1.5 flex-1 rounded-full bg-[#21200b]/15"><div className="h-full w-2/5 rounded-full bg-[#21200b]" /></div><span className="text-[11px] opacity-75">12:04</span></div>
       </Screen>) },
   { id: "summary", label: "AI summaries", Icon: Sparkles, description: "The point, in seconds. A short summary of what mattered.",
     render: () => (
       <Screen>
-        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Summary · Example</p>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Summary · Example</p>
         <div className="rounded-2xl bg-[#d2c4ff] p-4"><p className="font-semibold">Pilot with the sales team</p><p className="mt-1 leading-snug opacity-80">Ten seats to start, review in March. Proposal due Friday, copy the ops lead.</p></div>
         <div className="space-y-2.5 rounded-2xl bg-white p-4 shadow-sm"><Line w="90%" /><Line w="75%" /><Line w="82%" /><Line w="40%" /></div>
         <div className="space-y-2.5 rounded-2xl bg-white p-4 shadow-sm"><Line w="70%" /><Line w="88%" /><Line w="55%" /></div>
@@ -133,20 +124,20 @@ const SLIDES = [
   { id: "actions", label: "Action items", Icon: ListChecks, description: "Next steps pulled from the conversation, editable before you act.",
     render: () => (
       <Screen>
-        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Action items · Example</p>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Action items · Example</p>
         {[["Send pilot proposal", "Due Friday", true], ["Copy ops lead on the email", "With the proposal", true], ["Book March review", "Suggested", false], ["Share pricing for ten seats", "This week", false]].map(([t, d, done]) => (
           <div key={t} className="flex items-start gap-3 rounded-2xl bg-white p-3.5 shadow-sm">
             <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${done ? "border-[#21200b] bg-[#21200b] text-white" : "border-[#21200b]/25"}`}>{done && <Check size={13} />}</span>
-            <span><span className="block font-medium">{t}</span><span className="text-[11px] opacity-50">{d}</span></span>
+            <span><span className="block font-medium">{t}</span><span className="text-[11px] opacity-70">{d}</span></span>
           </div>
         ))}
       </Screen>) },
   { id: "drafts", label: "Email drafting", Icon: Mail, description: "Follow-ups drafted from what was said. You review, then send.",
     render: () => (
       <Screen>
-        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Draft · Waiting for you</p>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Draft · Waiting for you</p>
         <div className="flex-1 rounded-2xl bg-white p-4 shadow-sm">
-          <p className="text-[11px] opacity-50">Subject</p><p className="font-semibold">Pilot proposal: ten seats for sales</p>
+          <p className="text-[11px] opacity-70">Subject</p><p className="font-semibold">Pilot proposal: ten seats for sales</p>
           <div className="mt-4 space-y-2.5"><Line w="95%" /><Line w="88%" /><Line w="92%" /><Line w="60%" /><div className="h-2" /><Line w="80%" /><Line w="45%" /></div>
         </div>
         <div className="flex gap-2"><span className="flex-1 rounded-full border border-[#21200b]/20 py-2.5 text-center font-medium">Edit</span><span className="flex-1 rounded-full bg-[#21200b] py-2.5 text-center font-medium text-[#f7f3f0]">Approve & send</span></div>
@@ -154,16 +145,16 @@ const SLIDES = [
   { id: "scheduling", label: "Scheduling", Icon: CalendarDays, tag: "Planned", description: "Calendar-aware drafts can suggest free times today. Full scheduling is planned.",
     render: () => (
       <Screen>
-        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Suggested times · Example</p>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Suggested times · Example</p>
         {["Tue · 10:00", "Tue · 14:30", "Wed · 09:00"].map((t, i) => (
-          <div key={t} className={`flex items-center justify-between rounded-2xl p-4 ${i === 0 ? "bg-[#ffd900]" : "bg-white shadow-sm"}`}><span className="font-semibold">{t}</span><span className="text-[11px] opacity-60">30 min · free</span></div>
+          <div key={t} className={`flex items-center justify-between rounded-2xl p-4 ${i === 0 ? "bg-[#ffd900]" : "bg-white shadow-sm"}`}><span className="font-semibold">{t}</span><span className="text-[11px] opacity-75">30 min · free</span></div>
         ))}
         <div className="mt-auto grid grid-cols-7 gap-1.5" aria-hidden="true">{Array.from({ length: 21 }).map((_, i) => <span key={i} className={`aspect-square rounded-md ${[3, 4, 9].includes(i) ? "bg-[#21200b]" : "bg-[#21200b]/10"}`} />)}</div>
       </Screen>) },
   { id: "tools", label: "Connected tools", Icon: Plug, description: "Works where you work: Gmail, Google Calendar, Slack and HubSpot.",
     render: () => (
       <Screen>
-        <p className="text-xs font-semibold uppercase tracking-widest opacity-50">Connections</p>
+        <p className="text-xs font-semibold uppercase tracking-widest opacity-70">Connections</p>
         <div className="grid flex-1 grid-cols-2 gap-3">
           {[[Mail, "Gmail", C.poppy], [CalendarDays, "Calendar", C.violet], [Hash, "Slack", C.yellow], [Users, "HubSpot", "#ff762c"]].map(([I, n, bg]) => (
             <div key={n} className="flex flex-col justify-between rounded-2xl p-4" style={{ background: bg }}><I size={22} aria-hidden="true" /><span className="font-semibold">{n}</span></div>
@@ -187,7 +178,7 @@ function R({ children, className = "", delay = 0, style }) {
 const Pill = ({ children, className = "" }) => <span className={`inline-flex items-center rounded-full bg-[#21200b]/[0.07] px-3 py-1 text-xs font-semibold ${className}`}>{children}</span>;
 const btnDark = "inline-flex items-center justify-center gap-2 rounded-full bg-[#21200b] px-7 py-3.5 font-semibold text-[#f7f3f0] transition hover:bg-black";
 const btnLine = "inline-flex items-center justify-center gap-2 rounded-full border border-[#21200b]/20 px-7 py-3.5 font-semibold transition hover:border-[#21200b]";
-const eyebrow = "text-sm font-semibold tracking-tight opacity-60";
+const eyebrow = "text-sm font-semibold tracking-tight opacity-75";
 const wrapX = "mx-auto max-w-[1320px] px-4 md:px-8";
 
 export default function YatiFlow() {
@@ -203,7 +194,7 @@ export default function YatiFlow() {
 
   useEffect(() => {
     if (!document.getElementById("yf-fonts")) {
-      const l = document.createElement("link"); l.id = "yf-fonts"; l.rel = "stylesheet"; l.href = FONT_HREF; document.head.appendChild(l);
+      const l = document.createElement("link"); l.id = "yf-fonts"; l.rel = "stylesheet"; l.href = FLOW_FONT_HREF; document.head.appendChild(l);
     }
     captureAttribution(); initMetaPixel();
     if (!viewed.current) { viewed.current = true; ev("thread_page_view"); track("campaign_view", { campaign: "yati_flow" }); }
@@ -257,18 +248,20 @@ export default function YatiFlow() {
 
       <main>
         {/* Hero */}
-        <section className={`${wrapX} pt-16 text-center md:pt-24`}>
-          <R><p className={eyebrow}><span>yAtI</span> Flow + Founder OS</p></R>
-          <R delay={0.05}><h1 className="dsp t-display mx-auto mt-5 max-w-[14ch] font-bold">Your conversations. Put to work.</h1></R>
-          <R delay={0.1}><p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed opacity-70 md:text-xl">Thread One and Thread Max record, transcribe and summarize your conversations, then help turn them into email drafts, follow-ups and action.</p></R>
-          <R delay={0.15}>
-            <div id="hero-form" className="mx-auto mt-9 flex max-w-lg justify-center text-left" onClickCapture={(e) => e.target.closest?.('button[type="submit"]') && ev("thread_hero_cta_click", { location: "hero" })}>
-              <WaitlistForm tone="light" where="hero" source={SOURCE} cta="Get early access" model={model} {...formEvents} />
-            </div>
-            <a href="#features" onClick={() => ev("thread_demo_click")} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">Discover what it can do <ArrowRight size={15} aria-hidden="true" /></a>
-            <p className="mt-3 text-xs opacity-55">Free to join. No purchase required. Works with iPhone and Mac. Android is planned.</p>
-          </R>
-          <R delay={0.2}><FlowHeroMedia className="mt-14 aspect-[4/3] w-full overflow-hidden rounded-[2rem] bg-[#21200b] md:aspect-[16/8] md:rounded-[3rem]" /></R>
+        <section className={`${wrapX} grid items-center gap-10 pt-10 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-20`}>
+          <div>
+            <R><p className={eyebrow}><span>yAtI</span> Flow + Founder OS</p></R>
+            <R delay={0.05}><h1 className="dsp t-hero mt-4 font-bold">Your conversations. Put to work.</h1></R>
+            <R delay={0.1}><p className="mt-6 max-w-lg text-lg leading-relaxed opacity-75">Thread One and Thread Max record, transcribe and summarize your conversations, then help turn them into email drafts, follow-ups and action.</p></R>
+            <R delay={0.15}>
+              <div id="hero-form" className="mt-8 max-w-lg" onClickCapture={(e) => e.target.closest?.('button[type="submit"]') && ev("thread_hero_cta_click", { location: "hero" })}>
+                <WaitlistForm tone="light" where="hero" source={SOURCE} cta="Get early access" model={model} {...formEvents} />
+              </div>
+              <a href="#features" onClick={() => ev("thread_demo_click")} className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">Discover what it can do <ArrowRight size={15} aria-hidden="true" /></a>
+              <p className="mt-3 text-xs opacity-75">Free to join. No purchase required. Works with iPhone and Mac. Android is planned.</p>
+            </R>
+          </div>
+          <R delay={0.2}><FlowHeroMedia className="mx-auto aspect-square w-full max-w-[600px] overflow-hidden rounded-[2rem] bg-[#21200b] md:rounded-[3rem]" /></R>
         </section>
 
         {/* Featured duo */}
@@ -322,12 +315,12 @@ export default function YatiFlow() {
           <R><p className={eyebrow}>The difference</p><h2 className="dsp t-1 mt-4 max-w-[16ch] font-bold">Not just another AI voice recorder.</h2></R>
           <div className="mt-12 grid gap-4 md:grid-cols-[0.8fr_1.2fr]">
             <R className="rounded-[2rem] bg-[#ededf1] p-8 md:p-10">
-              <h3 className="text-lg font-semibold opacity-60">A typical AI recorder</h3>
-              <ul className="mt-6 space-y-3.5 opacity-60">{COMPARE_BASE.map((c) => <li key={c} className="flex gap-3"><Minus size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{c}</li>)}</ul>
+              <h3 className="text-lg font-semibold opacity-75">A typical AI recorder</h3>
+              <ul className="mt-6 space-y-3.5 opacity-75">{COMPARE_BASE.map((c) => <li key={c} className="flex gap-3"><Minus size={18} className="mt-0.5 shrink-0" aria-hidden="true" />{c}</li>)}</ul>
             </R>
             <R delay={0.06} className="rounded-[2rem] bg-white p-8 md:p-10">
               <h3 className="dsp text-3xl font-bold">yAtI Flow</h3>
-              <ul className="mt-6 grid gap-3.5 sm:grid-cols-2">{COMPARE_FLOW.map(([c, note]) => <li key={c} className="flex gap-3"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#21200b] text-[#f7f3f0]"><Check size={12} aria-hidden="true" /></span><span className="font-medium">{c}{note && <span className="block text-xs font-normal opacity-60">{note}</span>}</span></li>)}</ul>
+              <ul className="mt-6 grid gap-3.5 sm:grid-cols-2">{COMPARE_FLOW.map(([c, note]) => <li key={c} className="flex gap-3"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#21200b] text-[#f7f3f0]"><Check size={12} aria-hidden="true" /></span><span className="font-medium">{c}{note && <span className="block text-xs font-normal opacity-75">{note}</span>}</span></li>)}</ul>
             </R>
           </div>
         </section>
@@ -335,13 +328,13 @@ export default function YatiFlow() {
         {/* Journey */}
         <section id="journey" className="mt-24 bg-[#21200b] py-24 text-[#f7f3f0] md:mt-36 md:py-32">
           <div className={wrapX}>
-            <R><p className="text-sm font-semibold opacity-60">From conversation to action</p><h2 className="dsp t-1 mt-4 font-bold">Say it once. Let it work.</h2></R>
+            <R><p className="text-sm font-semibold opacity-75">From conversation to action</p><h2 className="dsp t-1 mt-4 font-bold">Say it once. Let it work.</h2></R>
             <ol className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
               {FLOW.map(([I, t], i) => {
                 const on = active === i && !reduce;
                 return (
                   <li key={t} aria-current={on} className={`rounded-[1.5rem] p-5 transition duration-500 ${on ? "bg-[#ffd900] text-[#21200b]" : "bg-white/[0.06]"}`}>
-                    <span className="text-xs font-semibold opacity-60">0{i + 1}</span>
+                    <span className="text-xs font-semibold opacity-75">0{i + 1}</span>
                     <I size={24} className="mt-6" aria-hidden="true" /><p className="mt-3 font-semibold">{t}</p>
                   </li>
                 );
@@ -349,7 +342,7 @@ export default function YatiFlow() {
             </ol>
             <p className="mt-8 min-h-[2rem] text-xl opacity-80" aria-live="off">{FLOW[active][2]}</p>
             <div className="mt-20 grid gap-8 border-t border-white/10 pt-12 md:grid-cols-4">
-              {STEPS.map(([t, d], i) => (<div key={t}><span className="text-sm opacity-50">Step {i + 1}</span><h3 className="dsp mt-2 text-3xl font-bold">{t}</h3><p className="mt-2 opacity-65">{d}</p></div>))}
+              {STEPS.map(([t, d], i) => (<div key={t}><span className="text-sm opacity-70">Step {i + 1}</span><h3 className="dsp mt-2 text-3xl font-bold">{t}</h3><p className="mt-2 opacity-65">{d}</p></div>))}
             </div>
             <button onClick={() => openModal("how_it_works")} className="mt-12 inline-flex items-center gap-2 rounded-full bg-[#f7f3f0] px-7 py-3.5 font-semibold text-[#21200b] transition hover:bg-white">Get early access <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
@@ -388,7 +381,7 @@ export default function YatiFlow() {
                 <div className="flex flex-1 flex-col p-8">
                   <Pill className="self-start">{m.tag}</Pill>
                   <h3 className="dsp mt-4 text-4xl font-bold">{m.id}</h3>
-                  <p className="mt-3 opacity-75">{m.d}</p><p className="mt-2 text-sm opacity-55">{m.fit}</p>
+                  <p className="mt-3 opacity-75">{m.d}</p><p className="mt-2 text-sm opacity-70">{m.fit}</p>
                   <ul className="mt-5 flex flex-wrap gap-2">{m.hl.map((h) => <li key={h} className="rounded-full border border-[#21200b]/15 px-3 py-1 text-xs">{h}</li>)}</ul>
                   <button onClick={() => pick(m.id)} className={`${btnDark} mt-8 self-start`}>I’m interested in {m.id}</button>
                 </div>
@@ -398,8 +391,8 @@ export default function YatiFlow() {
           <R className="mt-4 overflow-x-auto rounded-[2rem] bg-white">
             <table className="w-full min-w-[560px] text-left text-sm">
               <caption className="sr-only">Thread One and Thread Max specifications</caption>
-              <thead><tr className="border-b border-[#21200b]/10"><th scope="col" className="p-5 font-semibold opacity-55">Specification</th><th scope="col" className="p-5 font-semibold">Thread One</th><th scope="col" className="p-5 font-semibold">Thread Max</th></tr></thead>
-              <tbody className="divide-y divide-[#21200b]/[0.07]">{SPEC_ROWS.map(([k, a, b]) => <tr key={k}><th scope="row" className="p-5 font-normal opacity-55">{k}</th><td className="p-5">{a}</td><td className="p-5">{b}</td></tr>)}</tbody>
+              <thead><tr className="border-b border-[#21200b]/10"><th scope="col" className="p-5 font-semibold opacity-70">Specification</th><th scope="col" className="p-5 font-semibold">Thread One</th><th scope="col" className="p-5 font-semibold">Thread Max</th></tr></thead>
+              <tbody className="divide-y divide-[#21200b]/[0.07]">{SPEC_ROWS.map(([k, a, b]) => <tr key={k}><th scope="row" className="p-5 font-normal opacity-70">{k}</th><td className="p-5">{a}</td><td className="p-5">{b}</td></tr>)}</tbody>
             </table>
           </R>
         </section>
@@ -461,13 +454,13 @@ export default function YatiFlow() {
 
       <div className={`fixed inset-x-0 bottom-0 z-40 px-3 pb-3 transition-transform ${showBar ? "translate-y-0" : "translate-y-[120%]"}`} aria-hidden={!showBar}>
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 rounded-full border border-[#21200b]/[0.08] bg-[#f7f3f0]/90 py-2 pl-6 pr-2 backdrop-blur-md">
-          <p className="hidden text-sm sm:block"><b>yAtI Flow</b> <span className="opacity-55">· Free to join</span></p>
+          <p className="hidden text-sm sm:block"><b>yAtI Flow</b> <span className="opacity-70">· Free to join</span></p>
           <button tabIndex={showBar ? 0 : -1} onClick={() => openModal("sticky_bar")} className={`${btnDark} w-full !py-2.5 sm:w-auto`}>Get early access</button>
         </div>
       </div>
 
-      <ScrollPopup source={SOURCE} blocked={modal} model={model} onModelChange={setModel} onEvent={ev} formEvents={formEvents} onOpenSignup={(w) => { track("modal_open", { trigger: w }); setModal(true); }} />
-      <WaitlistModal open={modal} onClose={() => setModal(false)} source={SOURCE} model={model} onModelChange={setModel} cta="Get early access" {...formEvents} />
+      <ScrollPopup light source={SOURCE} blocked={modal} model={model} onModelChange={setModel} onEvent={ev} formEvents={formEvents} onOpenSignup={(w) => { track("modal_open", { trigger: w }); setModal(true); }} />
+      <WaitlistModal light open={modal} onClose={() => setModal(false)} source={SOURCE} model={model} onModelChange={setModel} cta="Get early access" {...formEvents} />
     </div>
   );
 }
