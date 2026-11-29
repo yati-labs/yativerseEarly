@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { ArrowRight, Battery, Briefcase, Check, ChevronDown, CalendarDays, FileText, Hash, ListChecks, Mail, Mic, Minus, Plug, Send, ShieldCheck, Sparkles, Users, Workflow } from "lucide-react";
 import SEO from "../components/SEO";
 import WaitlistForm from "../components/WaitlistForm";
@@ -10,7 +10,8 @@ import FlowHeroMedia from "../components/FlowHeroMedia";
 import ScrollReveal from "../components/flow/ScrollReveal";
 import FeatureCarousel from "../components/flow/FeatureCarousel";
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking";
-import { FLOW_SEO, FLOW_PATH, SITE, FLOW_FONT_HREF } from "../seo/yatiFlow";
+import { FLOW_SEO, FLOW_PATH, SITE } from "../seo/yatiFlow";
+import { C, FLOW_CSS, R, Pill, btnDark, btnLine, eyebrow, wrapX, useFlowFonts } from "../components/flow/style";
 
 // yAtI Flow campaign page (/yati-flow). One goal: early-access signup.
 // Claims below come from the product docs and dashboard code. "Planned" items are labelled as planned.
@@ -80,18 +81,6 @@ const FAQ = [
   ["How long does the battery last?", "Thread One records for about 18 hours. Thread Max records for 21 hours continuously."],
 ];
 
-// Light, editorial look: warm off-white base, near-black ink, oversized display type, big rounded cards and
-// full-bleed color blocks. Fonts load only on this page (FLOW_FONT_HREF, also linked in the static head).
-const C = { bg: "#f7f3f0", ink: "#21200b", stone: "#ededf1", yellow: "#ffd900", violet: "#d2c4ff", poppy: "#ef4e44" };
-const PAGE_CSS = `
-.yf { font-family: 'Inter', system-ui, sans-serif; background: ${C.bg}; color: ${C.ink}; }
-.yf .dsp { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 112%; letter-spacing: -0.035em; line-height: 0.95; }
-.yf .t-display { font-size: clamp(3rem, 1.2rem + 7.25vw, 7.75rem); }
-.yf .t-hero { font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5.5rem); }
-.yf .t-1 { font-size: clamp(2.75rem, 1.9rem + 4.2vw, 5.75rem); }
-.yf .t-2 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); }
-.yf .t-3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
-`;
 
 // Example screens inside the feature carousel. Illustrative content, not real customer data.
 const Screen = ({ children, dark }) => <div className={`flex h-full flex-col gap-3 p-6 text-[13px] ${dark ? "bg-[#21200b] text-[#f7f3f0]" : "bg-[#fbfbfb] text-[#21200b]"}`}>{children}</div>;
@@ -170,16 +159,6 @@ const BENEFITS = [
 ];
 const INTEG_TONE = [C.poppy, C.violet, C.yellow, "#ff762c"];
 
-function R({ children, className = "", delay = 0, style }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className} style={style}>{children}</div>;
-  return <motion.div className={className} style={style} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
-}
-const Pill = ({ children, className = "" }) => <span className={`inline-flex items-center rounded-full bg-[#21200b]/[0.07] px-3 py-1 text-xs font-semibold ${className}`}>{children}</span>;
-const btnDark = "inline-flex items-center justify-center gap-2 rounded-full bg-[#21200b] px-7 py-3.5 font-semibold text-[#f7f3f0] transition hover:bg-black";
-const btnLine = "inline-flex items-center justify-center gap-2 rounded-full border border-[#21200b]/20 px-7 py-3.5 font-semibold transition hover:border-[#21200b]";
-const eyebrow = "text-sm font-semibold tracking-tight opacity-75";
-const wrapX = "mx-auto max-w-[1320px] px-4 md:px-8";
 
 export default function YatiFlow() {
   const [model, setModel] = useState("Not sure yet");
@@ -190,12 +169,10 @@ export default function YatiFlow() {
   const reduce = useReducedMotion();
   const viewed = useRef(false);
 
+  useFlowFonts();
   const formEvents = { onStart: (where) => ev("thread_signup_start", { location: where }), onSuccess: (where, m) => ev("thread_signup_complete", { location: where, model: m }) };
 
   useEffect(() => {
-    if (!document.getElementById("yf-fonts")) {
-      const l = document.createElement("link"); l.id = "yf-fonts"; l.rel = "stylesheet"; l.href = FLOW_FONT_HREF; document.head.appendChild(l);
-    }
     captureAttribution(); initMetaPixel();
     if (!viewed.current) { viewed.current = true; ev("thread_page_view"); track("campaign_view", { campaign: "yati_flow" }); }
     const ld = document.createElement("script"); ld.type = "application/ld+json"; ld.id = "ld-yati-flow";
@@ -230,7 +207,7 @@ export default function YatiFlow() {
 
   return (
     <div className="yf min-h-screen pb-20 antialiased">
-      <style>{PAGE_CSS}</style>
+      <style>{FLOW_CSS}</style>
       <SEO raw title={FLOW_SEO.title} description={FLOW_SEO.description} image={FLOW_SEO.image} path={FLOW_PATH} />
 
       <header className="sticky top-0 z-30 px-3 pt-3">

@@ -29,4 +29,6 @@ function write(path, { title, description, image = DEFAULT_IMAGE, imageAlt, noin
 
 write(FLOW_PATH, { ...FLOW_SEO, fontHref: FLOW_FONT_HREF });
 for (const [path, s] of Object.entries(ROUTE_SEO)) write(path, { ...s, title: fullTitle(s.title) });
+// The homepage ("/") is dist/index.html itself; give it the yAtI Flow fonts too.
+fs.writeFileSync(new URL("index.html", dist), base.replace("</head>", `  <link id="yf-fonts" rel="stylesheet" href="${esc(FLOW_FONT_HREF)}" />\n  </head>`));
 console.log("route heads written: " + [FLOW_PATH, ...Object.keys(ROUTE_SEO)].join(", "));
