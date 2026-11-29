@@ -24,7 +24,7 @@ function phaseLabel(p, i, all) {
 /** Normalizes the server quote (or the local preview) into what the summary shows. */
 function view(q) {
   return {
-    deviceName: q.deviceName || q.device?.name,
+    deviceName: q.deviceName || q.device?.name || '',
     deviceStandalone: q.deviceStandalone,
     deviceNow: q.deviceNow,
     commitSaving: q.commitSaving,
@@ -100,16 +100,16 @@ export default function Checkout() {
                     <input id="co-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
                       className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 font-body text-white placeholder-white/40 focus:border-brand-gold focus:outline-none"
                       placeholder="you@company.com" aria-invalid={Boolean(error) && !emailOk} />
-                    <p className="mt-1 font-body text-xs text-white/55">Use the same email when you sign in so your plan and device are linked to your account. Shipping address and card are on the next step.</p>
+                    <p className="mt-1 font-body text-xs text-white/55">Use the same email when you sign in so your plan and device are linked to your account. Shipping address (for devices) and card are on the next step.</p>
                   </div>
 
                   {hasPlan && (
                     <label className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 font-body text-sm leading-6 text-white/80">
                       <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 flex-shrink-0 accent-yellow-500" />
                       <span>
-                        I agree to pay {usd(q.deviceNow)} today for my {q.deviceName} and {usd(q.firstServices)} for my first month of service.
-                        {q.committed ? ` My Capture commitment is ${q.termMonths} months, billed monthly, and it then continues month to month until I cancel.` : ' My plan is billed monthly until I cancel.'}
-                        {' '}Prices change on the dates shown in the order summary. I can cancel online any time in my dashboard. Cancelling Capture before my commitment ends leaves the remaining committed months payable. I have read the{' '}
+                        I agree to pay {q.deviceName ? `${usd(q.deviceNow)} today for my ${q.deviceName} and ` : ''}{usd(q.firstServices)} for my first month of service.
+                        {q.committed ? ' My Thread plan is a six-month autopay enrollment, and it then continues month to month at the same price until I cancel.' : ' My plan is billed monthly until I cancel.'}
+                        {' '}Prices change on the dates shown in the order summary. I can cancel online any time in my dashboard. Cancelling a paid Thread plan before the six months end leaves the remaining months payable; a free Starter plan can be cancelled with nothing further to pay. I have read the{' '}
                         <Link to="/returns" className="underline" target="_blank">Returns and Cancellation terms</Link>.
                       </span>
                     </label>
@@ -140,16 +140,16 @@ export default function Checkout() {
             <aside aria-label="Order summary" className="lg:sticky lg:top-28 lg:self-start">
               <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 font-body text-sm">
                 <h2 className="mb-3 font-display text-lg font-bold">Order summary</h2>
-                <Row label={`${q.deviceName} · device-only price`} value={usd(q.deviceStandalone)} />
-                {q.commitSaving > 0 && <Row green label="Capture commitment device saving" value={`−${usd(q.commitSaving)}`} />}
+                {q.deviceName && <Row label={`${q.deviceName} · device-only price`} value={usd(q.deviceStandalone)} />}
+                {q.commitSaving > 0 && <Row green label="Six-month enrollment device saving" value={`−${usd(q.commitSaving)}`} />}
                 {q.bundleSavingDevice > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingDevice)}`} />}
                 {q.hasPlan && <Row label="First month of plans" value={usd(q.firstServices)} />}
                 {q.bundleSavingPlans > 0 && <Row green label="Bundle saving after rounding · plans" value={`−${usd(q.bundleSavingPlans)}`} />}
                 <Row label="Founder OS · included" value="$0" />
-                <div className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
+                {q.deviceName && <div className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
                   <span className="text-white/75">Shipping (US)</span>
                   <span className="font-semibold"><s className="mr-2 text-white/50"><span className="sr-only">Was </span>{usd(SHIPPING_STANDARD)}</s><span style={{ color: '#86efac' }}>Free shipping</span></span>
-                </div>
+                </div>}
                 <Row label="Sales tax" value="At payment" />
                 <div className="mt-3 flex items-baseline justify-between border-t border-white/10 pt-3">
                   <span className="font-display text-base font-bold">First charge before tax*</span>

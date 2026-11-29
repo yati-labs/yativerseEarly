@@ -11,7 +11,7 @@ import { fadeUp } from '../lib/motion'
 import { track } from '../lib/tracking'
 import { getOfferStatus } from '../lib/offers'
 import { ctaMode, startCheckout } from '../lib/orderFlow'
-import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, computeQuote, usd } from '../lib/catalog'
+import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_SCALE, computeQuote, usd } from '../lib/catalog'
 
 const GOLD = '#C9A84C'
 const GOLD2 = '#F5D27A'
@@ -19,16 +19,16 @@ const card = (sel) => ({ background: sel ? `${GOLD}12` : 'rgba(255,255,255,0.03)
 const goldBtn = { background: `linear-gradient(135deg,${GOLD},${GOLD2})` }
 
 const WHY = [
-  { t: 'Capture without typing', d: 'Thread records and transcribes the conversations that matter, so you stay in them instead of taking notes.' },
-  { t: 'Know what happens next', d: 'Capture turns audio into usable notes. Spark helps find the next opportunity. Founder OS connects the work.' },
+  { t: 'Record without typing', d: 'Thread records and transcribes the conversations that matter, so you stay in them instead of taking notes.' },
+  { t: 'Know what happens next', d: 'Your Thread plan turns audio into usable notes. Spark helps find the next opportunity. Founder OS connects the work.' },
   { t: 'You stay in control', d: 'Nothing is sent until you approve it. Connects with Gmail, Google Calendar, Slack and HubSpot.' },
 ]
 
-function Price({ now, was, suffix = '' }) {
+function Price({ now, was, suffix = '', label }) {
   return (
     <span className="inline-flex flex-wrap items-baseline gap-x-2">
       {was != null && was !== now && <s className="text-sm text-white/50" aria-label={`was ${usd(was)}`}>{usd(was)}</s>}
-      <span className="font-display text-2xl font-bold text-white">{usd(now)}{suffix}</span>
+      <span className="font-display text-2xl font-bold text-white">{label || usd(now)}{suffix}</span>
     </span>
   )
 }
@@ -67,7 +67,6 @@ function Step({ n, title, hint, children }) {
 export default function Order() {
   const navigate = useNavigate()
   const [deviceId, setDeviceId] = useState('thread-one')
-  const [commitment, setCommitment] = useState('none') // none | 6 | 12
   const [captureId, setCaptureId] = useState(null)
   const [sparkId, setSparkId] = useState(null)
   const [offer, setOffer] = useState({ active: false })
@@ -76,20 +75,19 @@ export default function Order() {
 
   useEffect(() => { track('order_view'); getOfferStatus().then(setOffer) }, [])
 
-  const sel = { deviceId, commitment, captureId, sparkId }
-  const q = useMemo(() => computeQuote(sel, offer.active), [deviceId, commitment, captureId, sparkId, offer.active]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Choosing a Thread plan is the six-month autopay enrollment that unlocks the committed device price.
+  const sel = { deviceId, commitment: captureId ? '6' : 'none', captureId, sparkId }
+  const q = useMemo(() => computeQuote(sel, offer.active), [deviceId, captureId, sparkId, offer.active]) // eslint-disable-line react-hooks/exhaustive-deps
   const mode = ctaMode(q.hasPlan)
-  const d = q.device
+  const d = q.device || DEVICES[0] // used only for copy that needs a device name
 
   function touch(next) { setShowNotify(false); track('order_select', next) }
-  function pickCapture(id) {
-    setCaptureId(id)
-    if (!id) setCommitment('none')
-    else if (commitment === 'none') setCommitment('6')
-    else if (commitment === '12' && id !== 'capture-starter') setCommitment('6')
-    touch({ device: deviceId, capture: id || '' })
+  function pickDevice(id) {
+    setDeviceId(id)
+    if (!id) setCaptureId(null) // a Thread plan needs a Thread device
+    touch({ device: id || 'none' })
   }
-  function pickCommitment(c) { setCommitment(c); touch({ device: deviceId, commitment: c }) }
+  function pickCapture(id) { setCaptureId(id); touch({ device: deviceId, capture: id || '' }) }
   function pickSpark(id) { setSparkId(id); touch({ device: deviceId, spark: id || '' }) }
 
   function onCta() {
@@ -104,7 +102,7 @@ export default function Order() {
 
   return (
     <>
-      <SEO title="Order Thread One and Thread Max" description="Choose Thread One or Thread Max, add Capture and Spark if you want them. Ships within the US. Prices in USD before tax." path="/order" noindex={!FLAGS.ordersOpen} />
+      <SEO title="Order Thread One and Thread Max" description="Choose Thread One or Thread Max, pick a Starter, Plus or Pro plan, and add Spark if you want it. Ships within the US. Prices in USD before tax." path="/order" noindex={!FLAGS.ordersOpen} />
       <div className="min-h-screen bg-brand-bg pb-24 text-white lg:pb-0">
         <Navbar />
 
@@ -119,7 +117,7 @@ export default function Order() {
                 Start with what you need. <span style={{ color: GOLD }}>Grow into what&rsquo;s next.</span>
               </h1>
               <p className="mt-4 max-w-2xl font-body text-lg leading-relaxed text-white/70">
-                Thread captures the conversation. Capture turns audio into usable notes. Spark helps find the next opportunity. Founder OS connects the work, and it is included.
+                Thread captures the conversation and turns audio into usable notes. Spark helps find the next opportunity. Founder OS connects the work, and it is included.
               </p>
               <div className="mt-6 max-w-2xl rounded-2xl p-4 font-body text-sm leading-6 text-white/80" style={{ background: `${GOLD}10`, border: `1px solid ${GOLD}30` }}>
                 <span className="font-display text-base font-bold text-white">Founder OS is included. +$0/mo.</span>{' '}
@@ -148,7 +146,7 @@ export default function Order() {
                     const on = x.id === deviceId
                     const c = computeQuote({ ...sel, deviceId: x.id }, offer.active)
                     return (
-                      <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => { setDeviceId(x.id); touch({ device: x.id }) }} className="rounded-3xl p-5 text-left transition-all" style={card(on)}>
+                      <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => pickDevice(x.id)} className="rounded-3xl p-5 text-left transition-all" style={card(on)}>
                         <div className="mb-4 flex h-44 items-center justify-center rounded-2xl bg-black/30">
                           <img src={x.image} alt={`${x.name}, ${x.form.toLowerCase()}`} width={x.w} height={x.h} loading="lazy" className="h-full w-auto object-contain" />
                         </div>
@@ -163,50 +161,45 @@ export default function Order() {
                     )
                   })}
                 </div>
+                <button type="button" role="radio" aria-checked={!deviceId} onClick={() => pickDevice('')} className="mt-4 w-full rounded-2xl p-4 text-left transition-all" style={card(!deviceId)}>
+                  <p className="font-display text-sm font-bold">No device: Spark only</p>
+                  <p className="mt-1 font-body text-xs leading-5 text-white/70">Start building your pipeline without hardware. Add a Thread device and a plan later; your Spark introductory prices keep their original dates.</p>
+                </button>
               </Step>
 
-              <Step n={2} title="Add Capture for transcription" hint={`Capture turns your Thread recordings into usable notes. Commit to Capture and the device costs ${usd(d.standalone - d.committed)} less. Skip it and you still get Basic Founder OS with the device.`}>
-                <div role="radiogroup" aria-label="Capture plan" className="grid gap-4 sm:grid-cols-4">
-                  <button type="button" role="radio" aria-checked={!captureId} onClick={() => pickCapture(null)} className="rounded-3xl p-5 text-left transition-all" style={card(!captureId)}>
-                    <p className="font-display text-base font-bold">No Capture</p>
-                    <p className="mt-2 font-body text-xs leading-5 text-white/70">Device only. You can add Capture from your dashboard later at the regular device price.</p>
-                  </button>
-                  {CAPTURE.map((c) => {
-                    const on = captureId === c.id
-                    const showEarly = offer.active
-                    return (
-                      <button key={c.id} type="button" role="radio" aria-checked={on} onClick={() => pickCapture(c.id)} className="rounded-3xl p-5 text-left transition-all" style={card(on)}>
-                        <p className="font-display text-base font-bold">{c.name}</p>
-                        <div className="my-2">{showEarly ? <Price now={c.intro} was={c.price} suffix="/mo" /> : <Price now={c.price} suffix="/mo" />}</div>
-                        <ul className="font-body text-xs leading-5 text-white/70">
-                          <li>{c.minutes.toLocaleString('en-US')} minutes a month</li>
-                          <li>1 user, {c.storage} storage</li>
-                        </ul>
-                      </button>
-                    )
-                  })}
-                </div>
-
-                {captureId && (
-                  <div className="mt-5">
-                    <p className="mb-2 font-display text-sm font-semibold">Capture commitment</p>
-                    <div role="radiogroup" aria-label="Capture commitment" className="grid gap-3 sm:grid-cols-3">
-                      {[
-                        { id: 'none', title: 'No commitment', text: `Monthly. Device at ${usd(d.standalone)}.` },
-                        { id: '6', title: '6 months', text: `Device ${usd(d.committed)}. Capture billed monthly.` },
-                        { id: '12', title: '12 months, Starter only', text: `Device ${usd(d.committed)}. Capture Starter free for months 1 to 3, then ${usd(19)}/mo. Minimum 9 paid months.`, only: 'capture-starter' },
-                      ].map((o) => {
-                        const off = o.only && captureId !== o.only
-                        const on = commitment === o.id
-                        return (
-                          <button key={o.id} type="button" role="radio" aria-checked={on} aria-disabled={off} disabled={off} onClick={() => pickCommitment(o.id)} className="rounded-2xl p-4 text-left transition-all disabled:opacity-40" style={card(on)}>
-                            <p className="font-display text-sm font-bold">{o.title}</p>
-                            <p className="mt-1 font-body text-xs leading-5 text-white/70">{o.text}</p>
-                          </button>
-                        )
-                      })}
-                    </div>
+              <Step n={2} title="Choose a Thread plan" hint={`Limited-time enrollment: a six-month minimum with autopay, and your enrolled rate continues month to month after that. Enrolling lowers the device to ${usd(d.committed)} (Thread One) or ${usd(DEVICES[1].committed)} (Thread Max). Skip it and you still get Basic Founder OS with the device.`}>
+                {!deviceId ? (
+                  <p className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 font-body text-sm text-white/70">Thread plans work with a Thread device. Choose Thread One or Thread Max in step 1 to see them.</p>
+                ) : (
+                  <div role="radiogroup" aria-label="Thread plan" className="grid gap-4 sm:grid-cols-4">
+                    <button type="button" role="radio" aria-checked={!captureId} onClick={() => pickCapture(null)} className="rounded-3xl p-5 text-left transition-all" style={card(!captureId)}>
+                      <p className="font-display text-base font-bold">No plan</p>
+                      <p className="mt-2 font-body text-xs leading-5 text-white/70">Device only at {usd(d.standalone)} / {usd(DEVICES[1].standalone)}. You can add a plan from your dashboard later at the regular device price.</p>
+                    </button>
+                    {CAPTURE.map((c) => {
+                      const on = captureId === c.id
+                      return (
+                        <button key={c.id} type="button" role="radio" aria-checked={on} onClick={() => pickCapture(c.id)} className="rounded-3xl p-5 text-left transition-all" style={card(on)}>
+                          <p className="font-display text-base font-bold">{c.name}</p>
+                          <div className="my-2">
+                            {c.price === 0
+                              ? <Price now={0} label="FREE" suffix="/mo" was={FLAGS.showReferencePrices ? c.reference : null} />
+                              : <Price now={c.price} suffix="/mo" was={FLAGS.showReferencePrices ? c.reference : null} />}
+                          </div>
+                          <ul className="font-body text-xs leading-5 text-white/70">
+                            <li>{c.minutes}</li>
+                            <li>90-day searchable history</li>
+                            <li>1 user, {c.storage} storage</li>
+                          </ul>
+                        </button>
+                      )
+                    })}
                   </div>
+                )}
+                {captureId && (
+                  <p className="mt-4 font-body text-sm leading-6 text-white/70">
+                    Six-month autopay enrollment. {CAPTURE.find((c) => c.id === captureId).price === 0 ? 'Starter stays $0 a month and you can cancel it any time.' : 'If you cancel before the six months end, the remaining months stay payable.'} Thread plan prices are not part of the extra bundle discount.
+                  </p>
                 )}
               </Step>
 
@@ -231,30 +224,34 @@ export default function Order() {
                     )
                   })}
                 </div>
-                {q.spark && !q.capture && <p className="mt-3 font-body text-sm text-white/65">Spark does not include transcription. Add Capture in step 2 if you want Thread recordings transcribed.</p>}
-                {q.committed && !q.spark && q.capture && <p className="mt-3 font-body text-sm" style={{ color: GOLD }}>Add Spark and get an extra 10% off your device and your monthly plans, rounded up to whole dollars.</p>}
-                {q.spark && q.capture && !q.committed && <p className="mt-3 font-body text-sm" style={{ color: GOLD }}>Choose a 6 or 12 month Capture commitment to unlock the full-bundle 10% saving.</p>}
+                <div className="mt-4 rounded-3xl border border-white/10 bg-white/[0.03] p-5">
+                  <p className="font-display text-base font-bold">{SPARK_SCALE.name} <span className="font-body text-sm font-normal text-white/60">· by quote</span></p>
+                  <p className="mt-1 font-display text-xl font-bold">{usd(SPARK_SCALE.pricePerLine)} <span className="font-body text-sm font-normal text-white/60">per independent line per month, {SPARK_SCALE.minLines} to {SPARK_SCALE.maxLines} lines</span></p>
+                  <p className="mt-2 font-body text-sm leading-6 text-white/70">Give every user their own AI sales agent. Each line has {SPARK_SCALE.prospects} prospects and {SPARK_SCALE.actions} agent actions a month, with its own data, usage and integrations. There is no shared workspace and no pooled allowance. More than {SPARK_SCALE.maxLines} lines: contact Enterprise Sales.</p>
+                  <a href="mailto:support@yativerse.ai?subject=Spark%20Scale%20quote&body=How%20many%20lines%20do%20you%20need%3F" className="mt-3 inline-flex rounded-full border px-5 py-2 font-display text-sm font-semibold" style={{ borderColor: `${GOLD}80`, color: GOLD }}>Request a Scale quote</a>
+                </div>
+                {q.spark && !q.capture && <p className="mt-3 font-body text-sm text-white/65">Spark does not include transcription. Add a Thread plan in step 2 if you want Thread recordings transcribed.</p>}
+                {q.committed && !q.spark && q.capture && <p className="mt-3 font-body text-sm" style={{ color: GOLD }}>Add Spark and get an extra 10% off your device and Spark, rounded up to whole dollars.</p>}
                 {offer.active && (
                   <div className="mt-4 rounded-2xl p-4 font-body text-sm leading-6 text-white/80" style={{ background: `${GOLD}12`, border: `1px solid ${GOLD}40` }}>
-                    <p className="font-semibold text-white">First 100 early signups: introductory plan prices</p>
-                    <p>Introductory price for months 1 to 3. Honest private feedback by day 75 unlocks the feedback price for months 4 to 6; without it, regular pricing resumes in month 4. Everyone moves to regular pricing in month 7. Applies to plans only, not the device, and stacks with the full-bundle saving.
+                    <p className="font-semibold text-white">First 100 early signups: introductory Spark prices</p>
+                    <p>Introductory price for months 1 to 3. Honest private feedback by day 75 unlocks the feedback price for months 4 to 6; without it, regular pricing resumes in month 4. Everyone moves to regular pricing in month 7. Applies to Spark only, not the device or Thread plans, and stacks with the full-bundle saving.
                       {offer.remaining != null && <> Places left: {offer.remaining}.</>}
                       {offer.endsAt && <> Offer ends {new Date(offer.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.</>}</p>
                   </div>
                 )}
-                <p className="mt-3 font-body text-sm text-white/60">Want software only, with no device? <Link to="/waitlist" className="underline">Hear when plans open</Link>.</p>
               </Step>
 
               <div>
                 <h2 className="mb-1 font-display text-xl font-bold">What each level includes</h2>
-                <p className="mb-4 font-body text-sm text-white/65">Founder OS is never an extra charge. Every device includes Basic. Any paid plan makes it full.</p>
+                <p className="mb-4 font-body text-sm text-white/65">Founder OS is never an extra charge. Every device includes Basic. Any Thread plan, including free Starter, or any Spark plan makes it full.</p>
                 <div className="overflow-x-auto rounded-3xl border border-white/10">
                   <table className="w-full min-w-[560px] text-left font-body text-sm">
                     <thead>
                       <tr className="bg-white/[0.05] text-white">
                         <th scope="col" className="px-4 py-3 font-display font-semibold">Feature</th>
                         <th scope="col" className="px-3 py-3 text-center font-display font-semibold">Device only<br /><span className="text-xs font-normal text-white/60">Basic</span></th>
-                        <th scope="col" className="px-3 py-3 text-center font-display font-semibold">With Capture<br /><span className="text-xs font-normal text-white/60">Full</span></th>
+                        <th scope="col" className="px-3 py-3 text-center font-display font-semibold">With a Thread plan<br /><span className="text-xs font-normal text-white/60">Full</span></th>
                         <th scope="col" className="px-3 py-3 text-center font-display font-semibold">With Spark<br /><span className="text-xs font-normal text-white/60">Full + Spark</span></th>
                       </tr>
                     </thead>
@@ -281,7 +278,7 @@ export default function Order() {
                       <div className="rounded-2xl bg-black/30 p-4"><p className="font-mono text-[10px] uppercase tracking-widest text-white/55">Meeting prep, 2:00 pm</p><p className="mt-1 font-body text-sm">Last conversation, open items and suggested questions.</p></div>
                     </div>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 font-body text-sm text-white"><Lock className="h-4 w-4" style={{ color: GOLD }} aria-hidden="true" /> Included with any paid plan</span>
+                      <span className="inline-flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 font-body text-sm text-white"><Lock className="h-4 w-4" style={{ color: GOLD }} aria-hidden="true" /> Included with any Thread plan or Spark</span>
                     </div>
                   </div>
                 </div>
@@ -294,16 +291,16 @@ export default function Order() {
                 <h2 className="mb-4 font-display text-lg font-bold">Your setup</h2>
 
                 <dl className="font-body text-sm">
-                  <Row label={`${d.name} · device-only price`} value={usd(d.standalone)} />
-                  {q.commitSaving > 0 && <Row green label="Capture commitment device saving" value={`−${usd(q.commitSaving)}`} />}
+                  {q.device && <Row label={`${d.name} · device-only price`} value={usd(d.standalone)} />}
+                  {q.commitSaving > 0 && <Row green label="Six-month enrollment device saving" value={`−${usd(q.commitSaving)}`} />}
                   {q.bundleSavingHardware > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingHardware)}`} />}
-                  {q.capture && <Row label={`${q.capture.name} · first month`} value={usd(q.free12 ? 0 : q.early ? q.capture.intro : q.capture.price)} />}
+                  {q.capture && <Row label={`${q.capture.name} · monthly`} value={q.capture.price === 0 ? 'Free' : usd(q.capture.price)} />}
                   {q.spark && <Row label={`${q.spark.name} · first month`} value={usd(q.early ? q.spark.intro : q.spark.price)} />}
                   <Row label="Founder OS · included" value="$0" />
-                  <div className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
+                  {q.device && <div className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
                     <dt className="text-white/75">Shipping (US)</dt>
                     <dd className="font-semibold"><s className="mr-2 text-white/50"><span className="sr-only">Was </span>{usd(SHIPPING_STANDARD)}</s><span style={{ color: '#86efac' }}>Free shipping</span></dd>
-                  </div>
+                  </div>}
                   {q.bundleSavingServices > 0 && <Row green label="Bundle saving after rounding · plans" value={`−${usd(q.bundleSavingServices)}`} />}
                 </dl>
 
@@ -322,8 +319,8 @@ export default function Order() {
                     {q.early && <p className="mt-2 font-body text-xs leading-5 text-white/65">Months 4 to 6 assume honest feedback by day 75. Without it, regular pricing resumes in month 4.</p>}
                     {q.capture && q.committed && (
                       <p className="mt-2 font-body text-xs leading-5 text-white/65">
-                        Capture commitment: {q.termMonths} months, billed monthly. Illustrative {q.termMonths}-month total{q.spark ? ' if both plans stay active' : ''}: {usd(q.termTotal)}.
-                        {q.spark && ' Spark stays monthly. If Spark ends, Capture loses the 10% reward from the next month.'}
+                        {q.capture.name}: six-month autopay enrollment, then the same price month to month. Illustrative {q.termMonths}-month total{q.spark ? ' if both plans stay active' : ''}: {usd(q.termTotal)}.
+                        {q.spark && ' Spark stays monthly. If Spark or your Thread plan ends, the extra 10% on Spark ends from the next month.'}
                       </p>
                     )}
                   </div>
@@ -340,7 +337,7 @@ export default function Order() {
 
                 {showNotify && (
                   <div className="mt-5">
-                    <WaitlistForm where="order-notify" source="order-page" model={d.name} cta="Notify me"
+                    <WaitlistForm where="order-notify" source="order-page" model={q.device ? d.name : 'Spark'} cta="Notify me"
                       note={`We will email you when ${FLAGS.ordersOpen ? 'plans' : 'orders'} open.`}
                       successText={FLAGS.ordersOpen ? 'Done. We will email you when plans open.' : 'Done. We will email you the moment orders open.'} />
                   </div>
@@ -371,10 +368,12 @@ export default function Order() {
             <div className="space-y-3">
               <Faq q="What do I get with a device only?" a="Basic Founder OS: record and transcribe your conversations, and connect Gmail, Calendar, Slack and HubSpot. Insights and meeting prep show as previews until you add a plan." />
               <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. A device alone gives you Basic. Any paid plan makes it full, with insights and meeting prep.`} />
-              <Faq q="What is the full bundle?" a="A Thread device with a 6 or 12 month Capture commitment and a Spark plan. You get an extra 10% off the device and your combined monthly plans, each rounded up to the next whole dollar, so the real saving is slightly under 10%. Excludes tax, shipping and top-ups." />
-              <Faq q="What does the Capture commitment mean?" a={`The lower device price (${usd(DEVICES[0].standalone - DEVICES[0].committed)} less) comes with a 6 or 12 month paid Capture commitment, billed monthly. The 12 month option is Capture Starter only: free for months 1 to 3, then ${usd(19)} a month, with at least 9 paid months.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
+              <Faq q="What is the full bundle?" a="A Thread device with a six-month Thread plan enrollment and a Spark plan. You get an extra 10% off the device and off Spark, each rounded up to the next whole dollar, so the real saving is slightly under 10%. Thread plan prices are not discounted further. Excludes tax, shipping and top-ups." />
+              <Faq q="What does the six-month enrollment mean?" a={`Choosing a Starter, Plus or Pro plan enrolls you for at least six months with autopay, and your enrolled price continues month to month after that. It also lowers the device price (${usd(DEVICES[0].standalone - DEVICES[0].committed)} less). Starter is $0 a month and can be cancelled any time. If you cancel a paid Plus or Pro plan early, the remaining months stay payable.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
+              <Faq q="What does 90-day searchable history mean?" a="Every Thread plan keeps your saved notes, transcripts and summaries searchable for 90 days while the plan is active. Raw audio storage has separate allowances. How export and deletion work when you cancel is in the Returns and Cancellation terms." />
               <Faq q="Can I add a plan later?" a="Yes, any time from your dashboard. The committed device price and the bundle saving apply only to what you choose when you order. There is no retroactive hardware refund." />
-              <Faq q="Do Capture minutes carry over?" a="Capture minutes are pooled across supported audio inputs in your workspace. Buying a second device does not add another free minute allowance." />
+              <Faq q="Do minutes carry over?" a="Starter and Plus minutes reset each monthly cycle with no rollover. Pro has unlimited transcription minutes; storage and other AI usage are separate. Buying a second device does not add another minute allowance." />
+              <Faq q="Is Founder OS AI unlimited?" a="No. Founder OS is included, but AI assistance has a monthly allowance that depends on your plan (10 assist credits with a Thread plan, 100 with Spark Starter, 200 with Spark Growth). We show the cost of bigger tasks before they run, and you can warn-and-pause rather than be charged by surprise." />
               <Faq q="What does Spark do?" a="Spark researches companies and contacts from your business goals or conversations, prepares personalized outreach and approved HubSpot updates, and you approve each step. We cannot guarantee contact availability, meetings or sales." />
               <Faq q="Shipping, tax and prices" a={`We ship within the United States only. Prices are in USD and exclude sales tax and shipping; tax is calculated from your shipping address and shown before you pay.${POLICY.deliveryEstimate ? ' ' + POLICY.deliveryEstimate : ' Delivery estimates are confirmed at checkout.'}`} />
               <Faq q="Recording and consent" a="Laws on recording conversations vary by place. Tell people before you record and get their consent where the law requires it." />
@@ -391,7 +390,7 @@ export default function Order() {
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-white/10 bg-brand-bg/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="min-w-0">
-          <p className="truncate font-body text-xs text-white/60">{d.name}{q.capture ? ` + ${q.capture.name}` : ''}{q.spark ? ` + ${q.spark.name}` : ''}</p>
+          <p className="truncate font-body text-xs text-white/60">{[q.device && d.name, q.capture && q.capture.name, q.spark && q.spark.name].filter(Boolean).join(' + ')}</p>
           <span className="font-display text-xl font-bold">{usd(q.firstCharge)} <span className="text-xs font-normal text-white/60">first charge</span></span>
         </div>
         <button type="button" onClick={onCta} className="flex-shrink-0 rounded-full px-5 py-3 font-display text-sm font-bold text-black" style={goldBtn}>
