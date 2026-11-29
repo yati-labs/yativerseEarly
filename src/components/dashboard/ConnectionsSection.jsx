@@ -92,50 +92,50 @@ export default function ConnectionsSection({ demo, showToast }) {
 
   return (
     <div className="p-6">
-      <h2 className="font-display text-base font-semibold text-white">Connected Accounts</h2>
-      <p className="mt-0.5 text-xs text-white/40">
+      <h2 className="dsp text-xl font-bold text-flow-ink">Connected Accounts</h2>
+      <p className="mt-0.5 text-xs text-flow-ink/75">
         Connect your own accounts. You sign in with Google or HubSpot directly; we never see your password.
       </p>
 
       <div className="mt-5 flex flex-col gap-3">
         {rows === null && (
-          <div className="flex items-center gap-2 text-xs text-white/40">
+          <div className="flex items-center gap-2 text-xs text-flow-ink/75">
             <Loader2 size={13} className="animate-spin" /> Loading…
           </div>
         )}
-        {error && <p className="text-xs text-red-400">{error}</p>}
+        {error && <p className="text-xs text-flow-danger">{error}</p>}
 
         {rows?.filter((r) => APPS[r.app]).map((r) => {
           const { name, icon: Icon, use } = APPS[r.app]
           const needsReconnect = !r.connected && r.status   // connected once, no longer working
           return (
             <div key={r.app}>
-            <div className="flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-white/70">
+            <div className="flex items-center gap-4 rounded-xl border border-flow-ink/10 bg-flow-white px-4 py-3.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-flow-white text-flow-ink/75">
                 <Icon size={17} />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-white">{name}</p>
+                <p className="text-sm font-semibold text-flow-ink">{name}</p>
                 {r.connected ? (
-                  <p className="flex items-center gap-1.5 truncate text-xs text-emerald-400">
+                  <p className="flex items-center gap-1.5 truncate text-xs text-flow-success">
                     <CheckCircle size={12} className="shrink-0" />
                     <span className="truncate">Connected{r.account ? ` as ${r.account}` : ''}</span>
                   </p>
                 ) : needsReconnect ? (
-                  <p className="flex items-center gap-1.5 text-xs text-amber-400">
+                  <p className="flex items-center gap-1.5 text-xs text-flow-ink">
                     <AlertCircle size={12} className="shrink-0" /> Needs reconnecting
                   </p>
                 ) : (
-                  <p className="text-xs text-white/40">{r.available ? 'Not connected' : 'Not available yet'}</p>
+                  <p className="text-xs text-flow-ink/75">{r.available ? 'Not connected' : 'Not available yet'}</p>
                 )}
-                <p className="mt-1 text-[11px] leading-4 text-white/30">{use}</p>
+                <p className="mt-1 text-xs leading-4 text-flow-ink/70">{use}</p>
               </div>
               {r.available && (
                 r.connected ? (
                   <button
                     onClick={() => disconnect(r.app)}
                     disabled={busy === r.app}
-                    className="shrink-0 rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-white/50 transition hover:border-white/20 hover:text-white disabled:opacity-40"
+                    className="shrink-0 rounded-xl border border-flow-ink/10 px-4 py-2 text-xs font-medium text-flow-ink/75 transition hover:border-flow-ink/20 hover:text-flow-ink disabled:opacity-40"
                   >
                     {busy === r.app ? <Loader2 size={13} className="animate-spin" /> : 'Disconnect'}
                   </button>
@@ -143,7 +143,7 @@ export default function ConnectionsSection({ demo, showToast }) {
                   <button
                     onClick={() => connect(r.app)}
                     disabled={busy === r.app || demo}
-                    className="shrink-0 rounded-xl bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-40"
+                    className="shrink-0 rounded-xl bg-flow-ink/[0.06] px-4 py-2 text-xs font-semibold text-flow-ink transition hover:bg-flow-ink/10 disabled:opacity-40"
                   >
                     {busy === r.app ? <Loader2 size={13} className="animate-spin" /> : needsReconnect ? 'Reconnect' : 'Connect'}
                   </button>
@@ -184,11 +184,11 @@ function InboxAssistantSwitch({ showToast }) {
   }
 
   return (
-    <div className="mt-2 rounded-xl border border-brand-purple/30 bg-brand-purple/5 p-4 sm:ml-[52px]">
+    <div className="mt-2 rounded-xl border border-transparent bg-flow-lilac/40 p-4 sm:ml-[52px]">
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-white">Let the assistant read my whole inbox</p>
-          <p className="mt-0.5 text-xs leading-5 text-white/45">
+          <p className="text-[13px] font-semibold text-flow-ink">Let the assistant read my whole inbox</p>
+          <p className="mt-0.5 text-xs leading-5 text-flow-ink/75">
             Turns on the Inbox page, daily summaries and "draft a reply" for any email. When off, the
             assistant only sees emails with your Founder OS contacts.
           </p>
@@ -199,16 +199,16 @@ function InboxAssistantSwitch({ showToast }) {
           aria-label="Inbox assistant"
           onClick={toggle}
           disabled={enabled === null || saving}
-          className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${enabled ? 'bg-brand-purple' : 'bg-white/15'}`}
+          className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${enabled ? 'bg-flow-ink' : 'bg-flow-ink/20'}`}
         >
-          <span className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white transition-all ${enabled ? 'left-[23px]' : 'left-[3px]'}`} />
+          <span className={`absolute top-[3px] h-[18px] w-[18px] rounded-full bg-flow-white transition-all ${enabled ? 'left-[23px]' : 'left-[3px]'}`} />
         </button>
       </div>
-      <ul className="mt-3 space-y-1 text-[11.5px] text-white/45">
-        <li><span className="text-emerald-300">✓</span> Reads subject and preview to summarise; opens a full email only to draft a reply</li>
-        <li><span className="text-emerald-300">✓</span> Writes drafts that wait for your approval</li>
-        <li><span className="text-brand-rose">✕</span> Never sends, forwards or deletes on its own</li>
-        <li><span className="text-brand-rose">✕</span> Emails aren't stored; only replies from people you emailed are kept (first 500 characters)</li>
+      <ul className="mt-3 space-y-1 text-[11.5px] text-flow-ink/75">
+        <li><span className="text-flow-success">✓</span> Reads subject and preview to summarise; opens a full email only to draft a reply</li>
+        <li><span className="text-flow-success">✓</span> Writes drafts that wait for your approval</li>
+        <li><span className="text-flow-danger">✕</span> Never sends, forwards or deletes on its own</li>
+        <li><span className="text-flow-danger">✕</span> Emails aren't stored; only replies from people you emailed are kept (first 500 characters)</li>
       </ul>
     </div>
   )
@@ -257,13 +257,13 @@ function SlackDestination({ showToast }) {
 
   const value = dest?.destination ?? 'dm'
   return (
-    <div className="mt-2 rounded-xl border border-brand-purple/30 bg-brand-purple/5 p-4 sm:ml-[52px]">
-      <p className="text-[13px] font-semibold text-white">Where should yAtI post?</p>
+    <div className="mt-2 rounded-xl border border-transparent bg-flow-lilac/40 p-4 sm:ml-[52px]">
+      <p className="text-[13px] font-semibold text-flow-ink">Where should yAtI post?</p>
       <select
         value={value}
         onChange={(e) => choose(e.target.value)}
         disabled={dest === null || busy === 'dest'}
-        className="mt-2 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-sm text-white outline-none focus:border-white/25 disabled:opacity-50"
+        className="mt-2 w-full rounded-xl border border-flow-ink/10 bg-flow-white px-3 py-2 text-sm text-flow-ink outline-none focus:border-flow-ink/20 disabled:opacity-50"
       >
         <option value="dm">A direct message to me (private)</option>
         {(channels || []).map((c) => (
@@ -271,26 +271,26 @@ function SlackDestination({ showToast }) {
         ))}
       </select>
       {value !== 'dm' && (
-        <p className="mt-2 text-[11.5px] text-brand-gold2/90">Everyone in this channel will see your drafts and deal alerts.</p>
+        <p className="mt-2 text-[11.5px] text-flow-ink">Everyone in this channel will see your drafts and deal alerts.</p>
       )}
-      <ul className="mt-3 space-y-1 text-[11.5px] text-white/45">
-        <li><span className="text-emerald-300">✓</span> Morning digest of drafts to approve and new replies</li>
-        <li><span className="text-emerald-300">✓</span> Alerts when one of your deals is at risk</li>
-        <li><span className="text-brand-rose">✕</span> Never sends emails from Slack: buttons open yAtI to approve</li>
-        <li><span className="text-brand-rose">✕</span> Never reads your Slack messages</li>
+      <ul className="mt-3 space-y-1 text-[11.5px] text-flow-ink/75">
+        <li><span className="text-flow-success">✓</span> Morning digest of drafts to approve and new replies</li>
+        <li><span className="text-flow-success">✓</span> Alerts when one of your deals is at risk</li>
+        <li><span className="text-flow-danger">✕</span> Never sends emails from Slack: buttons open yAtI to approve</li>
+        <li><span className="text-flow-danger">✕</span> Never reads your Slack messages</li>
       </ul>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           onClick={() => run('test')}
           disabled={!!busy}
-          className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white/60 transition hover:text-white disabled:opacity-40"
+          className="rounded-lg border border-flow-ink/10 px-3 py-1.5 text-xs text-flow-ink/75 transition hover:text-flow-ink disabled:opacity-40"
         >
           {busy === 'test' ? 'Sending…' : 'Send a test message'}
         </button>
         <button
           onClick={() => run('digest')}
           disabled={!!busy}
-          className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white/60 transition hover:text-white disabled:opacity-40"
+          className="rounded-lg border border-flow-ink/10 px-3 py-1.5 text-xs text-flow-ink/75 transition hover:text-flow-ink disabled:opacity-40"
         >
           {busy === 'digest' ? 'Sending…' : 'Send my digest now'}
         </button>

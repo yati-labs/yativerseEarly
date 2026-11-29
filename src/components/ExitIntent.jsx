@@ -88,15 +88,15 @@ export default function ExitIntent({ blocked = false, source = "order-exit-inten
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/70 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="exit-title" className="relative w-full max-w-md rounded-3xl border border-white/10 bg-brand-bg2 p-7 shadow-2xl">
-        <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 rounded-full p-2 text-white/60 hover:text-white"><X className="h-5 w-5" /></button>
-        <h2 id="exit-title" className="pr-8 font-display text-2xl font-bold text-white">Not ready to order yet?</h2>
-        <p className="mb-5 mt-3 font-body text-sm leading-6 text-white/70">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-flow-ink/50 p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="exit-title" className="relative w-full max-w-md rounded-flow-lg bg-flow-cream p-7 shadow-2xl">
+        <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 rounded-full p-2 text-flow-ink/75 hover:text-flow-ink"><X className="h-5 w-5" /></button>
+        <h2 id="exit-title" className="dsp pr-8 text-[2rem] font-bold text-flow-ink">Not ready to order yet?</h2>
+        <p className="mb-5 mt-3 font-body text-sm leading-6 text-flow-ink/75">
           Get one email with what comes with Thread One and Thread Max, what Basic and full Founder OS include, current pricing and shipping details. No account needed.
         </p>
-        <WaitlistForm where="order-exit" source={source} cta="Email me the details" note="We will send the order summary and occasional launch updates." successText="Done. Check your inbox for the order summary." onSuccess={() => setTimeout(() => setOpen(false), 2200)} />
-        <button type="button" onClick={close} className="mt-4 text-sm text-white/60 underline hover:text-white">No thanks, keep browsing</button>
+        <WaitlistForm tone="light" where="order-exit" source={source} cta="Email me the details" note="We will send the order summary and occasional launch updates." successText="Done. Check your inbox for the order summary." onSuccess={() => setTimeout(() => setOpen(false), 2200)} />
+        <button type="button" onClick={close} className="mt-4 text-sm text-flow-ink/75 underline hover:text-flow-ink">No thanks, keep browsing</button>
       </div>
     </div>
   );

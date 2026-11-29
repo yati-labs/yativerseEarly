@@ -54,9 +54,9 @@ const STATUS_LABEL = {
 };
 
 const STATUS_STYLE = {
-  done: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-  failed: "border-rose-400/25 bg-rose-400/10 text-rose-300",
-  default: "border-sky-400/25 bg-sky-400/10 text-sky-300",
+  done: "border-flow-success/30 bg-flow-success/10 text-flow-success",
+  failed: "border-flow-coral/50 bg-flow-coral/15 text-flow-danger",
+  default: "border-transparent bg-flow-lilac/40 text-flow-ink",
 };
 
 function clock(seconds) {
@@ -100,7 +100,7 @@ function Highlighted({ text, query }) {
   return (
     <>
       {text.slice(0, at)}
-      <strong className="font-semibold text-white">{text.slice(at, at + query.length)}</strong>
+      <strong className="font-semibold text-flow-ink">{text.slice(at, at + query.length)}</strong>
       {text.slice(at + query.length)}
     </>
   );
@@ -114,7 +114,7 @@ function when(iso) {
 function StatusPill({ status }) {
   const busy = PROCESSING.has(status);
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-semibold ${STATUS_STYLE[status] || STATUS_STYLE.default}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${STATUS_STYLE[status] || STATUS_STYLE.default}`}>
       {busy && <Loader2 size={10} className="animate-spin" />}
       {STATUS_LABEL[status] || status}
     </span>
@@ -124,7 +124,7 @@ function StatusPill({ status }) {
 function Section({ icon: Icon, title, children }) {
   return (
     <section className="mt-6">
-      <h3 className="mb-2.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+      <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-flow-ink/75">
         <Icon size={13} />
         {title}
       </h3>
@@ -138,7 +138,7 @@ function Timestamp({ seconds, onSeek }) {
     <button
       onClick={() => onSeek(seconds)}
       title="Play from here"
-      className="shrink-0 rounded-md border border-white/10 px-1.5 py-0.5 font-mono text-[10.5px] text-white/45 transition hover:border-white/25 hover:text-white"
+      className="shrink-0 rounded-md border border-flow-ink/10 px-1.5 py-0.5 text-xs text-flow-ink/75 transition hover:border-flow-ink/20 hover:text-flow-ink"
     >
       {clock(seconds)}
     </button>
@@ -321,14 +321,14 @@ export default function MeetingsPage() {
   const shown = searching ? (search?.results ?? []) : meetings;
 
   return (
-    <div className="flex min-h-screen bg-brand-bg font-body text-white">
+    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
       <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
 
       <main className="flex-1 px-5 py-8 sm:px-8 lg:px-10">
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">Meetings</h1>
-            <p className="mt-1 text-sm text-white/40">
+            <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Meetings</h1>
+            <p className="mt-1 text-sm text-flow-ink/75">
               {loading ? "Loading…" : `${meetings.length} recording${meetings.length !== 1 ? "s" : ""} from your pen`}
               {demo && " · sample data"}
             </p>
@@ -336,7 +336,7 @@ export default function MeetingsPage() {
           {!demo && (
             <button
               onClick={load}
-              className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-white/50 transition hover:text-white"
+              className="flex items-center gap-2 rounded-full border border-flow-ink/10 px-3 py-2 text-xs text-flow-ink/75 transition hover:text-flow-ink"
             >
               <RefreshCw size={13} />
               Refresh
@@ -345,7 +345,7 @@ export default function MeetingsPage() {
         </div>
 
         {error && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-brand-gold/20 bg-brand-gold/5 px-4 py-3 text-sm text-brand-gold2">
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-flow-ink/15 bg-flow-stone px-4 py-3 text-sm text-flow-ink">
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             {usingSamples
               ? "Couldn't reach founder-agents-api — showing a sample meeting."
@@ -355,31 +355,31 @@ export default function MeetingsPage() {
 
         {loading ? (
           <div className="flex flex-col gap-4">
-            {[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-white/[0.03]" />)}
+            {[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-flow-white" />)}
           </div>
         ) : meetings.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-6 py-16 text-center">
-            <Mic size={28} className="text-white/20" />
-            <p className="text-sm text-white/40">No recordings yet.</p>
-            <p className="max-w-sm text-xs text-white/25">
+          <div className="flex flex-col items-center gap-3 rounded-flow-md bg-flow-white px-6 py-16 text-center">
+            <Mic size={28} className="text-flow-ink/45" />
+            <p className="text-sm text-flow-ink/75">No recordings yet.</p>
+            <p className="max-w-sm text-xs text-flow-ink/70">
               Record with your pen, then open the yAtI app. New recordings upload automatically and appear here with a summary.
             </p>
           </div>
         ) : (
           <>
           <div className="relative mb-4">
-            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/35" />
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-flow-ink/70" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search meetings, people and transcripts"
-              className="w-full rounded-xl border border-white/5 bg-white/[0.03] py-2.5 pl-10 pr-10 text-sm text-white placeholder:text-white/35 focus:border-white/20 focus:outline-none"
+              className="w-full rounded-xl border border-flow-ink/10 bg-flow-white py-2.5 pl-10 pr-10 text-sm text-flow-ink placeholder:text-flow-ink/70 focus:border-flow-ink/20 focus:outline-none"
             />
             {query && (
               <button
                 onClick={() => setQuery("")}
                 title="Clear"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-flow-ink/75 transition hover:text-flow-ink"
               >
                 <X size={15} />
               </button>
@@ -389,40 +389,40 @@ export default function MeetingsPage() {
             {/* List */}
             <div className="flex flex-col gap-2">
               {searching && search?.error && (
-                <p className="rounded-2xl border border-white/5 bg-white/[0.03] p-4 text-sm text-rose-300">{search.error}</p>
+                <p className="rounded-flow-md bg-flow-white p-4 text-sm text-flow-danger">{search.error}</p>
               )}
               {searching && search?.results && shown.length === 0 && (
-                <p className="rounded-2xl border border-white/5 bg-white/[0.03] p-4 text-sm text-white/40">
+                <p className="rounded-flow-md bg-flow-white p-4 text-sm text-flow-ink/75">
                   No meetings mention “{q}”.
                 </p>
               )}
               {searching && !search?.results && !search?.error && (
-                <div className="flex items-center gap-2 p-4 text-sm text-white/40"><Loader2 size={14} className="animate-spin" /> Searching…</div>
+                <div className="flex items-center gap-2 p-4 text-sm text-flow-ink/75"><Loader2 size={14} className="animate-spin" /> Searching…</div>
               )}
               {shown.map((m) => (
                 <button
                   key={m.id}
                   onClick={() => selectMeeting(m.id)}
                   className={`rounded-2xl border p-4 text-left transition ${
-                    m.id === selectedId ? "border-white/20 bg-white/[0.07]" : "border-white/5 bg-white/[0.03] hover:bg-white/[0.05]"
+                    m.id === selectedId ? "border-flow-ink/20 bg-flow-ink/[0.06]" : "border-flow-ink/10 bg-flow-white hover:bg-flow-ink/[0.05]"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="truncate text-sm font-semibold text-white">{m.title || "Untitled recording"}</p>
+                    <p className="truncate text-sm font-semibold text-flow-ink">{m.title || "Untitled recording"}</p>
                     <StatusPill status={m.status} />
                   </div>
-                  <p className="mt-1 text-xs text-white/35">
+                  <p className="mt-1 text-xs text-flow-ink/70">
                     {when(m.recorded_at || m.created_at)}
                     {m.duration_seconds ? ` · ${clock(m.duration_seconds)}` : ""}
                     {m.kind ? ` · ${m.kind.replace("_", " ")}` : ""}
                   </p>
                   {m.match && m.match.field !== "title" && (
                     <div className="mt-2">
-                      <p className="text-[10.5px] font-semibold uppercase tracking-wide text-white/35">
+                      <p className="text-xs font-semibold text-flow-ink/70">
                         {[MATCH_FIELD[m.match.field] ?? m.match.field, m.match.speaker, m.match.start != null ? clock(m.match.start) : null]
                           .filter(Boolean).join(" · ")}
                       </p>
-                      <p className="mt-0.5 line-clamp-3 text-[12.5px] leading-snug text-white/60">
+                      <p className="mt-0.5 line-clamp-3 text-[12.5px] leading-snug text-flow-ink/75">
                         <Highlighted text={m.match.text} query={q} />
                       </p>
                     </div>
@@ -432,19 +432,19 @@ export default function MeetingsPage() {
             </div>
 
             {/* Detail */}
-            <div className="min-w-0 rounded-2xl border border-white/5 bg-white/[0.02] p-5 sm:p-6">
+            <div className="min-w-0 rounded-flow-md bg-flow-white p-5 sm:p-6">
               {!selectedId ? (
-                <p className="py-16 text-center text-sm text-white/30">Select a recording to see its summary.</p>
+                <p className="py-16 text-center text-sm text-flow-ink/70">Select a recording to see its summary.</p>
               ) : detail?.loading ? (
-                <div className="flex items-center gap-2 py-16 text-sm text-white/40"><Loader2 size={15} className="animate-spin" /> Loading…</div>
+                <div className="flex items-center gap-2 py-16 text-sm text-flow-ink/75"><Loader2 size={15} className="animate-spin" /> Loading…</div>
               ) : detail?.error ? (
-                <div className="flex items-start gap-2 text-sm text-rose-300"><AlertCircle size={15} className="mt-0.5" /> {detail.error}</div>
+                <div className="flex items-start gap-2 text-sm text-flow-danger"><AlertCircle size={15} className="mt-0.5" /> {detail.error}</div>
               ) : d && (
                 <>
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="font-display text-xl font-bold text-white">{d.title || "Untitled recording"}</h2>
-                      <p className="mt-1 text-xs text-white/35">
+                      <h2 className="font-display text-xl font-bold text-flow-ink">{d.title || "Untitled recording"}</h2>
+                      <p className="mt-1 text-xs text-flow-ink/70">
                         {when(d.recorded_at || d.created_at)}
                         {d.duration_seconds ? ` · ${clock(d.duration_seconds)}` : ""}
                       </p>
@@ -455,7 +455,7 @@ export default function MeetingsPage() {
                         <button
                           onClick={() => onRetry(d.id)}
                           disabled={busy === "retry"}
-                          className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-white/60 transition hover:text-white disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-lg border border-flow-ink/10 px-2.5 py-1.5 text-xs text-flow-ink/75 transition hover:text-flow-ink disabled:opacity-40"
                         >
                           <RotateCcw size={12} /> Retry
                         </button>
@@ -464,7 +464,7 @@ export default function MeetingsPage() {
                         onClick={() => onDelete(d.id)}
                         disabled={busy === "delete"}
                         title="Delete recording"
-                        className="rounded-lg border border-white/10 p-1.5 text-white/40 transition hover:border-rose-400/30 hover:text-rose-300 disabled:opacity-40"
+                        className="rounded-lg border border-flow-ink/10 p-1.5 text-flow-ink/75 transition hover:border-flow-coral/50 hover:text-flow-danger disabled:opacity-40"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -474,15 +474,15 @@ export default function MeetingsPage() {
                   {d.audio_url ? (
                     <audio ref={audioRef} controls preload="none" src={d.audio_url} className="mt-4 w-full" />
                   ) : d.status === "done" && d.audio_deleted_at ? (
-                    <p className="mt-3 text-xs text-white/30">The audio was deleted after the retention period; the transcript and summary remain.</p>
+                    <p className="mt-3 text-xs text-flow-ink/70">The audio was deleted after the retention period; the transcript and summary remain.</p>
                   ) : null}
 
                   {d.status === "failed" && d.error && (
-                    <div className="mt-4 rounded-xl border border-rose-400/20 bg-rose-400/5 px-3.5 py-2.5 text-xs text-rose-200">{d.error}</div>
+                    <div className="mt-4 rounded-xl border border-flow-coral/50 bg-flow-coral/15 px-3.5 py-2.5 text-xs text-flow-danger">{d.error}</div>
                   )}
 
                   {PROCESSING.has(d.status) && (
-                    <p className="mt-6 flex items-center gap-2 text-sm text-white/45">
+                    <p className="mt-6 flex items-center gap-2 text-sm text-flow-ink/75">
                       <Loader2 size={14} className="animate-spin" />
                       {d.status === "queued" && d.error
                         ? d.error
@@ -492,17 +492,17 @@ export default function MeetingsPage() {
 
                   {s && (
                     <>
-                      <p className="mt-5 text-sm leading-relaxed text-white/80">{s.summary}</p>
+                      <p className="mt-5 text-sm leading-relaxed text-flow-ink/75">{s.summary}</p>
 
                       {s.action_items?.length > 0 && (
                         <Section icon={CheckSquare} title="Action items">
                           <ul className="flex flex-col gap-2">
                             {s.action_items.map((a, i) => (
-                              <li key={i} className="flex items-start gap-3 rounded-xl border border-white/5 bg-white/[0.03] px-3.5 py-2.5 text-sm">
-                                <span className="flex-1 text-white/85">
+                              <li key={i} className="flex items-start gap-3 rounded-xl border border-flow-ink/10 bg-flow-white px-3.5 py-2.5 text-sm">
+                                <span className="flex-1 text-flow-ink">
                                   {a.task}
                                   {(a.owner || a.due) && (
-                                    <span className="text-white/40">
+                                    <span className="text-flow-ink/75">
                                       {a.owner ? ` · ${who(a.owner)}` : ""}{a.due ? ` · due ${a.due}` : ""}
                                     </span>
                                   )}
@@ -518,7 +518,7 @@ export default function MeetingsPage() {
                         <Section icon={ListChecks} title="Decisions">
                           <ul className="flex flex-col gap-1.5">
                             {s.decisions.map((p, i) => (
-                              <li key={i} className="flex items-start gap-3 text-sm text-white/75">
+                              <li key={i} className="flex items-start gap-3 text-sm text-flow-ink/75">
                                 <span className="flex-1">{p.text}</span>
                                 <Timestamp seconds={p.start_seconds} onSeek={seek} />
                               </li>
@@ -531,7 +531,7 @@ export default function MeetingsPage() {
                         <Section icon={Lightbulb} title="Key points">
                           <ul className="flex flex-col gap-1.5">
                             {s.key_points.map((p, i) => (
-                              <li key={i} className="flex items-start gap-3 text-sm text-white/75">
+                              <li key={i} className="flex items-start gap-3 text-sm text-flow-ink/75">
                                 <span className="flex-1">{p.text}</span>
                                 <Timestamp seconds={p.start_seconds} onSeek={seek} />
                               </li>
@@ -542,7 +542,7 @@ export default function MeetingsPage() {
 
                       {s.open_questions?.length > 0 && (
                         <Section icon={HelpCircle} title="Open questions">
-                          <ul className="list-disc pl-5 text-sm text-white/75">
+                          <ul className="list-disc pl-5 text-sm text-flow-ink/75">
                             {s.open_questions.map((q, i) => <li key={i} className="mb-1">{q}</li>)}
                           </ul>
                         </Section>
@@ -552,12 +552,12 @@ export default function MeetingsPage() {
                         <Section icon={Quote} title="Highlights">
                           <div className="flex flex-col gap-3">
                             {s.highlights.map((h, i) => (
-                              <figure key={i} className="border-l-2 border-brand-gold/40 pl-3.5">
-                                <blockquote className="text-sm italic text-white/80">“{h.quote}”</blockquote>
+                              <figure key={i} className="border-l-2 border-transparent pl-3.5">
+                                <blockquote className="text-sm italic text-flow-ink/75">“{h.quote}”</blockquote>
                                 {h.translation && (
-                                  <p className="mt-1 text-sm text-white/60">{h.translation}</p>
+                                  <p className="mt-1 text-sm text-flow-ink/75">{h.translation}</p>
                                 )}
-                                <figcaption className="mt-1 flex items-center gap-2 text-xs text-white/40">
+                                <figcaption className="mt-1 flex items-center gap-2 text-xs text-flow-ink/75">
                                   {h.why}
                                   <Timestamp seconds={h.start_seconds} onSeek={seek} />
                                 </figcaption>
@@ -579,9 +579,9 @@ export default function MeetingsPage() {
                                       value={renaming[label] ?? ""}
                                       maxLength={60}
                                       onChange={(e) => setRenaming((r) => ({ ...r, [label]: e.target.value }))}
-                                      className="w-full rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white focus:border-white/25 focus:outline-none"
+                                      className="w-full rounded-lg border border-flow-ink/10 bg-flow-white px-3 py-2 text-sm text-flow-ink focus:border-flow-ink/20 focus:outline-none"
                                     />
-                                    {first && <span className="mt-1 block truncate text-xs text-white/35">First said: “{first}”</span>}
+                                    {first && <span className="mt-1 block truncate text-xs text-flow-ink/70">First said: “{first}”</span>}
                                   </label>
                                 );
                               })}
@@ -589,13 +589,13 @@ export default function MeetingsPage() {
                                 <button
                                   onClick={saveSpeakers}
                                   disabled={busy === "speakers"}
-                                  className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/15 disabled:opacity-40"
+                                  className="rounded-full bg-flow-ink/[0.06] px-3 py-1.5 text-xs font-semibold text-flow-ink transition hover:bg-flow-ink/10 disabled:opacity-40"
                                 >
                                   Save
                                 </button>
                                 <button
                                   onClick={() => setRenaming(null)}
-                                  className="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-white/60 transition hover:text-white"
+                                  className="rounded-lg border border-flow-ink/10 px-3 py-1.5 text-xs text-flow-ink/75 transition hover:text-flow-ink"
                                 >
                                   Cancel
                                 </button>
@@ -603,7 +603,7 @@ export default function MeetingsPage() {
                             </div>
                           ) : (
                             <div className="flex items-start justify-between gap-3">
-                              <p className="text-sm text-white/60">
+                              <p className="text-sm text-flow-ink/75">
                                 {Object.keys(names).map((label) => {
                                   const role = s.speakers?.find((sp) => sp.label === label)?.role;
                                   return role ? `${who(label)} (${role})` : who(label);
@@ -611,7 +611,7 @@ export default function MeetingsPage() {
                               </p>
                               <button
                                 onClick={() => setRenaming({ ...names })}
-                                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1 text-xs text-white/60 transition hover:text-white"
+                                className="flex shrink-0 items-center gap-1.5 rounded-lg border border-flow-ink/10 px-2.5 py-1 text-xs text-flow-ink/75 transition hover:text-flow-ink"
                               >
                                 <Pencil size={11} /> Rename
                               </button>
@@ -623,10 +623,10 @@ export default function MeetingsPage() {
                   )}
 
                   {d.transcript?.length > 0 && (
-                    <div className="mt-7 border-t border-white/5 pt-4">
+                    <div className="mt-7 border-t border-flow-ink/10 pt-4">
                       <button
                         onClick={() => setShowTranscript((v) => !v)}
-                        className="text-xs font-semibold text-white/50 transition hover:text-white"
+                        className="text-xs font-semibold text-flow-ink/75 transition hover:text-flow-ink"
                       >
                         {showTranscript ? "Hide transcript" : `Show transcript (${d.transcript.length} lines)`}
                       </button>
@@ -635,8 +635,8 @@ export default function MeetingsPage() {
                           {d.transcript.map((t, i) => (
                             <li key={i} className="flex items-start gap-3 text-sm">
                               <Timestamp seconds={t.start} onSeek={seek} />
-                              <span className="text-white/75">
-                                {t.speaker && <span className="mr-1.5 text-xs font-semibold text-white/35">{who(t.speaker)}</span>}
+                              <span className="text-flow-ink/75">
+                                {t.speaker && <span className="mr-1.5 text-xs font-semibold text-flow-ink/70">{who(t.speaker)}</span>}
                                 {t.text}
                               </span>
                             </li>
@@ -654,7 +654,7 @@ export default function MeetingsPage() {
 
         {toast && (
           <div className={`fixed bottom-6 right-6 z-50 rounded-xl border px-4 py-3 text-sm shadow-xl ${
-            toast.type === "success" ? "border-emerald-400/25 bg-emerald-950/90 text-emerald-200" : "border-rose-400/25 bg-rose-950/90 text-rose-200"
+            toast.type === "success" ? "border-flow-success/30 bg-flow-success text-flow-success" : "border-flow-coral/50 bg-flow-coral text-flow-danger"
           }`}>
             {toast.message}
           </div>

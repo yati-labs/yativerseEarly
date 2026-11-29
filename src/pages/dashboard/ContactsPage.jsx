@@ -18,9 +18,9 @@ const SAMPLE_CONTACTS = [
 ];
 
 const SCORE_STYLES = {
-  High:   "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-  Medium: "border-brand-gold/25  bg-brand-gold/10  text-brand-gold2",
-  Low:    "border-white/10       bg-white/5        text-white/40",
+  High:   "border-flow-success/30 bg-flow-success/10 text-flow-success",
+  Medium: "border-transparent  bg-flow-stone  text-flow-ink",
+  Low:    "border-flow-ink/10       bg-flow-white        text-flow-ink/75",
 };
 
 function initials(name) {
@@ -38,8 +38,8 @@ function CopyButton({ value }) {
     });
   }
   return (
-    <button onClick={copy} className="ml-1.5 rounded p-0.5 text-white/30 transition hover:text-white/70">
-      {copied ? <CheckCircle size={13} className="text-emerald-400" /> : <Copy size={13} />}
+    <button onClick={copy} className="ml-1.5 rounded p-0.5 text-flow-ink/70 transition hover:text-flow-ink">
+      {copied ? <CheckCircle size={13} className="text-flow-success" /> : <Copy size={13} />}
     </button>
   );
 }
@@ -54,29 +54,29 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm"
+        className="fixed inset-0 z-30 bg-flow-ink/50 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Panel */}
-      <div className="fixed right-0 top-0 z-40 flex h-full w-full max-w-md flex-col border-l border-white/10 bg-[#0f0f12] shadow-2xl">
+      <div className="fixed right-0 top-0 z-40 flex h-full w-full max-w-md flex-col border-l border-flow-ink/10 bg-flow-cream shadow-2xl">
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-white/5 px-6 py-5">
+        <div className="flex items-start justify-between border-b border-flow-ink/10 px-6 py-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-sm font-semibold text-white/70">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-flow-white text-sm font-semibold text-flow-ink/75">
               {initials(contact.name)}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <p className="font-semibold text-white">{contact.name || "—"}</p>
+                <p className="font-semibold text-flow-ink">{contact.name || "—"}</p>
                 <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${SCORE_STYLES[contact.score] || SCORE_STYLES.Low}`}>
                   {contact.score || "—"}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-white/40">{contact.title || "—"}{contact.company ? ` · ${contact.company}` : ""}</p>
+              <p className="mt-0.5 text-xs text-flow-ink/75">{contact.title || "—"}{contact.company ? ` · ${contact.company}` : ""}</p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-white/30 transition hover:bg-white/[0.05] hover:text-white/70">
+          <button onClick={onClose} className="rounded-lg p-1.5 text-flow-ink/70 transition hover:bg-flow-ink/[0.05] hover:text-flow-ink">
             <X size={16} />
           </button>
         </div>
@@ -86,16 +86,16 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
 
           {/* Contact info */}
           <section>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/25">Contact</p>
+            <p className="mb-3 text-xs font-semibold text-flow-ink/70">Contact</p>
             <div className="space-y-2.5">
               {contact.email ? (
                 <div className="flex items-center gap-2.5 text-sm">
-                  <Mail size={14} className="shrink-0 text-white/30" />
-                  <span className="text-white/70">{contact.email}</span>
+                  <Mail size={14} className="shrink-0 text-flow-ink/70" />
+                  <span className="text-flow-ink/75">{contact.email}</span>
                   <CopyButton value={contact.email} />
                 </div>
               ) : (
-                <div className="flex items-center gap-2.5 text-sm text-white/25">
+                <div className="flex items-center gap-2.5 text-sm text-flow-ink/70">
                   <Mail size={14} className="shrink-0" />
                   <span>No email available</span>
                 </div>
@@ -103,12 +103,12 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
 
               {contact.linkedin_url ? (
                 <div className="flex items-center gap-2.5 text-sm">
-                  <Link2 size={14} className="shrink-0 text-white/30" />
+                  <Link2 size={14} className="shrink-0 text-flow-ink/70" />
                   <a
                     href={contact.linkedin_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-1 text-brand-gold2 hover:underline"
+                    className="flex items-center gap-1 text-flow-ink hover:underline"
                   >
                     LinkedIn profile <ExternalLink size={11} />
                   </a>
@@ -117,15 +117,15 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
 
               {contact.phone ? (
                 <div className="flex items-center gap-2.5 text-sm">
-                  <Phone size={14} className="shrink-0 text-white/30" />
-                  <span className="text-white/70">{contact.phone}</span>
+                  <Phone size={14} className="shrink-0 text-flow-ink/70" />
+                  <span className="text-flow-ink/75">{contact.phone}</span>
                 </div>
               ) : null}
 
               {contact.location ? (
                 <div className="flex items-center gap-2.5 text-sm">
-                  <MapPin size={14} className="shrink-0 text-white/30" />
-                  <span className="text-white/70">{contact.location}</span>
+                  <MapPin size={14} className="shrink-0 text-flow-ink/70" />
+                  <span className="text-flow-ink/75">{contact.location}</span>
                 </div>
               ) : null}
             </div>
@@ -134,18 +134,18 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
           {/* Company info */}
           {(contact.company || contact.industry || contact.company_size || contact.revenue_range) && (
             <section>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/25">Company</p>
+              <p className="mb-3 text-xs font-semibold text-flow-ink/70">Company</p>
               <div className="space-y-2.5">
                 {contact.company && (
                   <div className="flex items-center gap-2.5 text-sm">
-                    <Building2 size={14} className="shrink-0 text-white/30" />
-                    <span className="text-white/70">{contact.company}</span>
+                    <Building2 size={14} className="shrink-0 text-flow-ink/70" />
+                    <span className="text-flow-ink/75">{contact.company}</span>
                     {contact.company_domain && (
                       <a
                         href={`https://${contact.company_domain}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="ml-1 text-white/30 hover:text-white/60"
+                        className="ml-1 text-flow-ink/70 hover:text-flow-ink"
                       >
                         <Globe size={12} />
                       </a>
@@ -154,11 +154,11 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
                 )}
                 {contact.industry && (
                   <div className="flex items-center gap-2.5 text-sm">
-                    <TrendingUp size={14} className="shrink-0 text-white/30" />
-                    <span className="text-white/70">{contact.industry}</span>
+                    <TrendingUp size={14} className="shrink-0 text-flow-ink/70" />
+                    <span className="text-flow-ink/75">{contact.industry}</span>
                   </div>
                 )}
-                <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-white/40 pl-0.5">
+                <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-flow-ink/75 pl-0.5">
                   {contact.company_size  && <span>{contact.company_size} employees</span>}
                   {contact.revenue_range && <span>{contact.revenue_range} revenue</span>}
                   {contact.founded_year  && <span>Founded {contact.founded_year}</span>}
@@ -166,7 +166,7 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
                 {techs.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-0.5">
                     {techs.map((t) => (
-                      <span key={t} className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-xs text-white/50">
+                      <span key={t} className="rounded-md border border-flow-ink/10 bg-flow-white px-2 py-0.5 text-xs text-flow-ink/75">
                         {t}
                       </span>
                     ))}
@@ -179,11 +179,11 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
           {/* Score reasons */}
           {reasons.length > 0 && (
             <section>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-white/25">Score Reasons</p>
+              <p className="mb-3 text-xs font-semibold text-flow-ink/70">Score Reasons</p>
               <ul className="space-y-1.5">
                 {reasons.map((r, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-white/60">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-white/20" />
+                  <li key={i} className="flex items-start gap-2 text-sm text-flow-ink/75">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-flow-ink/[0.06]" />
                     {r}
                   </li>
                 ))}
@@ -193,11 +193,11 @@ function DetailPanel({ contact, onClose, onDraft, drafting, demo }) {
         </div>
 
         {/* Footer action */}
-        <div className="border-t border-white/5 px-6 py-4">
+        <div className="border-t border-flow-ink/10 px-6 py-4">
           <button
             onClick={() => onDraft(contact.id)}
             disabled={drafting || demo}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-sm font-medium text-white/70 transition hover:border-white/20 hover:bg-white/[0.07] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-flow-ink/10 bg-flow-white py-2.5 text-sm font-medium text-flow-ink/75 transition hover:border-flow-ink/20 hover:bg-flow-ink/[0.05] hover:text-flow-ink disabled:cursor-not-allowed disabled:opacity-30"
           >
             <Zap size={14} />
             {drafting ? "Queuing draft…" : "Draft Outreach Email"}
@@ -269,15 +269,15 @@ export default function ContactsPage() {
   });
 
   return (
-    <div className="flex min-h-screen bg-brand-bg font-body text-white">
+    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
       <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
 
       <main className="flex-1 px-5 py-8 sm:px-8 lg:px-10">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">Contacts</h1>
-            <p className="mt-1 text-sm text-white/40">
+            <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Contacts</h1>
+            <p className="mt-1 text-sm text-flow-ink/75">
               {loading ? "Loading…" : `${filtered.length} contact${filtered.length !== 1 ? "s" : ""}`}
               {demo && " · sample data"}
             </p>
@@ -285,7 +285,7 @@ export default function ContactsPage() {
         </div>
 
         {error && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-brand-gold/20 bg-brand-gold/5 px-4 py-3 text-sm text-brand-gold2">
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-flow-ink/15 bg-flow-stone px-4 py-3 text-sm text-flow-ink">
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             Couldn't reach founder-agents-api — showing sample contacts.
           </div>
@@ -294,13 +294,13 @@ export default function ContactsPage() {
         {/* Filters */}
         <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/30" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-flow-ink/70" />
             <input
               type="text"
               placeholder="Search by name or company…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.03] py-2.5 pl-9 pr-4 text-sm text-white placeholder-white/25 outline-none focus:border-white/20"
+              className="w-full rounded-xl border border-flow-ink/10 bg-flow-white py-2.5 pl-9 pr-4 text-sm text-flow-ink placeholder-flow-ink/45 outline-none focus:border-flow-ink/20"
             />
           </div>
           <div className="flex gap-2">
@@ -310,8 +310,8 @@ export default function ContactsPage() {
                 onClick={() => setScoreFilter(s)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                   scoreFilter === s
-                    ? "border-white/20 bg-white/10 text-white"
-                    : "border-white/5 bg-white/[0.03] text-white/40 hover:text-white/70"
+                    ? "border-flow-ink/20 bg-flow-ink/[0.06] text-flow-ink"
+                    : "border-flow-ink/10 bg-flow-white text-flow-ink/75 hover:text-flow-ink"
                 }`}
               >
                 {s}
@@ -324,22 +324,22 @@ export default function ContactsPage() {
         {loading ? (
           <div className="flex flex-col gap-3">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-xl bg-white/[0.03]" />
+              <div key={i} className="h-14 animate-pulse rounded-xl bg-flow-white" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-xl border border-white/5 bg-white/[0.03] px-6 py-12 text-center text-sm text-white/30">
+          <div className="rounded-xl border border-flow-ink/10 bg-flow-white px-6 py-12 text-center text-sm text-flow-ink/70">
             No contacts match your filters.
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-white/5">
+          <div className="overflow-hidden rounded-xl border border-flow-ink/10">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/5 bg-white/[0.02]">
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white/30">Name</th>
-                  <th className="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white/30 sm:table-cell">Title</th>
-                  <th className="hidden px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white/30 md:table-cell">Company</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-white/30">Score</th>
+                <tr className="border-b border-flow-ink/10 bg-flow-white">
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-flow-ink/70">Name</th>
+                  <th className="hidden px-4 py-3 text-left text-xs font-semibold text-flow-ink/70 sm:table-cell">Title</th>
+                  <th className="hidden px-4 py-3 text-left text-xs font-semibold text-flow-ink/70 md:table-cell">Company</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-flow-ink/70">Score</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -348,20 +348,20 @@ export default function ContactsPage() {
                   <tr
                     key={c.id}
                     onClick={() => setSelectedContact(c)}
-                    className={`cursor-pointer border-b border-white/5 transition hover:bg-white/[0.03] ${
-                      selectedContact?.id === c.id ? "bg-white/[0.04]" : ""
+                    className={`cursor-pointer border-b border-flow-ink/10 transition hover:bg-flow-ink/[0.05] ${
+                      selectedContact?.id === c.id ? "bg-flow-white" : ""
                     } ${i === filtered.length - 1 ? "border-0" : ""}`}
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-xs font-medium text-white/50">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-flow-white text-xs font-medium text-flow-ink/75">
                           {initials(c.name)}
                         </div>
-                        <span className="font-medium text-white">{c.name}</span>
+                        <span className="font-medium text-flow-ink">{c.name}</span>
                       </div>
                     </td>
-                    <td className="hidden px-4 py-3 text-white/50 sm:table-cell">{c.title}</td>
-                    <td className="hidden px-4 py-3 text-white/50 md:table-cell">{c.company}</td>
+                    <td className="hidden px-4 py-3 text-flow-ink/75 sm:table-cell">{c.title}</td>
+                    <td className="hidden px-4 py-3 text-flow-ink/75 md:table-cell">{c.company}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium ${SCORE_STYLES[c.score] || SCORE_STYLES.Low}`}>
                         {c.score}
@@ -371,7 +371,7 @@ export default function ContactsPage() {
                       <button
                         onClick={(e) => { e.stopPropagation(); handleGenerateDraft(c.id); }}
                         disabled={drafting[c.id] || demo}
-                        className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-medium text-white/60 transition hover:border-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                        className="flex items-center gap-1.5 rounded-lg border border-flow-ink/10 px-3 py-1.5 text-xs font-medium text-flow-ink/75 transition hover:border-flow-ink/20 hover:text-flow-ink disabled:cursor-not-allowed disabled:opacity-30"
                       >
                         <Zap size={12} />
                         {drafting[c.id] ? "Queuing…" : "Draft"}
@@ -400,8 +400,8 @@ export default function ContactsPage() {
       {toast && (
         <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl ${
           toast.type === "success"
-            ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
-            : "border-brand-rose/25 bg-brand-rose/10 text-brand-rose"
+            ? "border-flow-success/30 bg-flow-success/10 text-flow-success"
+            : "border-flow-coral/50 bg-flow-coral/15 text-flow-danger"
         }`}>
           {toast.type === "success" ? <CheckCircle size={15} /> : <AlertCircle size={15} />}
           {toast.message}

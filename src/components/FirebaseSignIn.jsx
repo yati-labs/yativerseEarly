@@ -89,18 +89,18 @@ export default function FirebaseSignIn({ defaultEmail = '', onSignedIn }) {
   }
 
   if (stage === 'finishing') {
-    return <p className="text-sm text-white/60">Signing you in…</p>
+    return <p className="text-sm text-flow-ink/75">Signing you in…</p>
   }
 
   if (stage === 'sent') {
     return (
-      <div className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-4 text-sm text-white/70">
-        <p className="font-medium text-white">Check your inbox</p>
-        <p className="mt-1 text-white/55">
-          We sent a sign-in link to <span className="text-white/80">{email.trim().toLowerCase()}</span>. Open it on this
+      <div className="rounded-2xl bg-flow-stone px-5 py-4 text-sm text-flow-ink/75">
+        <p className="font-medium text-flow-ink">Check your inbox</p>
+        <p className="mt-1 text-flow-ink/75">
+          We sent a sign-in link to <span className="font-semibold text-flow-ink">{email.trim().toLowerCase()}</span>. Open it on this
           device to continue. If it doesn&rsquo;t arrive in a minute, check your spam folder.
         </p>
-        <button type="button" onClick={() => setStage('idle')} className="mt-3 text-xs text-white/45 underline">
+        <button type="button" onClick={() => setStage('idle')} className="mt-3 text-sm font-semibold underline decoration-flow-ink/30 underline-offset-[3px]">
           Use a different email
         </button>
       </div>
@@ -113,7 +113,7 @@ export default function FirebaseSignIn({ defaultEmail = '', onSignedIn }) {
         type="button"
         onClick={handleGoogle}
         disabled={busyGoogle}
-        className="flex items-center justify-center gap-3 rounded-xl border border-white/10 bg-white px-4 py-3 text-sm font-semibold text-black transition hover:bg-white/90 disabled:opacity-50"
+        className="flex items-center justify-center gap-3 rounded-full border border-flow-ink/20 bg-flow-white px-4 py-3 text-sm font-semibold text-flow-ink transition hover:border-flow-ink disabled:opacity-50"
       >
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
@@ -125,19 +125,19 @@ export default function FirebaseSignIn({ defaultEmail = '', onSignedIn }) {
       </button>
 
       <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-white/10" />
-        <span className="text-[11px] uppercase tracking-wide text-white/25">or</span>
-        <div className="h-px flex-1 bg-white/10" />
+        <div className="h-px flex-1 bg-flow-ink/10" />
+        <span className="text-sm text-flow-ink/75">or</span>
+        <div className="h-px flex-1 bg-flow-ink/10" />
       </div>
 
       <form onSubmit={handleEmail} className="flex flex-col gap-3">
         {stage === 'needEmail' && (
-          <p className="text-xs text-white/55">
+          <p className="text-sm text-flow-ink/75">
             To finish signing in, confirm the email address you used to request the link.
           </p>
         )}
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-white/50">Email</label>
+          <label className="mb-1.5 block text-sm font-medium">Email</label>
           <input
             type="email"
             required
@@ -145,13 +145,13 @@ export default function FirebaseSignIn({ defaultEmail = '', onSignedIn }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@startup.com"
-            className="w-full rounded-xl border border-white/10 bg-brand-bg2 px-4 py-2.5 text-sm text-white placeholder-white/25 outline-none focus:border-brand-purple/50"
+            className="w-full rounded-2xl border border-flow-ink/15 bg-flow-white px-4 py-3 text-sm text-flow-ink placeholder-flow-ink/45 outline-none focus:border-flow-ink"
           />
         </div>
         <button
           type="submit"
           disabled={stage === 'sending'}
-          className="flex items-center justify-center gap-2 rounded-xl bg-grad-brand px-4 py-3 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center justify-center gap-2 rounded-full bg-flow-ink px-4 py-3 text-sm font-semibold text-flow-cream transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Mail size={16} />
           {stage === 'sending' ? 'Sending…' : stage === 'needEmail' ? 'Finish signing in' : 'Email me a sign-in link'}
@@ -159,7 +159,7 @@ export default function FirebaseSignIn({ defaultEmail = '', onSignedIn }) {
       </form>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-brand-rose/20 bg-brand-rose/5 px-3.5 py-2.5 text-xs text-brand-rose">
+        <div className="flex items-start gap-2 rounded-2xl border border-flow-coral/50 bg-flow-coral/10 px-3.5 py-2.5 text-sm text-flow-danger">
           <AlertCircle size={14} className="mt-0.5 shrink-0" />
           {error}
         </div>

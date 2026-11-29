@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutGrid,
-  Footprints,
   CreditCard,
   Bot,
   Users,
@@ -18,10 +17,10 @@ import { useAuth } from "../../lib/auth";
 import { useEntitlements } from "../../lib/useEntitlements";
 import { countUnreadReplies, REPLIES_CHANGED_EVENT } from "../../lib/foundersApi";
 import { AiConsentPrompt } from "./AiConsent";
+import useFlowTheme from "../flow/useFlowTheme";
 
 const LIVE_ITEMS = [
   { icon: LayoutGrid,  label: "Overview",  to: "/dashboard" },
-  { icon: Footprints,  label: "Ring" },
   { icon: CreditCard,  label: "Plan",      to: "/dashboard/plan" },
   { icon: Mic,         label: "Meetings",  to: "/dashboard/meetings" },
   { icon: Bot,         label: "AI Agents", to: "/dashboard/agents",   founderOS: true },
@@ -60,12 +59,13 @@ function useUnreadReplies(enabled) {
 }
 
 const PLAN_PILL_STYLES = {
-  trial: "border-brand-gold/25 bg-brand-gold/10 text-brand-gold2",
-  active: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-  canceled: "border-white/10 bg-white/5 text-white/40",
+  trial: "border-transparent bg-flow-yellow text-flow-ink",
+  active: "border-flow-success/30 bg-flow-success/10 text-flow-success",
+  canceled: "border-flow-ink/10 bg-flow-white text-flow-ink/75",
 };
 
 export default function Sidebar({ onLogout, planLabel, planStatus }) {
+  useFlowTheme();
   const { pathname } = useLocation();
   const { data: entitlements } = useEntitlements();
   const hasFounderOS = entitlements?.founderOS ?? true; // default true while loading to avoid flash
@@ -74,10 +74,10 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
 
   return (
     <>
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-white/5 bg-brand-bg2 p-5 lg:flex">
+    <aside className="hidden w-64 shrink-0 flex-col border-r border-flow-ink/10 bg-flow-cream p-5 lg:flex">
       <Link to="/" className="mb-5 flex items-center gap-2 px-1">
-        <img src="/logo.jpeg" alt="yAtIverse" className="h-9 w-9 object-contain" />
-        <span className="font-display text-sm font-bold text-white">
+        <img src="/logo.jpeg" alt="yAtIverse" className="h-10 w-10 rounded-full object-contain" />
+        <span className="text-sm font-bold leading-tight text-flow-ink">
           Founder Command Center
         </span>
       </Link>
@@ -85,12 +85,12 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
       {planLabel && (
         <Link
           to="/dashboard/plan"
-          className={`mb-5 flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition hover:brightness-110 ${
+          className={`mb-5 flex items-center justify-between gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition hover:border-flow-ink/30 ${
             PLAN_PILL_STYLES[planStatus] || PLAN_PILL_STYLES.canceled
           }`}
         >
           <span className="truncate">{planLabel}</span>
-          <span className="shrink-0 text-[10px] font-medium uppercase tracking-wide opacity-70">
+          <span className="shrink-0 text-xs font-medium opacity-70">
             Plan
           </span>
         </Link>
@@ -106,7 +106,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
               <div
                 key={label}
                 title="Upgrade your plan to unlock"
-                className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/25"
+                className="flex cursor-not-allowed items-center gap-3 rounded-full px-4 py-2.5 text-sm text-flow-ink/70"
               >
                 <Lock size={15} />
                 {label}
@@ -114,8 +114,8 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
             );
           }
 
-          const className = `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-            active ? "bg-white/10 text-white" : "text-white hover:bg-white/5"
+          const className = `flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${
+            active ? "bg-flow-ink text-flow-cream" : "text-flow-ink hover:bg-flow-ink/[0.06]"
           }`;
           return to ? (
             <Link key={label} to={to} className={className}>
@@ -124,27 +124,27 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
               {badge === "replies" && unreadReplies > 0 && (
                 <span
                   title={`${unreadReplies} unread repl${unreadReplies === 1 ? "y" : "ies"}`}
-                  className="ml-auto min-w-[1.25rem] rounded-full bg-brand-rose px-1.5 text-center text-[11px] font-semibold leading-5 text-white"
+                  className="ml-auto min-w-[1.25rem] rounded-full bg-flow-coral px-1.5 text-center text-xs font-semibold leading-5 text-flow-ink"
                 >
                   {unreadReplies}
                 </span>
               )}
             </Link>
           ) : (
-            <button key={label} className={`${className} bg-white/5`}>
+            <button key={label} className={className}>
               <Icon size={17} />
               {label}
             </button>
           );
         })}
 
-        <div className="mb-1 mt-5 px-3 text-[10px] font-semibold uppercase tracking-wider text-white/25">
+        <div className="mb-1 mt-6 px-4 text-xs font-semibold text-flow-ink/75">
           Coming soon
         </div>
         {DISABLED_ITEMS.map((label) => (
           <div
             key={label}
-            className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/25"
+            className="flex cursor-not-allowed items-center gap-3 rounded-full px-4 py-2.5 text-sm text-flow-ink/70"
           >
             <Lock size={15} />
             {label}
@@ -154,7 +154,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
 
       <button
         onClick={onLogout}
-        className="mt-auto flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/50 transition hover:bg-white/5 hover:text-white"
+        className="mt-auto flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-flow-ink/75 transition hover:bg-flow-ink/[0.05] hover:text-flow-ink"
       >
         <LogOut size={17} />
         Log out

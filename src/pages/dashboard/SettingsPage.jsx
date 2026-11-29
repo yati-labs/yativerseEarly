@@ -39,14 +39,14 @@ function TagInput({ tags, onChange, placeholder }) {
 
   return (
     <div
-      className="flex min-h-[42px] flex-wrap gap-1.5 cursor-text rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 focus-within:border-white/20"
+      className="flex min-h-[42px] flex-wrap gap-1.5 cursor-text rounded-xl border border-flow-ink/10 bg-flow-white px-3 py-2 focus-within:border-flow-ink/20"
       onClick={() => inputRef.current?.focus()}
     >
       {tags.map((t) => (
-        <span key={t} className="flex items-center gap-1 rounded-md border border-white/10 bg-white/10 px-2 py-0.5 text-xs text-white/70">
+        <span key={t} className="flex items-center gap-1 rounded-md border border-flow-ink/10 bg-flow-ink/[0.06] px-2 py-0.5 text-xs text-flow-ink/75">
           {t}
           <button type="button" onClick={() => onChange(tags.filter((x) => x !== t))}>
-            <X size={10} className="text-white/40 hover:text-white" />
+            <X size={10} className="text-flow-ink/75 hover:text-flow-ink" />
           </button>
         </span>
       ))}
@@ -57,7 +57,7 @@ function TagInput({ tags, onChange, placeholder }) {
         onKeyDown={onKey}
         onBlur={() => draft && add(draft)}
         placeholder={tags.length === 0 ? placeholder : ''}
-        className="min-w-[120px] flex-1 bg-transparent text-xs text-white placeholder-white/25 outline-none"
+        className="min-w-[120px] flex-1 bg-transparent text-xs text-flow-ink placeholder-flow-ink/45 outline-none"
       />
     </div>
   )
@@ -66,20 +66,20 @@ function TagInput({ tags, onChange, placeholder }) {
 // ---------------------------------------------------------------------------
 // Shared input class
 // ---------------------------------------------------------------------------
-const inputCls = 'w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-white placeholder-white/25 outline-none focus:border-white/20'
+const inputCls = 'w-full rounded-xl border border-flow-ink/10 bg-flow-white px-3 py-2.5 text-sm text-flow-ink placeholder-flow-ink/45 outline-none focus:border-flow-ink/20'
 
 function Field({ label, hint, children }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-white/40">{label}</label>
-      {hint && <p className="mb-1.5 text-[11px] text-white/30">{hint}</p>}
+      <label className="mb-1.5 block text-xs font-semibold text-flow-ink/75">{label}</label>
+      {hint && <p className="mb-1.5 text-xs text-flow-ink/70">{hint}</p>}
       {children}
     </div>
   )
 }
 
 function Divider() {
-  return <hr className="border-white/5" />
+  return <hr className="border-flow-ink/10" />
 }
 
 // ---------------------------------------------------------------------------
@@ -239,26 +239,26 @@ export default function SettingsPage() {
   const securityValue = smtp.smtp_tls ? 'starttls' : 'ssl'
 
   return (
-    <div className="flex min-h-screen bg-brand-bg font-body text-white">
+    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
       <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
 
       <main className="flex-1 overflow-y-auto px-5 py-8 sm:px-8 lg:px-10">
         <div className="mb-8">
-          <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">Settings</h1>
-          <p className="mt-1 text-sm text-white/40">
+          <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Settings</h1>
+          <p className="mt-1 text-sm text-flow-ink/75">
             Configure your company context, ICP, and email sending.
             {demo && ' · sample data — sign in to save'}
           </p>
         </div>
 
-        <div className="flex max-w-2xl flex-col gap-0 rounded-2xl border border-white/5 bg-white/[0.02]">
+        <div className="flex max-w-2xl flex-col gap-0 rounded-flow-md bg-flow-white">
 
           {/* ================================================================
               YOUR COMPANY
           ================================================================ */}
           <div className="p-6">
-            <h2 className="font-display text-base font-semibold text-white">Your Company</h2>
-            <p className="mt-0.5 text-xs text-white/40">
+            <h2 className="dsp text-xl font-bold text-flow-ink">Your Company</h2>
+            <p className="mt-0.5 text-xs text-flow-ink/75">
               Tell the AI about your product. This context is injected into every outreach and follow-up draft so emails sound like they come from a real founder.
             </p>
 
@@ -283,14 +283,14 @@ export default function SettingsPage() {
                   <button
                     onClick={handleScrape}
                     disabled={scraping}
-                    className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/10 px-3 py-2 text-xs font-medium text-white/50 transition hover:border-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                    className="flex shrink-0 items-center gap-1.5 rounded-full border border-flow-ink/10 px-3 py-2 text-xs font-medium text-flow-ink/75 transition hover:border-flow-ink/20 hover:text-flow-ink disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {scraping ? <Loader2 size={13} className="animate-spin" /> : <Globe size={13} />}
                     {scraping ? 'Fetching…' : 'Fetch & Fill'}
                   </button>
                 </div>
                 {scrapeStatus && (
-                  <p className="mt-1.5 text-[11px] text-white/40">{scrapeStatus}</p>
+                  <p className="mt-1.5 text-xs text-flow-ink/75">{scrapeStatus}</p>
                 )}
               </Field>
 
@@ -305,13 +305,13 @@ export default function SettingsPage() {
               </Field>
             </div>
 
-            <div className="mt-5 flex items-center gap-3 border-t border-white/5 pt-5">
+            <div className="mt-5 flex items-center gap-3 border-t border-flow-ink/10 pt-5">
               <button
                 onClick={handleSaveProduct}
                 disabled={productSaving}
-                className="flex items-center gap-1.5 rounded-xl bg-white/10 px-5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full bg-flow-ink px-5 py-2.5 text-sm font-semibold text-flow-cream transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {productSaving ? <Loader2 size={13} className="animate-spin" /> : productSaved ? <CheckCircle size={13} className="text-emerald-400" /> : <Save size={13} />}
+                {productSaving ? <Loader2 size={13} className="animate-spin" /> : productSaved ? <CheckCircle size={13} /> : <Save size={13} />}
                 {productSaving ? 'Saving…' : productSaved ? 'Saved' : 'Save Company Info'}
               </button>
             </div>
@@ -323,8 +323,8 @@ export default function SettingsPage() {
               ICP SETTINGS
           ================================================================ */}
           <div className="p-6">
-            <h2 className="font-display text-base font-semibold text-white">ICP Settings</h2>
-            <p className="mt-0.5 text-xs text-white/40">
+            <h2 className="dsp text-xl font-bold text-flow-ink">ICP Settings</h2>
+            <p className="mt-0.5 text-xs text-flow-ink/75">
               Define your Ideal Customer Profile. These settings control how leads are scored and which contacts get prioritised for outreach.
             </p>
 
@@ -352,10 +352,10 @@ export default function SettingsPage() {
                             : [...sizes, s],
                         }))
                       }}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+                      className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
                         icp.target_company_sizes.includes(s)
-                          ? 'border-blue-400/40 bg-blue-400/10 text-blue-300'
-                          : 'border-white/10 bg-white/[0.03] text-white/40 hover:text-white/70'
+                          ? 'border-flow-ink bg-flow-ink text-flow-cream'
+                          : 'border-flow-ink/15 bg-flow-white text-flow-ink hover:border-flow-ink'
                       }`}
                     >
                       {s === '1000+' ? '1000+' : s.replace('-', '–')}
@@ -373,13 +373,13 @@ export default function SettingsPage() {
               </Field>
             </div>
 
-            <div className="mt-5 flex items-center gap-3 border-t border-white/5 pt-5">
+            <div className="mt-5 flex items-center gap-3 border-t border-flow-ink/10 pt-5">
               <button
                 onClick={handleSaveIcp}
                 disabled={icpSaving}
-                className="flex items-center gap-1.5 rounded-xl bg-white/10 px-5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full bg-flow-ink px-5 py-2.5 text-sm font-semibold text-flow-cream transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {icpSaving ? <Loader2 size={13} className="animate-spin" /> : icpSaved ? <CheckCircle size={13} className="text-emerald-400" /> : <Save size={13} />}
+                {icpSaving ? <Loader2 size={13} className="animate-spin" /> : icpSaved ? <CheckCircle size={13} /> : <Save size={13} />}
                 {icpSaving ? 'Saving…' : icpSaved ? 'Saved' : 'Save ICP'}
               </button>
             </div>
@@ -406,33 +406,33 @@ export default function SettingsPage() {
               className="flex w-full items-center gap-2 text-left"
             >
               <div className="flex-1">
-                <h2 className="font-display text-base font-semibold text-white">Other Email Provider (SMTP)</h2>
-                <p className="mt-0.5 text-xs text-white/40">
+                <h2 className="dsp text-xl font-bold text-flow-ink">Other Email Provider (SMTP)</h2>
+                <p className="mt-0.5 text-xs text-flow-ink/75">
                   Not on Gmail? Send approved drafts through your provider's SMTP server instead (Outlook, Zoho, your own domain). A connected Gmail is used first.
                 </p>
               </div>
-              <ChevronDown size={16} className={`shrink-0 text-white/40 transition ${smtpOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown size={16} className={`shrink-0 text-flow-ink/75 transition ${smtpOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {smtpOpen && (<>
 
             {/* Gmail tip */}
-            <div className="mt-5 rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-4">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-blue-400">Using Gmail?</p>
-              <ol className="mb-3 list-decimal pl-4 text-xs leading-6 text-white/50 marker:text-white/30">
-                <li>Go to <span className="text-white/70">myaccount.google.com → Security → 2-Step Verification</span> (must be enabled first)</li>
-                <li>Scroll to <span className="text-white/70">App passwords</span> → create one, name it "yAtIverse"</li>
+            <div className="mt-5 rounded-xl border border-transparent bg-flow-lilac/40 px-4 py-4">
+              <p className="mb-2 text-xs font-bold text-flow-ink">Using Gmail?</p>
+              <ol className="mb-3 list-decimal pl-4 text-xs leading-6 text-flow-ink/75 marker:text-flow-ink/70">
+                <li>Go to <span className="text-flow-ink/75">myaccount.google.com → Security → 2-Step Verification</span> (must be enabled first)</li>
+                <li>Scroll to <span className="text-flow-ink/75">App passwords</span> → create one, name it "yAtIverse"</li>
                 <li>Copy the 16-character password and paste it in the Password field below</li>
               </ol>
-              <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-white/40">
-                <span><span className="text-white/60">Host:</span> smtp.gmail.com</span>
-                <span><span className="text-white/60">Port:</span> 587</span>
-                <span><span className="text-white/60">Security:</span> STARTTLS</span>
-                <span><span className="text-white/60">Username:</span> your Gmail address</span>
+              <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-flow-ink/75">
+                <span><span className="text-flow-ink/75">Host:</span> smtp.gmail.com</span>
+                <span><span className="text-flow-ink/75">Port:</span> 587</span>
+                <span><span className="text-flow-ink/75">Security:</span> STARTTLS</span>
+                <span><span className="text-flow-ink/75">Username:</span> your Gmail address</span>
               </div>
               <button
                 onClick={fillGmailSettings}
-                className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3 py-1.5 text-xs font-medium text-blue-400 transition hover:bg-blue-500/15"
+                className="rounded-full border border-transparent bg-flow-lilac/40 px-3 py-1.5 text-xs font-medium text-flow-ink transition hover:bg-flow-lilac"
               >
                 Auto-fill Gmail settings ↓
               </button>
@@ -497,19 +497,19 @@ export default function SettingsPage() {
               </Field>
             </div>
 
-            <div className="mt-5 flex items-center gap-3 border-t border-white/5 pt-5">
+            <div className="mt-5 flex items-center gap-3 border-t border-flow-ink/10 pt-5">
               <button
                 onClick={handleSaveSmtp}
                 disabled={smtpSaving}
-                className="flex items-center gap-1.5 rounded-xl bg-white/10 px-5 py-2 text-xs font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full bg-flow-ink px-5 py-2.5 text-sm font-semibold text-flow-cream transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {smtpSaving ? <Loader2 size={13} className="animate-spin" /> : smtpSaved ? <CheckCircle size={13} className="text-emerald-400" /> : <Save size={13} />}
+                {smtpSaving ? <Loader2 size={13} className="animate-spin" /> : smtpSaved ? <CheckCircle size={13} /> : <Save size={13} />}
                 {smtpSaving ? 'Saving…' : smtpSaved ? 'Saved' : 'Save SMTP'}
               </button>
               <button
                 onClick={handleTestSmtp}
                 disabled={smtpTesting || demo}
-                className="flex items-center gap-1.5 rounded-xl border border-white/10 px-5 py-2 text-xs font-medium text-white/50 transition hover:border-white/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-1.5 rounded-full border border-flow-ink/10 px-5 py-2 text-xs font-medium text-flow-ink/75 transition hover:border-flow-ink/20 hover:text-flow-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {smtpTesting ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                 {smtpTesting ? 'Sending…' : 'Send Test Email'}
@@ -524,17 +524,17 @@ export default function SettingsPage() {
               ACCOUNT
           ================================================================ */}
           <div className="p-6">
-            <h2 className="font-display text-base font-semibold text-white">Account</h2>
-            <p className="mt-0.5 text-xs text-white/40">Your login details.</p>
+            <h2 className="dsp text-xl font-bold text-flow-ink">Account</h2>
+            <p className="mt-0.5 text-xs text-flow-ink/75">Your login details.</p>
 
             <div className="mt-5 flex items-center justify-between">
               <div>
-                <p className="text-[11px] uppercase tracking-wide text-white/30">Signed in as</p>
-                <p className="mt-0.5 text-sm font-medium text-white">{email || '—'}</p>
+                <p className="text-xs text-flow-ink/70">Signed in as</p>
+                <p className="mt-0.5 text-sm font-medium text-flow-ink">{email || '—'}</p>
               </div>
               <button
                 onClick={logout}
-                className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-white/50 transition hover:border-white/20 hover:text-white"
+                className="flex items-center gap-2 rounded-full border border-flow-ink/10 px-4 py-2 text-xs font-medium text-flow-ink/75 transition hover:border-flow-ink/20 hover:text-flow-ink"
               >
                 <LogOut size={13} />
                 Log out
@@ -548,8 +548,8 @@ export default function SettingsPage() {
       {toast && (
         <div className={`fixed bottom-6 right-6 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl ${
           toast.type === 'success'
-            ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
-            : 'border-brand-rose/25 bg-brand-rose/10 text-brand-rose'
+            ? 'border-flow-success/30 bg-flow-success/10 text-flow-success'
+            : 'border-flow-coral/50 bg-flow-coral/15 text-flow-danger'
         }`}>
           {toast.type === 'success' ? <CheckCircle size={15} /> : <AlertCircle size={15} />}
           {toast.message}
