@@ -16,6 +16,7 @@ export const FLOW_CSS = `
 .yf .t-1 { font-size: clamp(2.75rem, 1.9rem + 4.2vw, 5.75rem); }
 .yf .t-2 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); }
 .yf .t-3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
+.yf .t-4 { font-size: clamp(1.5rem, 1rem + 1.1vw, 2rem); }
 `;
 
 // Archivo + Inter, loaded only by pages that use this look. The static head of those routes links

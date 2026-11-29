@@ -1,82 +1,62 @@
-import { Link }   from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
-import Navbar  from '../components/Navbar'
-import Footer  from '../components/Footer'
-import SEO     from '../components/SEO'
-import { ROUTE_SEO } from '../seo/routes'
-import { fadeUp } from '../lib/motion'
+import { Link } from "react-router-dom";
+import { ArrowRight } from "lucide-react";
+import { FlowPage } from "../components/flow/SiteChrome";
+import { C, R, Pill, btnDark, eyebrow, wrapX } from "../components/flow/style";
 
-const T = { purple:'#605CFF', pink:'#C86DD7', teal:'#4ECDC4', rose:'#FF6B8A' }
+// Community (/community) in the yAtI Flow look. Every program is "coming soon"; each card points to the waitlist.
+const PROGRAMS = [
+  ["Discord", "A live community of builders, operators and founders. Share progress and find your people."],
+  ["Founder Stories", "Real stories from people using yAtIverse to build. Honest, documented progress."],
+  ["Ambassadors", "Share the ecosystem, earn perks and shape what gets built next."],
+  ["Live Events", "Monthly founder sprints, agent workshops and community builds. Online and in person."],
+];
 
-
-const LAYERS = [
-  { icon:'💬', title:'Discord',         desc:'A live community of builders, operators, and founders. Share progress and find your people.', cta:'Get notified',    color:T.purple },
-  { icon:'📖', title:'Founder Stories', desc:'Real stories from people using yAtIverse to build. Honest, documented progress.',              cta:'Get notified',    color:T.pink   },
-  { icon:'🌟', title:'Ambassadors',     desc:'Become a yAtIverse Ambassador. Share the ecosystem, earn perks, shape what gets built next.', cta:'Get notified',       color:T.teal   },
-  { icon:'⚡', title:'Live Events',     desc:'Monthly founder sprints, agent workshops, and community builds. Online and in-person.',         cta:'Get notified',      color:T.rose   },
-]
-
+// Decorative shapes beside the hero: brand colors in pills and rounded squares.
+const SHAPES = [
+  ["rounded-full", C.yellow], ["rounded-[2rem]", C.ink], ["rounded-full", C.violet],
+  ["rounded-[2rem]", C.violet], ["rounded-full", "#ffffff"], ["rounded-[2rem]", C.yellow],
+];
 
 export default function Community() {
   return (
-    <>
-      <SEO path="/community" {...ROUTE_SEO["/community"]} />
-      <div className="bg-brand-bg text-white min-h-screen">
-        <Navbar />
-
-        {/* Hero */}
-        <section className="relative pt-40 pb-20 text-center overflow-hidden px-4">
-          <div className="absolute inset-0 pointer-events-none" style={{ background:'radial-gradient(ellipse 70% 55% at 50% 0%, rgba(96,92,255,.13), transparent 65%)' }} />
-          <motion.span {...fadeUp(0)} className="kicker mb-6 inline-block">Community</motion.span>
-          <motion.h1 {...fadeUp(0.07)} className="font-display font-bold tracking-[-0.04em] leading-[0.96] mb-6 text-white" style={{ fontSize:'clamp(44px,7vw,88px)' }}>
-            You are not<br /><span className="text-gradient">building alone.</span>
-          </motion.h1>
-          <motion.p {...fadeUp(0.13)} className="font-body text-lg text-white/55 max-w-lg mx-auto mb-10 leading-relaxed">
-            A community for founders, builders, and operators, launching alongside the ecosystem.
-          </motion.p>
-          <motion.div {...fadeUp(0.18)}>
-            <Link to="/waitlist" className="btn-primary">Join the waitlist <ArrowRight className="w-4 h-4" /></Link>
-          </motion.div>
-        </section>
-
-        {/* Community layers */}
-        <section className="py-20 px-4 border-t border-white/[0.06]">
-          <div className="max-w-5xl mx-auto">
-            <div className="text-center mb-12">
-              <motion.span {...fadeUp(0)} className="kicker mb-4 inline-block">Get involved</motion.span>
-              <motion.h2 {...fadeUp(0.07)} className="font-display font-bold tracking-tight text-white" style={{ fontSize:'clamp(28px,3.5vw,48px)' }}>
-                Four ways to <span className="text-gradient">connect.</span>
-              </motion.h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {LAYERS.map((l, i) => (
-                <motion.div key={l.title} {...fadeUp(i * 0.07)}
-                  className="glass rounded-2xl p-6 flex flex-col hover:border-white/14 transition-colors duration-300">
-                  <div className="text-2xl mb-3">{l.icon}</div>
-                  <p className="font-display font-bold text-base text-white mb-2">{l.title} <span className="ml-1 rounded-full border border-white/20 px-2 py-0.5 align-middle font-mono text-[10px] uppercase tracking-widest text-white/65">Coming soon</span></p>
-                  <p className="font-body text-xs text-white/65 leading-relaxed mb-4 flex-1">{l.desc}</p>
-                  <Link to="/waitlist" className="text-sm font-medium font-body transition-colors hover:opacity-75" style={{ color:l.color }}>{l.cta} →</Link>
-                </motion.div>
-              ))}
-            </div>
+    <FlowPage path="/community">
+      <section className={`${wrapX} grid items-center gap-10 pt-12 md:grid-cols-2 md:gap-14 md:pt-24`}>
+        <R>
+          <p className={eyebrow}>Community · Coming soon</p>
+          <h1 className="dsp t-hero mt-5 font-bold">You are not building alone.</h1>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed opacity-75 md:text-xl">A community for founders, builders and operators, launching alongside the ecosystem.</p>
+          <Link to="/waitlist" className={`${btnDark} mt-8`}>Join the waitlist <ArrowRight size={16} aria-hidden="true" /></Link>
+        </R>
+        <R delay={0.1}>
+          <div className="grid grid-cols-3 gap-3" aria-hidden="true">
+            {SHAPES.map(([shape, bg], i) => <div key={i} className={`aspect-square ${shape}`} style={{ background: bg }} />)}
           </div>
-        </section>
+        </R>
+      </section>
 
+      <section className={`${wrapX} pt-16 md:pt-36`}>
+        <R><p className={eyebrow}>Get involved</p><h2 className="dsp t-1 mt-4 font-bold">Four ways to connect.</h2></R>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-4 lg:grid-cols-4">
+          {PROGRAMS.map(([t, d], i) => (
+            <R key={t} delay={i * 0.04} className="flex flex-col gap-3 rounded-[1.5rem] bg-white p-6 md:rounded-[2rem] md:p-8">
+              <Pill className="self-start">Coming soon</Pill>
+              <h3 className="dsp t-4 font-bold">{t}</h3>
+              <p className="opacity-75">{d}</p>
+              <Link to="/waitlist" className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold">Get notified <ArrowRight size={15} aria-hidden="true" /></Link>
+            </R>
+          ))}
+        </div>
+      </section>
 
-        {/* CTA */}
-        <section className="py-24 text-center px-4">
-          <motion.h2 {...fadeUp(0)} className="font-display font-bold tracking-tight text-white mb-4" style={{ fontSize:'clamp(32px,4vw,56px)' }}>
-            Find your<br /><span className="text-gradient">people here.</span>
-          </motion.h2>
-          <motion.p {...fadeUp(0.08)} className="font-body text-white/52 mb-8 text-lg">Join the waitlist to hear when each community program opens.</motion.p>
-          <motion.div {...fadeUp(0.14)}>
-            <Link to="/waitlist" className="btn-primary">Join yAtIverse <ArrowRight className="w-4 h-4" /></Link>
-          </motion.div>
-        </section>
-
-        <Footer />
-      </div>
-    </>
-  )
+      <section className={`${wrapX} pt-16 md:pt-36`}>
+        <R className="grid gap-8 rounded-[2rem] p-6 md:grid-cols-2 md:items-center md:gap-12 md:rounded-[3rem] md:p-16" style={{ background: C.yellow }}>
+          <h2 className="dsp t-1 font-bold">Find your people here.</h2>
+          <div>
+            <p className="text-lg">Join the waitlist to hear when each community program opens.</p>
+            <Link to="/waitlist" className={`${btnDark} mt-6`}>Join yAtIverse <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
+        </R>
+      </section>
+    </FlowPage>
+  );
 }

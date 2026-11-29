@@ -20,7 +20,7 @@ export const ROUTE_SEO = {
   },
   "/journey": {
     title: "The Journey — From Idea to a Connected Ecosystem",
-    description: "Four steps. One connected ecosystem. Claim your yAtI, open the OS, activate agents, and start up right.",
+    description: "Four steps. One connected ecosystem. Claim your yAtI, capture with yAtI Flow, open Founder OS and grow into your Digital C-Suite.",
   },
   "/community": {
     title: "Community — Build Together",

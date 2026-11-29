@@ -1,328 +1,106 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown } from "lucide-react";
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
-import SEO from "../components/SEO";
-import { ROUTE_SEO } from "../seo/routes";
+import { ArrowRight, ChevronDown } from "lucide-react";
+import { FlowPage } from "../components/flow/SiteChrome";
+import { C, R, eyebrow, wrapX } from "../components/flow/style";
 import { joinWaitlist } from "../lib/api";
 import { getAttribution } from "../lib/tracking";
-import { fadeUp, fadeLeft, fadeRight } from "../lib/motion";
 
+// Waitlist (/waitlist) in the yAtI Flow look. The form sends the same payload as before (source: "waitlist-page").
 const PERKS = [
-  {
-    icon: "🚀",
-    title: "Early access",
-    desc: "Be first to hear about yAtI Flow, Founder OS, and the Digital C-Suite before public launch.",
-  },
-  {
-    icon: "💍",
-    title: "Founder pricing",
-    desc: "Waitlist members get exclusive early pricing on wearables and platform.",
-  },
-  {
-    icon: "🤝",
-    title: "Shape the product",
-    desc: "Your feedback directly influences what gets built. We actually listen.",
-  },
-  {
-    icon: "🌐",
-    title: "Community access",
-    desc: "Instant entry into the private Discord for builders and founders.",
-  },
+  ["Early pricing", "Waitlist members hear pricing first, with early pricing on the devices and platform.", "bg-[#ffd900]"],
+  ["Shape the product", "Your feedback directly influences what gets built.", "bg-white"],
+  ["Community access", "First invites to the private Discord for builders and founders when it opens.", "bg-white"],
 ];
 
 const FAQS = [
-  {
-    q: "Is yAtIverse available right now?",
-    a: "We're in early access. Joining the waitlist puts you first in line when we open doors.",
-  },
-  {
-    q: "What does it cost?",
-    a: "We'll share pricing with waitlist members first. Expect founder-friendly tiers for early-stage builders.",
-  },
-  {
-    q: "Do I need the wearables?",
-    a: "No. You can start with Founder OS and the Digital C-Suite. yAtI Flow devices deepen the experience but aren't required.",
-  },
-  {
-    q: "What happens after I join?",
-    a: "Confirmation email, access to our private Discord, and early updates on launch timing.",
-  },
-  {
-    q: "Who is yAtIverse built for?",
-    a: "Founders, creators, operators, and builders who want to turn ideas into action.",
-  },
+  ["Is yAtIverse available right now?", "We're in early access. Joining the waitlist puts you first in line when we open doors."],
+  ["What does it cost?", "We'll share pricing with waitlist members first, with founder-friendly tiers for early-stage builders."],
+  ["Do I need the wearables?", "No. You can start with Founder OS. yAtI Flow devices deepen the experience but aren't required."],
+  ["What happens after I join?", "A confirmation email, then early updates on launch timing and community invites as they open."],
+  ["Who is yAtIverse built for?", "Founders, creators, operators and builders who want to turn ideas into action."],
 ];
 
+const STAGES = [
+  ["aspiring", "Aspiring founder"], ["building", "Currently building"], ["operator", "Operator / freelancer"],
+  ["creator", "Creator / personal brand"], ["student", "Student with big ideas"],
+];
+
+const field = "w-full rounded-2xl border border-[#21200b]/15 bg-white px-4 py-3.5 text-[#21200b] outline-none placeholder:text-[#21200b]/45 focus:border-[#21200b]";
 
 export default function Waitlist() {
   const [form, setForm] = useState({ name: "", email: "", role: "" });
-  const [done, setDone] = useState(false);
-  const [faq, setFaq] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
-
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-  const submit = (e) => {
+
+  function submit(e) {
     e.preventDefault();
-    if (form.name && form.email) setDone(true);
-  };
+    setStatus("loading");
+    joinWaitlist({ ...form, source: "waitlist-page", landing: window.location.pathname, ...getAttribution() })
+      .then(() => { setStatus("success"); setForm({ name: "", email: "", role: "" }); })
+      .catch(() => setStatus("error"));
+  }
 
   return (
-    <>
-      <SEO path="/waitlist" {...ROUTE_SEO["/waitlist"]} />
-      <div className="bg-brand-bg text-white min-h-screen">
-        <Navbar />
-
-        <section className="relative pt-36 pb-20 px-4 overflow-hidden">
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(ellipse 80% 70% at 50% -10%, rgba(96,92,255,.18), transparent 60%)",
-            }}
-          />
-          <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-start relative z-10">
-            {/* Left */}
+    <FlowPage path="/waitlist">
+      <section className={`${wrapX} grid items-start gap-10 pt-12 md:grid-cols-2 md:gap-14 md:pt-24`}>
+        <R>
+          <p className={eyebrow}>Early access</p>
+          <h1 className="dsp t-hero mt-5 font-bold">Start up right inside the yAtIverse.</h1>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed opacity-75 md:text-xl">Get launch updates for yAtI Flow, Founder OS and your Digital C-Suite. No purchase required.</p>
+        </R>
+        <R delay={0.1} className="rounded-[2rem] p-5 md:rounded-[3rem] md:p-10" style={{ background: C.violet }}>
+          <h2 className="dsp t-3 font-bold">Claim your spot</h2>
+          <p className="mt-2 text-sm">No credit card. No commitments.</p>
+          <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
             <div>
-              <motion.span {...fadeUp(0)} className="kicker mb-6 inline-block">
-                Early access
-              </motion.span>
-              <motion.h1
-                {...fadeUp(0.07)}
-                className="font-display font-bold tracking-[-0.04em] leading-[0.97] mb-5 text-white"
-                style={{ fontSize: "clamp(38px,5.5vw,68px)" }}
-              >
-                Start up right
-                <br />
-                inside the
-                <br />
-                <span className="text-gradient">yAtIverse.</span>
-              </motion.h1>
-              <motion.p
-                {...fadeUp(0.13)}
-                className="font-body text-base text-white/55 leading-relaxed mb-7"
-              >
-                Get launch updates for yAtI Flow, Founder OS, and your Digital
-                C-Suite. No purchase required.
-              </motion.p>
-
-
-              {/* Perks */}
-              <motion.div {...fadeUp(0.2)} className="flex flex-col gap-3">
-                {PERKS.map((p) => (
-                  <div
-                    key={p.title}
-                    className="flex gap-3 items-start glass rounded-xl p-4"
-                  >
-                    <span className="text-lg flex-shrink-0 mt-0.5">
-                      {p.icon}
-                    </span>
-                    <div>
-                      <p className="text-sm font-semibold font-body text-white mb-0.5">
-                        {p.title}
-                      </p>
-                      <p className="text-xs font-body text-white/65 leading-relaxed">
-                        {p.desc}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </motion.div>
+              <label htmlFor="name" className="mb-1.5 block text-sm font-semibold">Your name</label>
+              <input id="name" name="name" type="text" required autoComplete="name" placeholder="Arjun Sharma" value={form.name} onChange={change} className={field} />
             </div>
-
-            {/* Form card */}
-            <motion.div {...fadeRight(0.1)}>
-              <div className="glass rounded-3xl p-9 sticky top-24">
-                {done ? (
-                  <div className="text-center py-6">
-                    <div
-                      className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-5"
-                      style={{
-                        background: "linear-gradient(135deg,#605CFF,#C86DD7)",
-                      }}
-                    >
-                      <Check className="w-6 h-6 text-white" />
-                    </div>
-                    <p className="font-display font-bold text-2xl text-white mb-2">
-                      You're in.
-                    </p>
-                    <p className="font-body text-sm text-white/52 leading-relaxed">
-                      Welcome to yAtIverse, {form.name.split(" ")[0]}.<br />
-                      Check your inbox — we'll be in touch.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    <p className="font-display font-bold text-2xl text-white mb-1">
-                      Claim your spot
-                    </p>
-                    <p className="font-body text-sm text-white/65 mb-7">
-                      No credit card. No commitments.
-                    </p>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        setStatus("loading");
-                        joinWaitlist({ ...form, source: "waitlist-page", landing: window.location.pathname, ...getAttribution() })
-                          .then(() => {
-                            setStatus("success");
-                            setForm({ name: "", email: "", role: "" });
-                          })
-                          .catch(() => setStatus("error"));
-                      }}
-                      className="space-y-4"
-                    >
-                      {[
-                        {
-                          id: "name",
-                          label: "Your name",
-                          type: "text",
-                          placeholder: "Arjun Sharma",
-                        },
-                        {
-                          id: "email",
-                          label: "Email address",
-                          type: "email",
-                          placeholder: "you@example.com",
-                        },
-                      ].map((f) => (
-                        <div key={f.id}>
-                          <label
-                            htmlFor={f.id}
-                            className="block text-[11px] font-mono uppercase tracking-[0.08em] text-white/65 mb-1.5"
-                          >
-                            {f.label}
-                          </label>
-                          <input
-                            id={f.id}
-                            name={f.id}
-                            type={f.type}
-                            placeholder={f.placeholder}
-                            value={form[f.id]}
-                            onChange={change}
-                            required
-                            className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/24 outline-none focus:border-brand-purple/50 transition-colors font-body"
-                          />
-                        </div>
-                      ))}
-
-                      <div>
-                        <label
-                          htmlFor="role"
-                          className="block text-[11px] font-mono uppercase tracking-[0.08em] text-white/65 mb-1.5"
-                        >
-                          I am a...
-                        </label>
-                        <select
-                          id="role"
-                          name="role"
-                          value={form.role}
-                          onChange={change}
-                          className="w-full bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-brand-purple/50 transition-colors font-body appearance-none cursor-pointer"
-                        >
-                          <option value="">Select your stage</option>
-                          <option value="aspiring">Aspiring founder</option>
-                          <option value="building">Currently building</option>
-                          <option value="operator">
-                            Operator / freelancer
-                          </option>
-                          <option value="creator">
-                            Creator / personal brand
-                          </option>
-                          <option value="student">
-                            Student with big ideas
-                          </option>
-                        </select>
-                      </div>
-
-                      <button
-                        type="submit"
-                        disabled={status === "loading"}
-                        className="btn-primary w-full justify-center !py-4 !text-sm mt-2 disabled:opacity-50"
-                      >
-                        {status === "loading"
-                          ? "Submitting..."
-                          : "Join the waitlist"}
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-
-                      {status === "success" && (
-                        <p className="text-[12px] text-green-400 text-center font-body">
-                          Thank you. You're on the waitlist. We will email you with launch updates.
-                        </p>
-                      )}
-
-                      {status === "error" && (
-                        <p className="text-[12px] text-red-400 text-center font-body">
-                          Something went wrong. Please try again.
-                        </p>
-                      )}
-
-                      <p className="text-xs font-body text-white/65 text-center leading-5">
-                        We will email you about launch timing and availability. Unsubscribe anytime.
-                        See our <Link to="/privacy-policy" className="underline underline-offset-2 hover:text-white">Privacy Policy</Link>.
-                      </p>
-                    </form>
-                  </>
-                )}
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* FAQ */}
-        <section className="py-20 px-4 border-t border-white/[0.06]">
-          <div className="max-w-2xl mx-auto">
-            <div className="text-center mb-10">
-              <motion.span {...fadeUp(0)} className="kicker mb-4 inline-block">
-                Questions
-              </motion.span>
-              <motion.h2
-                {...fadeUp(0.07)}
-                className="font-display font-bold tracking-tight text-white"
-                style={{ fontSize: "clamp(28px,3.5vw,44px)" }}
-              >
-                Everything you need{" "}
-                <span className="text-gradient">to know.</span>
-              </motion.h2>
+            <div>
+              <label htmlFor="email" className="mb-1.5 block text-sm font-semibold">Email address</label>
+              <input id="email" name="email" type="email" required autoComplete="email" placeholder="you@example.com" value={form.email} onChange={change} className={field} />
             </div>
-            <div className="flex flex-col gap-2.5">
-              {FAQS.map((f, i) => (
-                <motion.div
-                  key={i}
-                  {...fadeUp(i * 0.06)}
-                  className="glass rounded-2xl overflow-hidden"
-                >
-                  <button
-                    className="w-full flex justify-between items-center px-5 py-4 text-left"
-                    onClick={() => setFaq(faq === i ? null : i)}
-                  >
-                    <span className="text-sm font-medium font-body text-white">
-                      {f.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-white/65 flex-shrink-0 ml-4 transition-transform duration-200 ${faq === i ? "rotate-180" : ""}`}
-                    />
-                  </button>
-                  {faq === i && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      className="px-5 pb-4 text-sm font-body text-white/52 leading-relaxed"
-                    >
-                      {f.a}
-                    </motion.p>
-                  )}
-                </motion.div>
-              ))}
+            <div>
+              <label htmlFor="role" className="mb-1.5 block text-sm font-semibold">I am a…</label>
+              <select id="role" name="role" value={form.role} onChange={change} className={field}>
+                <option value="">Select your stage</option>
+                {STAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
             </div>
-          </div>
-        </section>
+            <button type="submit" disabled={status === "loading"} className="mt-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#21200b] px-7 py-4 font-semibold text-[#f7f3f0] transition hover:bg-black disabled:opacity-50">
+              {status === "loading" ? "Submitting…" : "Join the waitlist"} <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            {status === "success" && <p role="status" className="rounded-2xl bg-[#f7f3f0] p-3 text-center text-sm font-semibold">Thank you. You're on the waitlist. We will email you with launch updates.</p>}
+            {status === "error" && <p role="alert" className="rounded-2xl bg-[#f7f3f0] p-3 text-center text-sm font-semibold text-[#b42318]">Something went wrong. Please try again.</p>}
+            <p className="text-xs leading-5">We will email you about launch timing and availability. Unsubscribe anytime. See our <Link to="/privacy-policy" className="underline underline-offset-2">Privacy Policy</Link>.</p>
+          </form>
+        </R>
+      </section>
 
-        <Footer />
-      </div>
-    </>
+      <section className={`${wrapX} pt-16 md:pt-36`}>
+        <R><p className={eyebrow}>Why join now</p><h2 className="dsp t-1 mt-4 font-bold">Be first, and shape it.</h2></R>
+        <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-4">
+          {PERKS.map(([t, d, tone], i) => (
+            <R key={t} delay={i * 0.04} className={`rounded-[1.5rem] p-6 md:rounded-[2rem] md:p-8 ${tone}`}>
+              <h3 className="dsp t-3 font-bold">{t}</h3>
+              <p className="mt-3 opacity-80">{d}</p>
+            </R>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${wrapX} grid gap-10 pt-16 md:grid-cols-[0.8fr_1.2fr] md:pt-36`}>
+        <R><h2 className="dsp t-1 font-bold">Questions, answered.</h2></R>
+        <div className="divide-y divide-[#21200b]/10 border-y border-[#21200b]/10">
+          {FAQS.map(([q, a]) => (
+            <details key={q} className="group py-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">{q}<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#21200b]/[0.07] transition-transform group-open:rotate-180"><ChevronDown size={16} aria-hidden="true" /></span></summary>
+              <p className="mt-3 max-w-2xl leading-relaxed opacity-75">{a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    </FlowPage>
   );
 }

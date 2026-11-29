@@ -1,19 +1,12 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import SEO from "../components/SEO";
 import WaitlistForm from "../components/WaitlistForm";
 import { C, FLOW_CSS, R, Pill, btnDark, btnLine, eyebrow, wrapX, useFlowFonts } from "../components/flow/style";
+import { SiteHeader, SiteFooter } from "../components/flow/SiteChrome";
 
 // Homepage in the yAtI Flow look (same palette and type as /yati-flow). Claims match the previous homepage:
 // yAtI Flow and Founder OS are in early access, the Digital C-Suite is "coming next".
-const NAV = [
-  { l: "yAtI Flow", h: "/yati-flow" },
-  { l: "Founder OS", h: "/founder-os" },
-  { l: "Digital C-Suite", h: "/agents" },
-  { l: "Our story", h: "/yAtI" },
-];
-
 const PILLARS = [
   { n: "yAtI Flow", tag: "Early access", tone: C.yellow, d: "Thread One and Thread Max capture what was said and what comes next.", h: "/yati-flow" },
   { n: "Founder OS", tag: "Early access", tone: C.violet, d: "Your command center: Gmail, Calendar, Slack and HubSpot in one place to decide.", h: "/founder-os" },
@@ -52,43 +45,6 @@ const AUDIENCE = [
   ["Vision-led creators", "Keep identity, audience, product and momentum aligned as your personal brand becomes a business."],
 ];
 
-const FOOTER = [
-  ["Products", [["yAtI Flow", "/yati-flow"], ["Founder OS", "/founder-os"], ["Digital C-Suite", "/agents"]]],
-  ["Company", [["yAtI — Your Story", "/yAtI"], ["Journey", "/journey"], ["Community", "/community"], ["Waitlist", "/waitlist"]]],
-  ["Legal", [["Privacy Policy", "/privacy-policy"], ["Cookie Policy", "/cookie-policy"], ["Terms", "/terms"]]],
-];
-
-function Header() {
-  const [open, setOpen] = useState(false);
-  return (
-    <header className="sticky top-0 z-30 px-3 pt-3">
-      <div className="mx-auto max-w-[1320px] rounded-[28px] border border-[#21200b]/[0.06] bg-[#f7f3f0]/85 backdrop-blur-md">
-        <div className="flex h-14 items-center justify-between pl-3 pr-2 md:h-16">
-          <Link to="/" aria-label="yAtIverse home" className="flex items-center gap-2.5">
-            <img src="/logo.jpeg" alt="" width="44" height="44" className="h-10 w-10 rounded-full object-contain md:h-11 md:w-11" />
-            <span className="hidden font-bold sm:inline"><span>yAtI</span>verse</span>
-          </Link>
-          <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium md:flex">
-            {NAV.map((n) => <Link key={n.h} to={n.h} className="opacity-75 hover:opacity-100">{n.l}</Link>)}
-          </nav>
-          <div className="flex items-center gap-1">
-            <Link to="/yati-flow" className={`${btnDark} !px-5 !py-2.5 text-sm`}>Get early access</Link>
-            <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="home-menu" aria-label={open ? "Close menu" : "Open menu"}
-              className="flex h-11 w-11 items-center justify-center rounded-full md:hidden">
-              {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-        {open && (
-          <nav id="home-menu" aria-label="Main" className="flex flex-col border-t border-[#21200b]/10 px-3 py-2 md:hidden">
-            {NAV.map((n) => <Link key={n.h} to={n.h} onClick={() => setOpen(false)} className="rounded-2xl px-3 py-3 font-medium hover:bg-[#21200b]/[0.05]">{n.l}</Link>)}
-          </nav>
-        )}
-      </div>
-    </header>
-  );
-}
-
 export default function Homepage() {
   useFlowFonts();
 
@@ -102,7 +58,7 @@ export default function Homepage() {
         canonical="https://yativerse.ai/"
         ogImage="https://yativerse.ai/og-image.png"
       />
-      <Header />
+      <SiteHeader />
 
       <main>
         {/* Hero */}
@@ -278,21 +234,7 @@ export default function Homepage() {
         </section>
       </main>
 
-      <footer className={`${wrapX} pt-16 md:pt-28`}>
-        <div className="grid gap-8 sm:grid-cols-3">
-          {FOOTER.map(([h, links]) => (
-            <nav key={h} aria-label={h}>
-              <p className="text-sm font-semibold">{h}</p>
-              <ul className="mt-3 space-y-2">{links.map(([l, to]) => <li key={to}><Link to={to} className="opacity-75 hover:opacity-100">{l}</Link></li>)}</ul>
-            </nav>
-          ))}
-        </div>
-        <p className="dsp mt-12 select-none text-[clamp(4rem,17vw,15rem)] font-bold leading-none opacity-[0.07]" aria-hidden="true">yAtIverse</p>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#21200b]/10 py-8 text-sm opacity-75">
-          <span>© {new Date().getFullYear()} yAtIverse · Start Up Right!</span>
-          <a href="mailto:support@yativerse.ai" className="hover:opacity-100">support@yativerse.ai</a>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
