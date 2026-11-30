@@ -1,28 +1,43 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
+  ArrowUpRight,
   BarChart3,
-  ListChecks,
-  ShieldCheck,
   Cpu,
+  Inbox,
   Info,
+  ListChecks,
+  Mail,
+  Mic,
+  ShieldCheck,
+  TrendingUp,
+  Users,
 } from "lucide-react";
 import SEO from "../components/SEO";
 import Sidebar from "../components/dashboard/Sidebar";
 import TopBar from "../components/dashboard/TopBar";
-import StepsCard from "../components/dashboard/StepsCard";
-import WorkoutsCard from "../components/dashboard/WorkoutsCard";
 import ComingSoonCard from "../components/dashboard/ComingSoonCard";
 import AgentsLaunchCard from "../components/dashboard/AgentsLaunchCard";
 import { useAuth } from "../lib/auth";
-import { fetchRingData, getEntitlements } from "../lib/api";
-import { SAMPLE_RING_DATA, SAMPLE_ENTITLEMENTS } from "../lib/sampleRingData";
+import { getEntitlements } from "../lib/api";
+import { SAMPLE_ENTITLEMENTS } from "../lib/sampleRingData";
+
+// Ring is out of the current lineup, so the overview no longer loads or shows Ring data
+// (StepsCard / WorkoutsCard stay in the repo for when it returns).
+const SHORTCUTS = [
+  { icon: Mic, label: "Meetings", desc: "Recordings, transcripts and notes.", to: "/dashboard/meetings" },
+  { icon: Inbox, label: "Inbox", desc: "Replies sorted by what needs you.", to: "/dashboard/inbox", founderOS: true },
+  { icon: Mail, label: "Drafts", desc: "Follow-ups waiting for your approval.", to: "/dashboard/drafts", founderOS: true },
+  { icon: TrendingUp, label: "Deals", desc: "Your pipeline and what is stuck.", to: "/dashboard/deals", founderOS: true },
+  { icon: Users, label: "Contacts", desc: "Everyone you are working with.", to: "/dashboard/contacts", founderOS: true },
+];
 
 const COMING_SOON = [
   {
     icon: ListChecks,
     title: "Today's Priorities",
     phase: "Phase 2",
-    description: "Founder OS Lite turns your Ring recovery + calendar into one daily brief.",
+    description: "Founder OS Lite turns your calendar and meetings into one daily brief.",
   },
   {
     icon: BarChart3,
@@ -46,52 +61,8 @@ const COMING_SOON = [
 
 export default function Dashboard() {
   const { email, demo, logout } = useAuth();
-  const [ringData, setRingData] = useState(null);
-  const [isLive, setIsLive] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
   const [entitlements, setEntitlements] = useState(null);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      if (demo) {
-        if (!cancelled) {
-          setRingData(SAMPLE_RING_DATA);
-          setIsLive(false);
-          setLoading(false);
-        }
-        return;
-      }
-
-      try {
-        const data = await fetchRingData();
-        if (!cancelled) {
-          setRingData(data);
-          setIsLive(true);
-          setLoading(false);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err.message);
-          setRingData(SAMPLE_RING_DATA);
-          setIsLive(false);
-          setLoading(false);
-        }
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [demo]);
-
-  // Separate effect, independent of ring data: a slow or failed
-  // entitlements check should never block the Steps/Workouts cards from
-  // showing. Fails closed on error — never claims agent access we
-  // couldn't actually confirm (see AgentsLaunchCard's `locked` prop).
   useEffect(() => {
     let cancelled = false;
 
@@ -117,58 +88,61 @@ export default function Dashboard() {
   }, [demo]);
 
   return (
-    <div className="flex min-h-screen bg-brand-bg font-body text-white">
+    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
       <SEO title="Dashboard — yAtIverse" description="Your Founder Command Center." />
       <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
 
       <main className="flex-1 px-5 py-8 sm:px-8 lg:px-10">
-        <TopBar email={email} live={isLive} />
+        <TopBar email={email} />
 
-        {!loading && !isLive && (
-          <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-brand-gold/20 bg-brand-gold/5 px-4 py-3 text-sm text-brand-gold2">
+        {demo && (
+          <div className="mb-6 flex items-start gap-2.5 rounded-2xl bg-flow-stone px-4 py-3 text-sm text-flow-ink">
             <Info size={16} className="mt-0.5 shrink-0" />
-            <span>
-              {error
-                ? `Couldn't reach yati-api (${error}) — showing sample data shaped like your real sync payload.`
-                : "Sample data — this is demo mode. Log in with a real account to see your actual steps and workouts."}
-            </span>
+            <span>Sample data. This is demo mode; sign in with a real account to see your own workspace.</span>
           </div>
         )}
 
-        {loading ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            {[0, 1].map((i) => (
-              <div key={i} className="h-64 animate-pulse rounded-2xl bg-white/[0.03]" />
-            ))}
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <StepsCard history={ringData.history} stepGoal={ringData.stepGoal} />
-              <WorkoutsCard workouts={ringData.workouts} device={ringData.device} />
-            </div>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          {entitlements ? (
+            <AgentsLaunchCard
+              locked={!entitlements.agents?.hasAnyAccess}
+              planName={entitlements.planName}
+              className="h-full"
+            />
+          ) : (
+            <div className="h-64 animate-pulse rounded-flow-md bg-flow-white" />
+          )}
 
-            <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-              {entitlements ? (
-                <AgentsLaunchCard
-                  locked={!entitlements.agents?.hasAnyAccess}
-                  planName={entitlements.planName}
-                />
-              ) : (
-                <div className="h-48 animate-pulse rounded-2xl bg-white/[0.03]" />
-              )}
-            </div>
+          <section aria-labelledby="jump-in" className="rounded-flow-md bg-flow-white p-6 sm:p-7">
+            <h2 id="jump-in" className="dsp text-[1.75rem] font-bold">Jump back in</h2>
+            <ul className="mt-4 divide-y divide-flow-ink/10">
+              {SHORTCUTS.map(({ icon: Icon, label, desc, to, founderOS }) => {
+                const locked = founderOS && entitlements && !entitlements.agents?.hasAnyAccess;
+                return (
+                  <li key={label}>
+                    <Link to={locked ? "/dashboard/plan" : to} className="group flex items-center gap-4 py-3.5">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-flow-stone transition group-hover:bg-flow-yellow">
+                        <Icon size={18} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{label}</span>
+                        <span className="block text-sm text-flow-ink/75">{locked ? "Included with Founder OS plans." : desc}</span>
+                      </span>
+                      <ArrowUpRight size={18} className="shrink-0 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </div>
 
-            <div className="mb-3 mt-8 text-xs font-semibold uppercase tracking-wider text-white/25">
-              Coming in later phases
-            </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {COMING_SOON.map((c) => (
-                <ComingSoonCard key={c.title} {...c} />
-              ))}
-            </div>
-          </>
-        )}
+        <h2 className="mb-3 mt-10 text-sm font-semibold text-flow-ink/75">Coming in later phases</h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {COMING_SOON.map((c) => (
+            <ComingSoonCard key={c.title} {...c} />
+          ))}
+        </div>
       </main>
     </div>
   );

@@ -7,12 +7,14 @@
 
 const env = (typeof import.meta !== 'undefined' && import.meta.env) || {}
 
-// Feature flags. All default off, so /order stays parked until each is switched on in the host's env settings.
+// Feature flags. All default off (except showReferencePrices), so /order stays parked until each is switched on in the host's env settings.
 export const FLAGS = {
   ordersEnabled: env.VITE_ORDERS_ENABLED === 'true', // the /order route renders (otherwise it redirects)
   ordersOpen: env.VITE_ORDERS_OPEN === 'true',       // buyers can start checkout (Dec 25)
   planCheckout: env.VITE_PLAN_CHECKOUT === 'true',   // device + plan orders can be bought (needs the subscription backend)
-  showReferencePrices: env.VITE_SHOW_REFERENCE_PRICES === 'true', // crossed-out $19/$29/$49 on Thread plans, only once substantiated
+  // Original prices ($19/$29/$49) crossed out beside the Starter/Plus/Pro enrollment prices. On by owner decision (29 Nov);
+  // set VITE_SHOW_REFERENCE_PRICES=false to hide them. Keep evidence that these were the genuine regular prices.
+  showReferencePrices: env.VITE_SHOW_REFERENCE_PRICES !== 'false',
   policyApproved: env.VITE_POLICY_APPROVED === 'true', // returns and cancellation terms approved: removes the draft banner, allows indexing
 }
 

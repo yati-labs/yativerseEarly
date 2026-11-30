@@ -85,3 +85,37 @@
     background: linear-gradient(to right, transparent, rgba(201,168,76,0.35), transparent);
   }
 }
+
+/* ── yAtI Flow theme ──
+   Applied to <html> by useFlowTheme() on the pages that use the cream / ink palette
+   (login, /order, the dashboard). Scoped so the rest of the site is unaffected. */
+@layer components {
+  html.flow-ui body { background: #f7f3f0; color: #21200b; font-family: 'Inter', system-ui, sans-serif; }
+  html.flow-ui ::selection { background: #ffd900; color: #21200b; }
+  html.flow-ui :focus-visible { outline: 2px solid #21200b; outline-offset: 2px; }
+  /* The base `button { border: none }` would hide border utilities on buttons. */
+  html.flow-ui button { border-style: solid; }
+  html.flow-ui .font-body { font-family: 'Inter', system-ui, sans-serif; }
+  html.flow-ui .font-display,
+  html.flow-ui .dsp { font-family: 'Archivo', system-ui, sans-serif; font-stretch: 112%; letter-spacing: -0.035em; }
+  html.flow-ui .dsp { line-height: 0.95; }
+  html.flow-ui .t-hero { font-size: clamp(2.75rem, 1.4rem + 4.2vw, 5.5rem); }
+  html.flow-ui .t-1 { font-size: clamp(2.75rem, 1.9rem + 4.2vw, 5.75rem); }
+  html.flow-ui .t-2 { font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); }
+  html.flow-ui .t-3 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); }
+  html.flow-ui .eyebrow { font-size: 0.875rem; font-weight: 600; letter-spacing: -0.01em; color: rgba(33,32,11,0.75); }
+  html.flow-ui .card { border-radius: 24px; background: #fff; }
+  html.flow-ui .card-quiet { border-radius: 24px; background: #ededf1; }
+  @media (min-width: 768px) { html.flow-ui .card, html.flow-ui .card-quiet { border-radius: 32px; } }
+  html.flow-ui .pill { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 9999px; background: rgba(33,32,11,0.07); padding: 0.25rem 0.75rem; font-size: 0.75rem; font-weight: 600; }
+  html.flow-ui .field {
+    @apply w-full rounded-2xl border border-flow-ink/15 bg-flow-white px-4 py-3 text-flow-ink placeholder-flow-ink/45 outline-none transition focus:border-flow-ink;
+  }
+  html.flow-ui .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-flow-ink px-7 py-3.5 font-semibold text-flow-cream shadow-none transition hover:bg-black hover:scale-100 disabled:cursor-not-allowed disabled:opacity-50;
+    background-image: none;
+  }
+  html.flow-ui .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-flow-ink/20 bg-transparent px-7 py-3.5 font-semibold text-flow-ink transition hover:border-flow-ink disabled:opacity-50;
+  }
+}

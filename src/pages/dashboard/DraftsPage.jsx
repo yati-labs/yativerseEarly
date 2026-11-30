@@ -44,8 +44,8 @@ function initials(name) {
   return (name || "?").split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 }
 
-const FIELD = "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5 text-sm text-white placeholder-white/25 outline-none transition focus:border-white/25";
-const LABEL = "mb-1.5 block text-[10.5px] font-semibold uppercase tracking-wider text-white/35";
+const FIELD = "w-full rounded-xl border border-flow-ink/10 bg-flow-white px-3.5 py-2.5 text-sm text-flow-ink placeholder-flow-ink/45 outline-none transition focus:border-flow-ink/20";
+const LABEL = "mb-1.5 block text-xs font-semibold text-flow-ink/70";
 
 export default function DraftsPage() {
   const { demo, logout } = useAuth();
@@ -322,15 +322,15 @@ export default function DraftsPage() {
   );
 
   return (
-    <div className="flex min-h-screen bg-brand-bg font-body text-white">
+    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
       <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
 
       <main className="flex-1 px-5 py-8 sm:px-8 lg:px-10">
         {/* Header */}
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-extrabold text-white sm:text-3xl">Drafts</h1>
-            <p className="mt-1 text-sm text-white/40">
+            <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Drafts</h1>
+            <p className="mt-1 text-sm text-flow-ink/75">
               {loading ? "Loading…" : `${approvals.length} pending approval${approvals.length !== 1 ? "s" : ""}`}
               {demo && " · sample data"}
             </p>
@@ -341,7 +341,7 @@ export default function DraftsPage() {
                 onClick={() => runCheck(false)}
                 disabled={checking}
                 title={checkedAt ? `Last checked ${new Date(checkedAt).toLocaleString()}` : "Look in Gmail for replies to emails you sent"}
-                className="flex items-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-3 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-400/20 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl border border-flow-success/30 bg-flow-success/10 px-3 py-2 text-xs font-semibold text-flow-success transition hover:bg-flow-success/10 disabled:opacity-50"
               >
                 {checking ? <Loader2 size={13} className="animate-spin" /> : <Reply size={13} />}
                 {checking ? "Checking…" : "Check for replies"}
@@ -349,7 +349,7 @@ export default function DraftsPage() {
             )}
             <button
               onClick={() => { if (requireLive("compose emails")) setComposeOpen(true); }}
-              className="flex items-center gap-2 rounded-xl border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-xs font-semibold text-sky-300 transition hover:bg-sky-400/20"
+              className="flex items-center gap-2 rounded-xl border border-transparent bg-flow-lilac/40 px-3 py-2 text-xs font-semibold text-flow-ink transition hover:bg-flow-lilac"
             >
               <Plus size={13} />
               Compose
@@ -357,7 +357,7 @@ export default function DraftsPage() {
             {!demo && (
               <button
                 onClick={load}
-                className="flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs text-white/50 transition hover:text-white"
+                className="flex items-center gap-2 rounded-full border border-flow-ink/10 px-3 py-2 text-xs text-flow-ink/75 transition hover:text-flow-ink"
               >
                 <RefreshCw size={13} />
                 Refresh
@@ -366,18 +366,18 @@ export default function DraftsPage() {
           </div>
         </div>
 
-        <div className="mb-5 flex gap-1 rounded-xl border border-white/5 bg-white/[0.02] p-1 text-xs font-semibold sm:inline-flex">
+        <div className="mb-5 flex gap-1 rounded-xl border border-flow-ink/10 bg-flow-white p-1 text-xs font-semibold sm:inline-flex">
           {[["pending", `Pending · ${approvals.length}`], ["sent", "Sent"]].map(([key, label]) => (
             <button
               key={key}
               onClick={() => setTab(key)}
               className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 transition sm:flex-none ${
-                tab === key ? "bg-white/10 text-white" : "text-white/45 hover:text-white/75"
+                tab === key ? "bg-flow-ink/[0.06] text-flow-ink" : "text-flow-ink/75 hover:text-flow-ink"
               }`}
             >
               {label}
               {key === "sent" && unreadReplies > 0 && (
-                <span className="rounded-full bg-brand-rose px-1.5 text-[10.5px] leading-[1.15rem] text-white">{unreadReplies}</span>
+                <span className="rounded-full bg-flow-coral px-1.5 text-xs leading-[1.15rem] text-flow-ink">{unreadReplies}</span>
               )}
             </button>
           ))}
@@ -387,7 +387,7 @@ export default function DraftsPage() {
           <SentView sent={sent} demo={demo} onOpened={loadSent} />
         ) : (<>
         {error && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-brand-gold/20 bg-brand-gold/5 px-4 py-3 text-sm text-brand-gold2">
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-flow-ink/15 bg-flow-stone px-4 py-3 text-sm text-flow-ink">
             <AlertCircle size={15} className="mt-0.5 shrink-0" />
             {usingSamples
               ? "Couldn't reach founder-agents-api — showing sample drafts."
@@ -398,13 +398,13 @@ export default function DraftsPage() {
         {loading ? (
           <div className="flex flex-col gap-4">
             {[0, 1].map((i) => (
-              <div key={i} className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />
+              <div key={i} className="h-40 animate-pulse rounded-2xl bg-flow-white" />
             ))}
           </div>
         ) : approvals.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-6 py-16 text-center">
-            <Mail size={28} className="text-white/20" />
-            <p className="text-sm text-white/30">No pending drafts — all caught up.</p>
+          <div className="flex flex-col items-center gap-3 rounded-flow-md bg-flow-white px-6 py-16 text-center">
+            <Mail size={28} className="text-flow-ink/45" />
+            <p className="text-sm text-flow-ink/70">No pending drafts — all caught up.</p>
           </div>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -416,15 +416,15 @@ export default function DraftsPage() {
                   onClick={() => selectDraft(a.id)}
                   className={`rounded-2xl border p-4 text-left transition ${
                     a.id === selectedId
-                      ? "border-white/20 bg-white/[0.07]"
-                      : "border-white/5 bg-white/[0.03] hover:bg-white/[0.05]"
+                      ? "border-flow-ink/20 bg-flow-ink/[0.06]"
+                      : "border-flow-ink/10 bg-flow-white hover:bg-flow-ink/[0.05]"
                   }`}
                 >
-                  <p className="truncate text-sm font-semibold text-white">{a.contact_name || "Unknown contact"}</p>
-                  <p className="mt-0.5 truncate text-xs text-white/50">{a.subject || "No subject"}</p>
-                  <div className="mt-2 flex items-center gap-2 text-[10.5px] text-white/30">
+                  <p className="truncate text-sm font-semibold text-flow-ink">{a.contact_name || "Unknown contact"}</p>
+                  <p className="mt-0.5 truncate text-xs text-flow-ink/75">{a.subject || "No subject"}</p>
+                  <div className="mt-2 flex items-center gap-2 text-xs text-flow-ink/70">
                     {a.company && <span>{a.company}</span>}
-                    {a.agent && <span className="rounded bg-white/5 px-1.5 py-0.5">{a.agent}</span>}
+                    {a.agent && <span className="rounded bg-flow-white px-1.5 py-0.5">{a.agent}</span>}
                     {a.created_at && (
                       <span className="ml-auto">
                         {new Date(a.created_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
@@ -436,37 +436,37 @@ export default function DraftsPage() {
             </div>
 
             {/* Detail */}
-            <div className="min-w-0 rounded-2xl border border-white/5 bg-white/[0.03] p-5">
+            <div className="min-w-0 rounded-flow-md bg-flow-white p-5">
               {!detail ? (
                 <div className="flex h-64 flex-col items-center justify-center gap-3 text-center">
-                  <Mail size={26} className="text-white/20" />
-                  <p className="text-sm text-white/30">Select a draft to review</p>
+                  <Mail size={26} className="text-flow-ink/45" />
+                  <p className="text-sm text-flow-ink/70">Select a draft to review</p>
                 </div>
               ) : detail.loading ? (
-                <div className="h-64 animate-pulse rounded-xl bg-white/[0.03]" />
+                <div className="h-64 animate-pulse rounded-xl bg-flow-white" />
               ) : detail.error ? (
-                <div className="flex items-start gap-2 text-sm text-brand-rose">
+                <div className="flex items-start gap-2 text-sm text-flow-danger">
                   <AlertCircle size={15} className="mt-0.5 shrink-0" />
                   {detail.error}
                 </div>
               ) : (
                 <>
                   <div className="mb-4">
-                    <p className="font-semibold text-white">{selected?.contact_name || "Draft"}</p>
-                    <p className="mt-0.5 text-xs text-white/40">
+                    <p className="font-semibold text-flow-ink">{selected?.contact_name || "Draft"}</p>
+                    <p className="mt-0.5 text-xs text-flow-ink/75">
                       {d.contact_email ? `To: ${d.contact_email}` : "To: no email on file"}
                       {selected?.agent && ` · ${selected.agent} agent`}
                       {` · v${d.version ?? 1}`}
                     </p>
                     {d.is_thread_reply && (
-                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-emerald-400/10 px-2.5 py-1 text-[11px] text-emerald-300">
+                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-flow-success/10 px-2.5 py-1 text-xs text-flow-success">
                         <Reply size={12} /> Sent as a reply in the same Gmail thread
                       </p>
                     )}
                   </div>
 
                   {!d.contact_email && !offline && (
-                    <div className="mb-4 flex items-start gap-2 rounded-xl border border-brand-gold/20 bg-brand-gold/5 px-4 py-3 text-xs text-brand-gold2">
+                    <div className="mb-4 flex items-start gap-2 rounded-xl border border-flow-ink/15 bg-flow-stone px-4 py-3 text-xs text-flow-ink">
                       <AlertCircle size={14} className="mt-0.5 shrink-0" />
                       This contact has no email address. Approving will try to unlock it through Apollo first.
                     </div>
@@ -488,8 +488,8 @@ export default function DraftsPage() {
                           onClick={() => setSubject(s)}
                           className={`rounded-lg border px-3 py-1.5 text-left text-xs transition ${
                             s === subject
-                              ? "border-sky-400/40 bg-sky-400/10 text-sky-200"
-                              : "border-white/10 text-white/50 hover:text-white/80"
+                              ? "border-transparent bg-flow-lilac/40 text-flow-ink"
+                              : "border-flow-ink/10 text-flow-ink/75 hover:text-flow-ink"
                           }`}
                         >
                           {s}
@@ -508,14 +508,14 @@ export default function DraftsPage() {
                       className={`${FIELD} resize-y leading-relaxed`}
                     />
                   ) : (
-                    <pre className="whitespace-pre-wrap rounded-xl border border-white/5 bg-black/20 p-4 font-body text-sm leading-relaxed text-white/70">
+                    <pre className="whitespace-pre-wrap rounded-xl border border-flow-ink/10 bg-flow-ink/[0.05] p-4 font-body text-sm leading-relaxed text-flow-ink/75">
                       {d.body}
                     </pre>
                   )}
 
                   {/* AI rewrite */}
                   {rewrite.open && !editing && (
-                    <div className="mt-4 rounded-xl border border-violet-400/20 bg-violet-400/5 p-4">
+                    <div className="mt-4 rounded-xl border border-transparent bg-flow-lilac/40 p-4">
                       <div className="flex flex-col gap-2 sm:flex-row">
                         <input
                           value={rewrite.instruction}
@@ -527,29 +527,29 @@ export default function DraftsPage() {
                         <button
                           onClick={handleRewrite}
                           disabled={rewrite.busy}
-                          className="shrink-0 rounded-xl border border-violet-400/30 bg-violet-400/15 px-4 py-2 text-xs font-semibold text-violet-200 transition hover:bg-violet-400/25 disabled:opacity-40"
+                          className="shrink-0 rounded-full bg-flow-ink px-4 py-2 text-xs font-semibold text-flow-cream transition hover:bg-black disabled:opacity-40"
                         >
                           {rewrite.busy ? "Writing…" : "Generate"}
                         </button>
                       </div>
                       {rewrite.error && (
-                        <p className="mt-3 text-xs text-brand-rose">{rewrite.error}</p>
+                        <p className="mt-3 text-xs text-flow-danger">{rewrite.error}</p>
                       )}
                       {rewrite.suggestion && (
                         <>
-                          <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-white/5 bg-black/20 p-4 font-body text-sm leading-relaxed text-white/70">
+                          <pre className="mt-3 whitespace-pre-wrap rounded-xl border border-flow-ink/10 bg-flow-ink/[0.05] p-4 font-body text-sm leading-relaxed text-flow-ink/75">
                             {rewrite.suggestion}
                           </pre>
                           <div className="mt-3 flex gap-2">
                             <button
                               onClick={applySuggestion}
-                              className="rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-400/20"
+                              className="rounded-full border border-flow-success/30 bg-flow-success/10 px-3 py-1.5 text-xs font-semibold text-flow-success transition hover:bg-flow-success/10"
                             >
                               Use this
                             </button>
                             <button
                               onClick={() => setRewrite((r) => ({ ...r, suggestion: null }))}
-                              className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-white/40 transition hover:text-white/70"
+                              className="rounded-lg border border-flow-ink/10 px-3 py-1.5 text-xs font-semibold text-flow-ink/75 transition hover:text-flow-ink"
                             >
                               Discard
                             </button>
@@ -566,7 +566,7 @@ export default function DraftsPage() {
                         <button
                           onClick={handleSaveEdit}
                           disabled={!!busy}
-                          className="flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-full border border-flow-success/30 bg-flow-success/10 px-4 py-2 text-xs font-semibold text-flow-success transition hover:bg-flow-success/10 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <CheckCircle size={13} />
                           {busy === "save" ? "Saving…" : "Save changes"}
@@ -574,7 +574,7 @@ export default function DraftsPage() {
                         <button
                           onClick={() => setEditing(false)}
                           disabled={!!busy}
-                          className="rounded-lg border border-white/10 px-4 py-2 text-xs font-semibold text-white/40 transition hover:text-white/70 disabled:opacity-40"
+                          className="rounded-lg border border-flow-ink/10 px-4 py-2 text-xs font-semibold text-flow-ink/75 transition hover:text-flow-ink disabled:opacity-40"
                         >
                           Cancel
                         </button>
@@ -582,7 +582,7 @@ export default function DraftsPage() {
                           <button
                             onClick={restoreOriginal}
                             disabled={!!busy}
-                            className="text-xs text-white/35 underline transition hover:text-white/70 disabled:opacity-40"
+                            className="text-xs text-flow-ink/70 underline transition hover:text-flow-ink disabled:opacity-40"
                           >
                             Restore original
                           </button>
@@ -593,7 +593,7 @@ export default function DraftsPage() {
                         <button
                           onClick={handleApprove}
                           disabled={!!busy}
-                          className="flex items-center gap-1.5 rounded-lg border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-full border border-flow-success/30 bg-flow-success/10 px-4 py-2 text-xs font-semibold text-flow-success transition hover:bg-flow-success/10 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <CheckCircle size={13} />
                           {busy === "approve" ? "Sending…" : "Approve & Send"}
@@ -601,7 +601,7 @@ export default function DraftsPage() {
                         <button
                           onClick={startEdit}
                           disabled={!!busy}
-                          className="flex items-center gap-1.5 rounded-lg border border-white/10 px-4 py-2 text-xs font-semibold text-white/60 transition hover:text-white disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-full border border-flow-ink/10 px-4 py-2 text-xs font-semibold text-flow-ink/75 transition hover:text-flow-ink disabled:opacity-40"
                         >
                           <Pencil size={13} />
                           Edit
@@ -609,7 +609,7 @@ export default function DraftsPage() {
                         <button
                           onClick={toggleRewrite}
                           disabled={!!busy}
-                          className="flex items-center gap-1.5 rounded-lg border border-violet-400/25 bg-violet-400/10 px-4 py-2 text-xs font-semibold text-violet-300 transition hover:bg-violet-400/20 disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-full border border-transparent bg-flow-lilac/40 px-4 py-2 text-xs font-semibold text-flow-ink transition hover:bg-flow-lilac disabled:opacity-40"
                         >
                           <Sparkles size={13} />
                           Rewrite with AI
@@ -617,7 +617,7 @@ export default function DraftsPage() {
                         <button
                           onClick={handleReject}
                           disabled={!!busy}
-                          className="flex items-center gap-1.5 rounded-lg border border-white/10 px-4 py-2 text-xs font-semibold text-white/40 transition hover:border-white/20 hover:text-white/70 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="flex items-center gap-1.5 rounded-full border border-flow-ink/10 px-4 py-2 text-xs font-semibold text-flow-ink/75 transition hover:border-flow-ink/20 hover:text-flow-ink disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <XCircle size={13} />
                           {busy === "reject" ? "Rejecting…" : "Reject"}
@@ -626,7 +626,7 @@ export default function DraftsPage() {
                           <button
                             onClick={restoreOriginal}
                             disabled={!!busy}
-                            className="text-xs text-white/35 underline transition hover:text-white/70 disabled:opacity-40"
+                            className="text-xs text-flow-ink/70 underline transition hover:text-flow-ink disabled:opacity-40"
                           >
                             Restore original
                           </button>
@@ -649,8 +649,8 @@ export default function DraftsPage() {
       {toast && (
         <div className={`fixed bottom-6 right-6 z-[60] flex max-w-sm items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl ${
           toast.type === "success"
-            ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-300"
-            : "border-brand-rose/25 bg-brand-rose/10 text-brand-rose"
+            ? "border-flow-success/30 bg-flow-success/10 text-flow-success"
+            : "border-flow-coral/50 bg-flow-coral/15 text-flow-danger"
         }`}>
           {toast.type === "success" ? <CheckCircle size={15} className="shrink-0" /> : <AlertCircle size={15} className="shrink-0" />}
           {toast.message}
@@ -661,10 +661,10 @@ export default function DraftsPage() {
 }
 
 function sentBadge(e) {
-  if (e.replies > 0) return { label: e.unread_replies ? "● New reply" : "Replied", cls: "bg-emerald-400/15 text-emerald-300" };
-  if (e.auto_reply) return { label: "Out of office", cls: "bg-white/5 text-white/40" };
-  if (e.opens > 0) return { label: `Opened ${e.opens}×`, cls: "bg-sky-400/10 text-sky-300" };
-  return { label: "Not opened", cls: "bg-white/5 text-white/40" };
+  if (e.replies > 0) return { label: e.unread_replies ? "● New reply" : "Replied", cls: "bg-flow-success/10 text-flow-success" };
+  if (e.auto_reply) return { label: "Out of office", cls: "bg-flow-white text-flow-ink/75" };
+  if (e.opens > 0) return { label: `Opened ${e.opens}×`, cls: "bg-flow-lilac/40 text-flow-ink" };
+  return { label: "Not opened", cls: "bg-flow-white text-flow-ink/75" };
 }
 
 /** Emails sent in the last 30 days and what happened after; opening one shows the conversation. */
@@ -685,13 +685,13 @@ function SentView({ sent, demo, onOpened }) {
   }
 
   if (sent === null) {
-    return <div className="h-40 animate-pulse rounded-2xl bg-white/[0.03]" />;
+    return <div className="h-40 animate-pulse rounded-2xl bg-flow-white" />;
   }
   if (sent.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-6 py-16 text-center">
-        <Mail size={28} className="text-white/20" />
-        <p className="text-sm text-white/30">
+      <div className="flex flex-col items-center gap-3 rounded-flow-md bg-flow-white px-6 py-16 text-center">
+        <Mail size={28} className="text-flow-ink/45" />
+        <p className="text-sm text-flow-ink/70">
           {demo ? "Sign in to see emails you've sent." : "Nothing sent in the last 30 days."}
         </p>
       </div>
@@ -707,15 +707,15 @@ function SentView({ sent, demo, onOpened }) {
               key={e.draft_id}
               onClick={() => open(e)}
               className={`rounded-2xl border p-4 text-left transition ${
-                e.draft_id === selected ? "border-white/20 bg-white/[0.07]" : "border-white/5 bg-white/[0.03] hover:bg-white/[0.05]"
+                e.draft_id === selected ? "border-flow-ink/20 bg-flow-ink/[0.06]" : "border-flow-ink/10 bg-flow-white hover:bg-flow-ink/[0.05]"
               }`}
             >
               <div className="flex items-center gap-2">
-                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-white">{e.contact_name || e.contact_email || "Unknown contact"}</p>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${badge.cls}`}>{badge.label}</span>
+                <p className="min-w-0 flex-1 truncate text-sm font-semibold text-flow-ink">{e.contact_name || e.contact_email || "Unknown contact"}</p>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${badge.cls}`}>{badge.label}</span>
               </div>
-              <p className="mt-0.5 truncate text-xs text-white/50">{e.subject || "No subject"}</p>
-              <p className="mt-2 text-[10.5px] text-white/30">
+              <p className="mt-0.5 truncate text-xs text-flow-ink/75">{e.subject || "No subject"}</p>
+              <p className="mt-2 text-xs text-flow-ink/70">
                 Sent {e.sent_at ? new Date(e.sent_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""}
                 {!e.via_gmail && " · via SMTP, replies not tracked"}
               </p>
@@ -724,46 +724,46 @@ function SentView({ sent, demo, onOpened }) {
         })}
       </div>
 
-      <div className="min-w-0 rounded-2xl border border-white/5 bg-white/[0.03] p-5">
+      <div className="min-w-0 rounded-flow-md bg-flow-white p-5">
         {!conv ? (
           <div className="flex h-64 flex-col items-center justify-center gap-3 text-center">
-            <Reply size={26} className="text-white/20" />
-            <p className="text-sm text-white/30">Select an email to see the conversation</p>
+            <Reply size={26} className="text-flow-ink/45" />
+            <p className="text-sm text-flow-ink/70">Select an email to see the conversation</p>
           </div>
         ) : conv.loading ? (
-          <div className="h-64 animate-pulse rounded-xl bg-white/[0.03]" />
+          <div className="h-64 animate-pulse rounded-xl bg-flow-white" />
         ) : conv.error ? (
-          <div className="flex items-start gap-2 text-sm text-brand-rose">
+          <div className="flex items-start gap-2 text-sm text-flow-danger">
             <AlertCircle size={15} className="mt-0.5 shrink-0" /> {conv.error}
           </div>
         ) : (
           <>
-            <p className="font-semibold text-white">Conversation with {conv.data.contact.name || conv.data.contact.email}</p>
-            <p className="mt-0.5 text-xs text-white/40">{conv.data.contact.email}</p>
+            <p className="font-semibold text-flow-ink">Conversation with {conv.data.contact.name || conv.data.contact.email}</p>
+            <p className="mt-0.5 text-xs text-flow-ink/75">{conv.data.contact.email}</p>
             <div className="mt-4 flex flex-col gap-3">
               {conv.data.messages.map((m) => (
                 <div
                   key={`${m.direction}-${m.id}`}
                   className={`rounded-xl border p-3.5 text-sm ${
                     m.direction === "outbound"
-                      ? "mr-8 border-white/10 bg-white/[0.04]"
+                      ? "mr-8 border-flow-ink/10 bg-flow-white"
                       : m.is_auto_reply
-                        ? "ml-8 border-white/5 bg-white/[0.02] text-white/45"
-                        : "ml-8 border-emerald-400/30 bg-emerald-400/[0.07]"
+                        ? "ml-8 border-flow-ink/10 bg-flow-white text-flow-ink/75"
+                        : "ml-8 border-flow-success/30 bg-flow-success/10"
                   }`}
                 >
-                  <p className="mb-1 flex flex-wrap items-center gap-x-2 text-[11px] text-white/40">
+                  <p className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-flow-ink/75">
                     <span>{m.direction === "outbound" ? "You" : (m.from_email || "Them")}</span>
                     {m.timestamp && <span>· {new Date(m.timestamp).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
                     {m.direction === "outbound" && m.opens > 0 && <span className="flex items-center gap-1">· <Eye size={11} /> opened {m.opens}×</span>}
                     {m.is_auto_reply && <span>· automatic reply</span>}
                   </p>
-                  {m.subject && <p className="mb-1 text-xs font-semibold text-white/60">{m.subject}</p>}
-                  <p className="whitespace-pre-wrap leading-relaxed text-white/75">{m.text}</p>
+                  {m.subject && <p className="mb-1 text-xs font-semibold text-flow-ink/75">{m.subject}</p>}
+                  <p className="whitespace-pre-wrap leading-relaxed text-flow-ink/75">{m.text}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-[11px] text-white/30">Replies show their first 500 characters. Open Gmail for the full email.</p>
+            <p className="mt-4 text-xs text-flow-ink/70">Replies show their first 500 characters. Open Gmail for the full email.</p>
           </>
         )}
       </div>
@@ -863,17 +863,17 @@ function ComposeModal({ onClose, onSaved }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-flow-ink/50 px-4 py-6 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="compose-title"
-        className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-brand-bg shadow-2xl"
+        className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-flow-ink/10 bg-flow-cream shadow-2xl"
       >
-        <div className="flex items-center gap-3 border-b border-white/10 px-6 py-4">
-          <Mail size={16} className="text-white/50" />
+        <div className="flex items-center gap-3 border-b border-flow-ink/10 px-6 py-4">
+          <Mail size={16} className="text-flow-ink/75" />
           <h2 id="compose-title" className="flex-1 text-sm font-semibold">Compose email</h2>
-          <button onClick={onClose} aria-label="Close" className="text-white/30 transition hover:text-white/70">
+          <button onClick={onClose} aria-label="Close" className="text-flow-ink/70 transition hover:text-flow-ink">
             <X size={18} />
           </button>
         </div>
@@ -883,18 +883,18 @@ function ComposeModal({ onClose, onSaved }) {
           <div>
             <label className={LABEL}>To</label>
             {contact ? (
-              <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2.5">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-400/20 text-[11px] font-bold text-sky-300">
+              <div className="flex items-center gap-3 rounded-xl border border-flow-ink/10 bg-flow-white px-3.5 py-2.5">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-flow-lilac text-xs font-bold text-flow-ink">
                   {initials(contact.name)}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{contact.name}</p>
-                  <p className="truncate text-xs text-white/40">{contact.email}</p>
+                  <p className="truncate text-xs text-flow-ink/75">{contact.email}</p>
                 </div>
                 <button
                   onClick={() => setContact(null)}
                   aria-label="Change recipient"
-                  className="text-white/30 transition hover:text-white/70"
+                  className="text-flow-ink/70 transition hover:text-flow-ink"
                 >
                   <X size={15} />
                 </button>
@@ -910,37 +910,37 @@ function ComposeModal({ onClose, onSaved }) {
                   className={FIELD}
                 />
                 {results && (
-                  <div className="absolute left-0 right-0 top-full z-10 mt-1 max-h-56 overflow-y-auto rounded-xl border border-white/10 bg-brand-bg shadow-xl">
+                  <div className="absolute left-0 right-0 top-full z-10 mt-1 max-h-56 overflow-y-auto rounded-xl border border-flow-ink/10 bg-flow-cream shadow-xl">
                     {canAddTyped && (
                       <button
                         onClick={addTyped}
                         disabled={adding}
-                        className="flex w-full items-center gap-3 border-b border-white/5 px-3.5 py-2.5 text-left last:border-b-0 hover:bg-white/[0.05] disabled:opacity-50"
+                        className="flex w-full items-center gap-3 border-b border-flow-ink/10 px-3.5 py-2.5 text-left last:border-b-0 hover:bg-flow-ink/[0.05] disabled:opacity-50"
                       >
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-flow-success/10 text-flow-success">
                           <Plus size={14} />
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold">{adding ? "Adding…" : `Send to ${typedEmail}`}</p>
-                          <p className="truncate text-xs text-white/40">New contact</p>
+                          <p className="truncate text-xs text-flow-ink/75">New contact</p>
                         </div>
                       </button>
                     )}
                     {results.length === 0 ? (
-                      !canAddTyped && <p className="px-3.5 py-3 text-xs text-white/40">No contacts found. Type a full email address to write to someone new.</p>
+                      !canAddTyped && <p className="px-3.5 py-3 text-xs text-flow-ink/75">No contacts found. Type a full email address to write to someone new.</p>
                     ) : (
                       results.map((c) => (
                         <button
                           key={c.id}
                           onClick={() => pickContact(c)}
-                          className="flex w-full items-center gap-3 border-b border-white/5 px-3.5 py-2.5 text-left last:border-b-0 hover:bg-white/[0.05]"
+                          className="flex w-full items-center gap-3 border-b border-flow-ink/10 px-3.5 py-2.5 text-left last:border-b-0 hover:bg-flow-ink/[0.05]"
                         >
-                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-400/15 text-[11px] font-bold text-sky-300">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-flow-lilac text-xs font-bold text-flow-ink">
                             {initials(c.name)}
                           </div>
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{c.name || "—"}</p>
-                            <p className="truncate text-xs text-white/40">{c.email}</p>
+                            <p className="truncate text-xs text-flow-ink/75">{c.email}</p>
                           </div>
                         </button>
                       ))
@@ -963,7 +963,7 @@ function ComposeModal({ onClose, onSaved }) {
           </div>
 
           {/* AI */}
-          <div className="flex flex-col gap-2 rounded-xl border border-violet-400/20 bg-violet-400/5 p-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2 rounded-xl border border-transparent bg-flow-lilac/40 p-3 sm:flex-row sm:items-center">
             <input
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
@@ -974,7 +974,7 @@ function ComposeModal({ onClose, onSaved }) {
             <button
               onClick={handleGenerate}
               disabled={generating}
-              className="flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-violet-400/30 bg-violet-400/15 px-4 py-2.5 text-xs font-semibold text-violet-200 transition hover:bg-violet-400/25 disabled:opacity-40"
+              className="flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-flow-ink px-4 py-2.5 text-xs font-semibold text-flow-cream transition hover:bg-black disabled:opacity-40"
             >
               <Sparkles size={13} />
               {generating ? "Generating…" : "Generate with AI"}
@@ -994,23 +994,23 @@ function ComposeModal({ onClose, onSaved }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 border-t border-white/10 px-6 py-4">
+        <div className="flex items-center gap-3 border-t border-flow-ink/10 px-6 py-4">
           <button
             onClick={handleSave}
             disabled={saving}
-            className="rounded-lg border border-emerald-400/25 bg-emerald-400/10 px-4 py-2 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-400/20 disabled:opacity-40"
+            className="rounded-full border border-flow-success/30 bg-flow-success/10 px-4 py-2 text-xs font-semibold text-flow-success transition hover:bg-flow-success/10 disabled:opacity-40"
           >
             {saving ? "Saving…" : "Save draft"}
           </button>
           <button
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg border border-white/10 px-4 py-2 text-xs font-semibold text-white/50 transition hover:text-white/80 disabled:opacity-40"
+            className="rounded-full border border-flow-ink/10 px-4 py-2 text-xs font-semibold text-flow-ink/75 transition hover:text-flow-ink disabled:opacity-40"
           >
             Discard
           </button>
           {status && (
-            <span className={`text-xs ${status.type === "success" ? "text-emerald-300" : "text-brand-rose"}`}>
+            <span className={`text-xs ${status.type === "success" ? "text-flow-success" : "text-flow-danger"}`}>
               {status.message}
             </span>
           )}

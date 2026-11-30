@@ -91,13 +91,13 @@ function mailtoUpgrade(accountEmail, targetPlanName) {
 
 function StatusBadge({ status }) {
   const styles = {
-    trial: "bg-brand-gold/10 text-brand-gold2 border-brand-gold/20",
-    active: "bg-emerald-400/10 text-emerald-300 border-emerald-400/20",
-    canceled: "bg-white/5 text-white/40 border-white/10",
+    trial: "bg-flow-stone text-flow-ink border-flow-ink/15",
+    active: "bg-flow-success/10 text-flow-success border-flow-success/30",
+    canceled: "bg-flow-white text-flow-ink/75 border-flow-ink/10",
   };
   const label = { trial: "Free trial", active: "Active", canceled: "Canceled" }[status] || status || "—";
   return (
-    <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${styles[status] || styles.canceled}`}>
+    <span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${styles[status] || styles.canceled}`}>
       {label}
     </span>
   );
@@ -110,18 +110,18 @@ function UsageBar({ icon: Icon, label, usedText, limitText, pct }) {
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between text-sm">
-        <span className="flex items-center gap-1.5 font-medium text-white/70">
+        <span className="flex items-center gap-1.5 font-medium text-flow-ink/75">
           <Icon size={14} />
           {label}
         </span>
-        <span className={over ? "text-red-400" : "text-white/40"}>
+        <span className={over ? "text-flow-danger" : "text-flow-ink/75"}>
           {usedText} / {limitText}
         </span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/5">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-flow-white">
         <div
           className={`h-full rounded-full transition-all ${
-            over ? "bg-red-400" : warn ? "bg-brand-gold2" : "bg-brand-gold"
+            over ? "bg-flow-coral" : warn ? "bg-flow-yellow" : "bg-flow-yellow"
           }`}
           style={{ width: `${clamped}%` }}
         />
@@ -137,54 +137,54 @@ function PlanCard({ plan, isCurrent, isTrialMirror, accountEmail, onUpgrade, upg
     <div
       className={`relative flex flex-col overflow-hidden rounded-2xl border p-5 ${
         isCurrent
-          ? "border-brand-gold ring-2 ring-brand-gold/50 bg-brand-gold/[0.08]"
+          ? "border-transparent ring-2 ring-flow-ink bg-flow-stone"
           : isTrialMirror
-          ? "border-brand-gold/40 bg-brand-gold/[0.05]"
-          : "border-white/5 bg-white/[0.02]"
+          ? "border-transparent bg-flow-stone"
+          : "border-flow-ink/10 bg-flow-white"
       }`}
     >
       {highlighted && (
         <div
-          className={`-mx-5 -mt-5 mb-4 px-5 py-1.5 text-center text-[11px] font-bold uppercase tracking-wide ${
-            isCurrent ? "bg-brand-gold text-brand-bg" : "bg-brand-gold/20 text-brand-gold2"
+          className={`-mx-5 -mt-5 mb-4 px-5 py-1.5 text-center text-xs font-bold ${
+            isCurrent ? "bg-flow-yellow text-flow-ink" : "bg-flow-yellow text-flow-ink"
           }`}
         >
           {isCurrent ? "✓ Your current plan" : "Matches your trial limits"}
         </div>
       )}
       <div className="mb-1 flex items-center justify-between">
-        <h4 className="font-display text-sm font-bold text-white">{plan.name}</h4>
+        <h4 className="font-display text-sm font-bold text-flow-ink">{plan.name}</h4>
       </div>
-      <div className="mb-4 text-2xl font-bold text-white">
+      <div className="mb-4 text-2xl font-bold text-flow-ink">
         ${plan.priceMonthlyUsd}
-        <span className="text-sm font-normal text-white/40">/mo</span>
+        <span className="text-sm font-normal text-flow-ink/75">/mo</span>
         {isBundle && (
-          <div className="mt-0.5 text-xs font-normal text-white/40">
+          <div className="mt-0.5 text-xs font-normal text-flow-ink/75">
             + ${plan.upfrontUsd} upfront (hardware)
           </div>
         )}
       </div>
-      <ul className="mb-5 space-y-1.5 text-sm text-white/60">
+      <ul className="mb-5 space-y-1.5 text-sm text-flow-ink/75">
         <li className="flex items-center gap-1.5">
-          <Users size={13} className="text-white/30" />
+          <Users size={13} className="text-flow-ink/70" />
           {plan.maxUsers} {plan.maxUsers === 1 ? "user" : "users"}
           {plan.pooled ? " (pooled)" : ""}
         </li>
         <li className="flex items-center gap-1.5">
-          <HardDrive size={13} className="text-white/30" />
+          <HardDrive size={13} className="text-flow-ink/70" />
           {formatBytes(plan.storageBytes)} storage
         </li>
         <li className="flex items-center gap-1.5">
-          <Cpu size={13} className="text-white/30" />
+          <Cpu size={13} className="text-flow-ink/70" />
           {formatTokens(plan.aiCapacityTokens)} AI capacity
         </li>
         <li className="flex items-center gap-1.5">
-          <Sparkles size={13} className="text-white/30" />
+          <Sparkles size={13} className="text-flow-ink/70" />
           {plan.includedAgentSlots} agent slot{plan.includedAgentSlots === 1 ? "" : "s"}
         </li>
       </ul>
       {isCurrent ? (
-        <div className="mt-auto rounded-lg bg-white/5 px-3 py-2 text-center text-xs font-medium text-white/40">
+        <div className="mt-auto rounded-lg bg-flow-white px-3 py-2 text-center text-xs font-medium text-flow-ink/75">
           This is your plan
         </div>
       ) : isBundle || !onUpgrade ? (
@@ -193,7 +193,7 @@ function PlanCard({ plan, isCurrent, isTrialMirror, accountEmail, onUpgrade, upg
         // mailto CTA (see claude/subscription-entitlement-model.md).
         <a
           href={mailtoUpgrade(accountEmail, plan.name)}
-          className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-gold/30 px-3 py-2 text-xs font-semibold text-brand-gold2 transition-colors hover:bg-brand-gold/10"
+          className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg border border-transparent px-3 py-2 text-xs font-semibold text-flow-ink transition-colors hover:bg-flow-yellow"
         >
           <Mail size={13} />
           {isBundle ? "Email us about bundles" : "Email us to switch"}
@@ -204,11 +204,11 @@ function PlanCard({ plan, isCurrent, isTrialMirror, accountEmail, onUpgrade, upg
             type="button"
             onClick={() => onUpgrade(plan.id)}
             disabled={upgrading}
-            className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-gold px-3 py-2 text-xs font-semibold text-brand-bg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-lg bg-flow-yellow px-3 py-2 text-xs font-semibold text-flow-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {upgrading ? "Redirecting to checkout…" : isTrialMirror ? "Subscribe" : `Upgrade to ${plan.name}`}
           </button>
-          {upgradeError && <p className="mt-2 text-[11px] text-red-400">{upgradeError}</p>}
+          {upgradeError && <p className="mt-2 text-xs text-flow-danger">{upgradeError}</p>}
         </>
       )}
     </div>
@@ -361,41 +361,41 @@ export default function PlanPage() {
   const currentCatalogEntry = entitlements ? findCatalogEntry(catalog, entitlements.planId) : null;
 
   return (
-    <div className="flex min-h-screen bg-brand-bg font-body text-white">
+    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
       <SEO title="Your Plan — yAtIverse" description="Your subscription, usage, and AI agents." />
       <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
 
       <main className="flex-1 px-5 py-8 sm:px-8 lg:px-10">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <h1 className="font-display text-xl font-bold text-white">Your Plan</h1>
-            <p className="mt-0.5 text-sm text-white/40">{email}</p>
+            <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Your Plan</h1>
+            <p className="mt-0.5 text-sm text-flow-ink/75">{email}</p>
           </div>
         </div>
 
         {checkoutResult === "success" && (
-          <div className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-300">
+          <div className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-flow-success/30 bg-flow-success/10 px-4 py-3 text-sm text-flow-success">
             <span className="flex items-start gap-2">
               <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
               Payment received — your plan updates here within a minute or two once Stripe confirms it. Refresh
               if it doesn't show up right away.
             </span>
-            <button onClick={dismissCheckoutBanner} className="shrink-0 text-emerald-300/60 hover:text-emerald-300">
+            <button onClick={dismissCheckoutBanner} className="shrink-0 text-flow-success hover:text-flow-success">
               <X size={15} />
             </button>
           </div>
         )}
         {checkoutResult === "cancel" && (
-          <div className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/50">
+          <div className="mb-6 flex items-start justify-between gap-3 rounded-xl border border-flow-ink/10 bg-flow-white px-4 py-3 text-sm text-flow-ink/75">
             <span>Checkout canceled — nothing was charged, no changes made.</span>
-            <button onClick={dismissCheckoutBanner} className="shrink-0 text-white/30 hover:text-white/50">
+            <button onClick={dismissCheckoutBanner} className="shrink-0 text-flow-ink/70 hover:text-flow-ink">
               <X size={15} />
             </button>
           </div>
         )}
 
         {(demo || error) && (
-          <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-brand-gold/20 bg-brand-gold/5 px-4 py-3 text-sm text-brand-gold2">
+          <div className="mb-6 flex items-start gap-2.5 rounded-xl border border-flow-ink/15 bg-flow-stone px-4 py-3 text-sm text-flow-ink">
             <Info size={16} className="mt-0.5 shrink-0" />
             <span>
               {error
@@ -408,7 +408,7 @@ export default function PlanPage() {
         {loading ? (
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {[0, 1].map((i) => (
-              <div key={i} className="h-56 animate-pulse rounded-2xl bg-white/[0.03]" />
+              <div key={i} className="h-56 animate-pulse rounded-2xl bg-flow-white" />
             ))}
           </div>
         ) : entitlements ? (
@@ -419,16 +419,16 @@ export default function PlanPage() {
                 accounts) an explicit note about which real plan the trial
                 mirrors, since nothing in the comparison grid below used to
                 highlight anything for a trial account. */}
-            <section className="relative overflow-hidden rounded-2xl border border-brand-gold/25 bg-gradient-to-br from-brand-gold/[0.09] via-white/[0.02] to-white/[0.02] p-6 sm:p-7">
-              <div className="mb-2 text-[11px] font-bold uppercase tracking-widest text-brand-gold2/80">
+            <section className="relative overflow-hidden rounded-flow-md bg-flow-yellow p-7 md:rounded-flow-lg sm:p-10">
+              <div className="mb-3 text-sm font-semibold">
                 Your current plan
               </div>
               <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-                <h2 className="font-display text-3xl font-extrabold leading-none text-white sm:text-4xl">
+                <h2 className="dsp text-[2.75rem] font-bold leading-none text-flow-ink sm:text-[4rem]">
                   {entitlements.planName || "No plan"}
                 </h2>
                 {currentCatalogEntry && (
-                  <span className="pb-0.5 text-lg font-semibold text-white/50">
+                  <span className="pb-0.5 text-lg font-semibold text-flow-ink/75">
                     ${currentCatalogEntry.priceMonthlyUsd}/mo
                   </span>
                 )}
@@ -437,7 +437,7 @@ export default function PlanPage() {
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <StatusBadge status={entitlements.status} />
                 {trialDays !== null && (
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-white/50">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-flow-ink/75">
                     <Clock size={13} />
                     {trialDays === 0 ? "Trial ends today" : `${trialDays} day${trialDays === 1 ? "" : "s"} left in trial`}
                   </span>
@@ -445,9 +445,9 @@ export default function PlanPage() {
               </div>
 
               {entitlements.status === "trial" && trialMirror && (
-                <p className="mt-3 text-sm text-white/50">
+                <p className="mt-3 text-sm text-flow-ink/75">
                   Free trial, using the same limits as{" "}
-                  <strong className="font-semibold text-white/80">{trialMirror.name}</strong> — marked below.
+                  <strong className="font-semibold text-flow-ink/75">{trialMirror.name}</strong> — marked below.
                 </p>
               )}
 
@@ -469,21 +469,21 @@ export default function PlanPage() {
               </div>
 
               {(entitlements.storage?.approachingLimit || entitlements.aiCapacity?.approachingLimit) && (
-                <div className="mt-4 flex items-start gap-2 rounded-lg bg-brand-gold/5 px-3 py-2 text-xs text-brand-gold2">
+                <div className="mt-4 flex items-start gap-2 rounded-lg bg-flow-stone px-3 py-2 text-xs text-flow-ink">
                   <Info size={13} className="mt-0.5 shrink-0" />
                   You're approaching a plan limit — see the comparison below if you'd like more room.
                 </div>
               )}
 
               {entitlements.maxUsers > 1 && (
-                <div className="mt-5 border-t border-white/5 pt-4">
-                  <div className="mb-2 flex items-center gap-1.5 text-sm font-medium text-white/70">
+                <div className="mt-5 border-t border-flow-ink/10 pt-4">
+                  <div className="mb-2 flex items-center gap-1.5 text-sm font-medium text-flow-ink/75">
                     <Users size={14} />
                     Team ({entitlements.members?.length || 0} of {entitlements.maxUsers})
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {(entitlements.members || []).map((m) => (
-                      <span key={m} className="rounded-full bg-white/5 px-2.5 py-1 text-xs text-white/50">
+                      <span key={m} className="rounded-full bg-flow-white px-2.5 py-1 text-xs text-flow-ink/75">
                         {m}
                         {m === entitlements.ownerEmail ? " · owner" : ""}
                       </span>
@@ -494,20 +494,20 @@ export default function PlanPage() {
             </section>
 
             {/* Agents */}
-            <section className="mt-5 rounded-2xl border border-white/5 bg-white/[0.02] p-6">
+            <section className="mt-5 rounded-flow-md bg-flow-white p-6">
               <div className="mb-1 flex items-center gap-1.5">
-                <Sparkles size={16} className="text-brand-gold2" />
-                <h2 className="font-display text-base font-bold text-white">AI Agents</h2>
+                <Sparkles size={16} className="text-flow-ink" />
+                <h2 className="dsp text-xl font-bold text-flow-ink">AI Agents</h2>
               </div>
 
               {totalSlots === 0 ? (
-                <p className="mt-2 flex items-start gap-2 text-sm text-white/40">
+                <p className="mt-2 flex items-start gap-2 text-sm text-flow-ink/75">
                   <Lock size={14} className="mt-0.5 shrink-0" />
                   Your current plan doesn't include any agent slots — see the comparison below to upgrade.
                 </p>
               ) : (
                 <>
-                  <p className="mt-1 text-sm text-white/40">
+                  <p className="mt-1 text-sm text-flow-ink/75">
                     {selected.length} of {totalSlots} slot{totalSlots === 1 ? "" : "s"} filled
                     {!entitlements.isOwner && !demo ? " · only the plan owner can change this" : ""}
                   </p>
@@ -520,8 +520,8 @@ export default function PlanPage() {
                           key={id}
                           className={`flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors ${
                             checked
-                              ? "border-brand-gold/30 bg-brand-gold/5"
-                              : "border-white/5 bg-white/[0.02] hover:bg-white/[0.04]"
+                              ? "border-transparent bg-flow-stone"
+                              : "border-flow-ink/10 bg-flow-white hover:bg-flow-ink/[0.05]"
                           } ${!canManageAgents ? "cursor-default opacity-70" : ""}`}
                         >
                           <input
@@ -529,28 +529,28 @@ export default function PlanPage() {
                             checked={checked}
                             disabled={!canManageAgents || savingAgents}
                             onChange={() => toggleAgent(id)}
-                            className="mt-0.5 accent-brand-gold2"
+                            className="mt-0.5 accent-flow-ink"
                           />
                           <span>
-                            <span className="block text-sm font-semibold text-white">{meta.label}</span>
-                            <span className="block text-xs text-white/40">{meta.blurb}</span>
+                            <span className="block text-sm font-semibold text-flow-ink">{meta.label}</span>
+                            <span className="block text-xs text-flow-ink/75">{meta.blurb}</span>
                           </span>
                         </label>
                       );
                     })}
                   </div>
 
-                  {agentError && <p className="mt-3 text-sm text-red-400">{agentError}</p>}
+                  {agentError && <p className="mt-3 text-sm text-flow-danger">{agentError}</p>}
 
                   {catalog?.addOns && (
-                    <p className="mt-4 text-xs text-white/30">
+                    <p className="mt-4 text-xs text-flow-ink/70">
                       Need more slots?{" "}
                       {Object.values(catalog.addOns).map((addOn, i) => (
                         <span key={addOn.id}>
                           {i > 0 ? " · " : ""}
                           <a
                             href={mailtoUpgrade(email, addOn.name)}
-                            className="text-brand-gold2 hover:underline"
+                            className="text-flow-ink hover:underline"
                           >
                             {addOn.name} (+${addOn.priceMonthlyUsd}/mo, +{addOn.extraAgentSlots} slot{addOn.extraAgentSlots === 1 ? "" : "s"})
                           </a>
@@ -565,15 +565,15 @@ export default function PlanPage() {
         ) : null}
 
         {/* Plan comparison */}
-        <div className="mb-3 mt-8 text-xs font-semibold uppercase tracking-wider text-white/25">
+        <div className="mb-3 mt-8 text-xs font-semibold text-flow-ink/70">
           All plans
         </div>
         {catalogError ? (
-          <p className="text-sm text-white/30">Couldn't load the plan catalog ({catalogError}).</p>
+          <p className="text-sm text-flow-ink/70">Couldn't load the plan catalog ({catalogError}).</p>
         ) : !catalog ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="h-72 animate-pulse rounded-2xl bg-white/[0.03]" />
+              <div key={i} className="h-72 animate-pulse rounded-2xl bg-flow-white" />
             ))}
           </div>
         ) : (
@@ -595,7 +595,7 @@ export default function PlanPage() {
 
             {catalog.bundles?.length > 0 && (
               <>
-                <div className="mb-3 mt-6 text-xs font-semibold uppercase tracking-wider text-white/25">
+                <div className="mb-3 mt-6 text-xs font-semibold text-flow-ink/70">
                   Hardware + subscription bundles
                 </div>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -613,7 +613,7 @@ export default function PlanPage() {
           </>
         )}
 
-        <p className="mt-8 flex items-start gap-2 text-xs text-white/25">
+        <p className="mt-8 flex items-start gap-2 text-xs text-flow-ink/70">
           <Info size={13} className="mt-0.5 shrink-0" />
           "Upgrade" on Signal/Founder/Startup/Scale opens a real, secure Stripe checkout. Bundles ship physical
           hardware, so those go through our team for now — "Email us about bundles" opens a pre-filled email to{" "}
