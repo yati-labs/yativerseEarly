@@ -4,8 +4,8 @@ import { CheckCircle2, MinusCircle, Clock, Info, AlertTriangle, HardDrive } from
 import SEO from "../components/SEO";
 import Sidebar from "../components/dashboard/Sidebar";
 import { useAuth } from "../lib/auth";
-import { getEntitlements } from "../lib/api";
-import { CAPTURE, SPARK, SPARK_SCALE, FLAGS, FOUNDER_OS_VALUE, getCapture, getSpark, usd } from "../lib/catalog";
+import { getEntitlements, changeSubscription, cancelSubscription } from "../lib/api";
+import { CAPTURE, SPARK, SPARK_SCALE, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, usd } from "../lib/catalog";
 import { SAMPLE_ENTITLEMENTS } from "../lib/sampleRingData";
 
 /**
@@ -56,7 +56,7 @@ function lockedMessage(ent) {
   }
 }
 
-function PlanOption({ name, price, was, lines, current }) {
+function PlanOption({ name, price, was, lines, current, action }) {
   return (
     <div className={`rounded-2xl border p-5 ${current ? "border-transparent bg-flow-stone ring-2 ring-flow-ink" : "border-flow-ink/10 bg-flow-white"}`}>
       {current && <p className="mb-2 text-xs font-bold text-flow-ink">✓ Your current plan</p>}
@@ -66,6 +66,7 @@ function PlanOption({ name, price, was, lines, current }) {
         {was ? <span className="ml-2 text-sm font-normal text-flow-ink/60 line-through">{usd(was)}</span> : null}
       </p>
       <ul className="space-y-1 text-sm text-flow-ink/75">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
@@ -75,6 +76,10 @@ export default function PlanPage() {
   const [ent, setEnt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [confirm, setConfirm] = useState(null); // { kind: 'change'|'cancel', ... } waiting for the person to confirm
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(null); // { ok, text }
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -93,7 +98,7 @@ export default function PlanPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [demo]);
+  }, [demo, reload]);
 
   const p = ent?.product || null; // null: free trial, or an account from before Thread plans
   const captureId = p?.planIds?.find((id) => id.startsWith("capture-")) || null;
@@ -109,6 +114,35 @@ export default function PlanPage() {
   const meetingPrep = p ? p.meetingPrep === true && founderOs : founderOs;
   const sparkOn = Boolean(p?.sparkAgent) && founderOs;
   const orderLink = FLAGS.ordersEnabled ? "/order" : "/yati-flow";
+  const canManage = Boolean(p) && ent?.isOwner !== false && !demo;
+  const pending = p?.pendingChange || null;
+  const cancelling = p?.cancellation && (p.cancellation.captureEndsAfterMonth != null || p.cancellation.sparkEndsAfterMonth != null);
+  const inCommitment = Boolean(p?.commitment) && (p.billedMonths || 1) < p.commitment.months;
+
+  // Why a Thread plan button is not offered, or null when it is.
+  function captureBlock(id) {
+    if (!captureId) return "A Thread plan comes with a Thread device.";
+    if (CAPTURE_RANK[id] < CAPTURE_RANK[captureId] && inCommitment) return `Available after your six-month enrollment ends${p.commitment.endsAt ? " on " + fmtDate(p.commitment.endsAt) : ""}.`;
+    return null;
+  }
+
+  async function runConfirm() {
+    if (!confirm) return;
+    setBusy(true);
+    setNotice(null);
+    try {
+      const out = confirm.kind === "change" ? await changeSubscription(confirm.body) : await cancelSubscription(confirm.target);
+      setNotice({ ok: true, text: out.message });
+      setConfirm(null);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setNotice({ ok: false, text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const btn = "inline-flex items-center rounded-full border border-flow-ink/20 px-4 py-2 text-sm font-semibold hover:bg-flow-stone";
 
   return (
     <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
@@ -160,6 +194,14 @@ export default function PlanPage() {
                 </div>
               )}
 
+              {pending && (
+                <div className="mt-4 flex items-start gap-2 rounded-lg bg-flow-stone px-3 py-2 text-sm">
+                  <Info size={15} className="mt-0.5 shrink-0" />
+                  A plan change is scheduled{pending.effectiveOn ? ` for ${fmtDate(pending.effectiveOn)}` : ""}:{" "}
+                  {[pending.captureId && getCapture(pending.captureId)?.name, pending.sparkId && getSpark(pending.sparkId)?.name].filter(Boolean).join(" + ")}. Nothing is charged before then.
+                </div>
+              )}
+
               <ul className="mt-4 divide-y divide-flow-ink/10">
                 <Row on={Boolean(capture) || founderOs} note={capture ? (capture.minutes.replace(/ a month$/, "") + (capture.minutes.startsWith("Unlimited") ? "" : " a month")) : null}>
                   Record and transcribe with Thread
@@ -183,34 +225,90 @@ export default function PlanPage() {
               </p>
             </section>
 
-            <h3 className="dsp mb-3 mt-8 text-xl font-bold">Thread plans</h3>
+            {notice && (
+              <div className={`mt-6 rounded-xl border px-4 py-3 text-sm ${notice.ok ? "border-flow-success/30 bg-flow-success/10 text-flow-success" : "border-flow-ink/15 bg-flow-stone"}`}>{notice.text}</div>
+            )}
+
+            <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans</h3>
+            {canManage && <p className="mb-3 text-xs text-flow-ink/70">A change starts with your next billing month and nothing is charged today. The plan you switch to is billed at its regular price.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              {CAPTURE.map((c) => (
-                <PlanOption key={c.id} name={c.name} price={c.price} was={FLAGS.showReferencePrices ? c.reference : null}
-                  lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`]} current={captureId === c.id} />
-              ))}
+              {CAPTURE.map((c) => {
+                const block = canManage && captureId !== c.id ? captureBlock(c.id) : null;
+                const can = canManage && captureId && captureId !== c.id && !block && !pending && !cancelling;
+                return (
+                  <PlanOption key={c.id} name={c.name} price={c.price} was={FLAGS.showReferencePrices ? c.reference : null}
+                    lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`]} current={captureId === c.id}
+                    action={can ? (
+                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: CHANGE_PRICES.capture[c.id], per: "Thread plan" })}>
+                        {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade to this plan" : "Switch to this plan"}
+                      </button>
+                    ) : block ? <p className="text-xs text-flow-ink/70">{block}</p> : null} />
+                );
+              })}
             </div>
 
             <h3 className="dsp mb-3 mt-8 text-xl font-bold">Spark</h3>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-              {SPARK.map((s) => (
-                <PlanOption key={s.id} name={s.name} price={s.price}
-                  lines={[`${s.prospects} researched prospects a month`, `${s.actions} agent actions a month`, `1 user, ${s.storage} storage`]} current={sparkId === s.id} />
-              ))}
+              {SPARK.map((sp) => {
+                const can = canManage && sparkId !== sp.id && !pending && !cancelling;
+                return (
+                  <PlanOption key={sp.id} name={sp.name} price={sp.price}
+                    lines={[`${sp.prospects} researched prospects a month`, `${sp.actions} agent actions a month`, `1 user, ${sp.storage} storage`]} current={sparkId === sp.id}
+                    action={can ? (
+                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { sparkId: sp.id }, title: sparkId ? `Switch Spark to ${sp.name}` : `Add ${sp.name}`, price: CHANGE_PRICES.spark[sp.id], per: "Spark" })}>
+                        {sparkId ? "Switch to this plan" : "Add Spark"}
+                      </button>
+                    ) : null} />
+                );
+              })}
               <div className="rounded-2xl border border-flow-ink/10 bg-flow-white p-5">
                 <h4 className="font-display text-sm font-bold">{SPARK_SCALE.name}</h4>
                 <p className="my-2 text-2xl font-bold">{usd(SPARK_SCALE.pricePerLine)}<span className="text-sm font-normal text-flow-ink/75"> per line/mo</span></p>
                 <p className="text-sm text-flow-ink/75">{SPARK_SCALE.minLines} to {SPARK_SCALE.maxLines} lines, by quote.</p>
               </div>
             </div>
-            <p className="mt-3 text-xs text-flow-ink/70">Prices in USD before tax. Spark prices shown are the regular monthly prices; early-signup introductory prices are on the order page.</p>
+            <p className="mt-3 text-xs text-flow-ink/70">Prices in USD before tax. A plan you add or switch to later is billed at its regular price; the full-bundle saving and first-100 introductory prices apply only to what you chose when you ordered.</p>
+
+            {confirm && (
+              <div className="mt-6 rounded-2xl border border-flow-ink/20 bg-flow-white p-5">
+                <h4 className="font-display text-base font-bold">{confirm.title}</h4>
+                {confirm.kind === "change" ? (
+                  <p className="mt-2 text-sm text-flow-ink/75">
+                    Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.
+                  </p>
+                ) : (
+                  <p className="mt-2 text-sm text-flow-ink/75">{confirm.text}</p>
+                )}
+                <div className="mt-4 flex gap-3">
+                  <button disabled={busy} onClick={runConfirm} className="inline-flex items-center rounded-full bg-flow-yellow px-5 py-2 text-sm font-semibold text-flow-ink disabled:opacity-60">
+                    {busy ? "Working…" : "Confirm"}
+                  </button>
+                  <button disabled={busy} onClick={() => setConfirm(null)} className={btn}>Not now</button>
+                </div>
+              </div>
+            )}
+
+            {canManage && (p.planIds?.length > 0) && !pending && !cancelling && (
+              <div className="mt-8">
+                <h3 className="dsp mb-2 text-xl font-bold">Cancel</h3>
+                <p className="mb-3 text-sm text-flow-ink/75">Spark ends after the month you have paid for. A paid Thread plan ends when your six-month enrollment is over; a free Starter plan ends after the current month. You keep your device.</p>
+                <div className="flex flex-wrap gap-3">
+                  {sparkId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "spark", title: "Cancel Spark", text: "Spark will end after the month you have already paid for. Your Thread plan continues." })}>Cancel Spark</button>}
+                  {captureId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "capture", title: "Cancel your Thread plan", text: "Your Thread plan will end after the month you have paid for, or when the six-month enrollment ends if that is later. Any committed months stay payable." })}>Cancel Thread plan</button>}
+                  {sparkId && captureId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "all", title: "Cancel everything", text: "Spark and your Thread plan will both end on their dates. You keep your device and Basic Founder OS." })}>Cancel everything</button>}
+                </div>
+              </div>
+            )}
+            {cancelling && (
+              <p className="mt-6 text-sm text-flow-ink/75">A cancellation is scheduled. To change it, email {SUPPORT_EMAIL}.</p>
+            )}
 
             <div className="mt-6 flex flex-wrap items-center gap-4 text-sm">
               <Link to={orderLink} className="inline-flex items-center rounded-full bg-flow-yellow px-5 py-2.5 font-semibold text-flow-ink">
                 See plans and order
               </Link>
-              <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Change my plan")}`} className="font-medium underline">
-                Change or cancel a plan: email {SUPPORT_EMAIL}
+              <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Plan question")}`} className="font-medium underline">
+                Questions: email {SUPPORT_EMAIL}
               </a>
             </div>
           </>

@@ -142,3 +142,10 @@ export function computeQuote(sel, earlyActive = false) {
     selection: { deviceId: device ? device.id : '', commitment, captureId: capture ? capture.id : null, sparkId: spark ? spark.id : null },
   }
 }
+
+/** What a plan costs when chosen later from the dashboard. Keep in sync with CHANGE_PRICES in yati-api orderPricing.js. */
+export const CHANGE_PRICES = {
+  capture: { 'capture-starter': 0, 'capture-plus': 29, 'capture-pro': 49 },
+  spark: { 'spark-starter': 449, 'spark-growth': 849 },
+}
+export const CAPTURE_RANK = { 'capture-starter': 0, 'capture-plus': 1, 'capture-pro': 2 }

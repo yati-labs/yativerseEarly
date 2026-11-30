@@ -288,18 +288,6 @@ export async function getEntitlements() {
 }
 
 /**
- * Public plan/bundle/add-on catalog (see plansCore.js) — no login required.
- * Returns { plans, bundles, addOns, agentFamily }, same shape as plans.js
- * in yati-api. Powers the "Your Plan" comparison page.
- */
-export async function getPlans() {
-  const res = await fetch(`${API_BASE}/api/plans`)
-  const data = await parseJson(res)
-  if (!res.ok) throw new Error(data.error || 'Could not load plans.')
-  return data
-}
-
-/**
  * Sets which agents (from agentFamily) fill the account's included+extra
  * slots. Owner-only — yati-api rejects it otherwise. Mirrors listOrders()'s
  * pattern for an authenticated POST.
@@ -317,29 +305,6 @@ export async function selectAgents(agentIds) {
   return data
 }
 
-/**
- * Starts a real Stripe Checkout session to move the account onto a paid
- * plan (one of the four core plans — signal/founder/startup/scale; see
- * subscriptionCheckoutCore.js in yati-api). Owner-only, same rule as
- * selectAgents(). Returns { url } — the caller redirects the browser
- * there (window.location.href = url); this is a real Stripe-hosted
- * checkout page, not something built in this app. The plan doesn't
- * actually change until Stripe confirms payment via webhook, so nothing
- * here updates local state optimistically.
- */
-export async function createSubscriptionCheckout(planId) {
-  const token = await getFreshToken()
-  if (!token) throw new Error('Not logged in.')
-  const res = await fetch(`${API_BASE}/api/checkout/subscription`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ planId }),
-  })
-  const data = await parseJson(res)
-  if (!res.ok) throw new Error(data.error || 'Could not start checkout.')
-  return data
-}
-
 // Public waitlist signup (stored in the Waitlist table in yati-api).
 export async function joinWaitlist(payload) {
   const res = await fetch(`${API_BASE}/api/waitlist`, {
@@ -352,4 +317,35 @@ export async function joinWaitlist(payload) {
     throw new Error(data.error || 'Could not join the waitlist')
   }
   return res.json()
+}
+
+/**
+ * Changes the Thread plan and/or Spark plan. Body: { captureId?, sparkId? }. Starts with the next billing month;
+ * nothing is charged now. Owner only. Returns { effectiveOn, monthly, message } or throws with the server's reason.
+ */
+export async function changeSubscription(change) {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/subscription/change`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(change),
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || 'Could not change your plan.')
+  return data
+}
+
+/** Schedules a cancellation. target: 'spark' | 'capture' | 'all'. Owner only. */
+export async function cancelSubscription(target) {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/subscription/cancel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ target }),
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || 'Could not cancel.')
+  return data
 }
