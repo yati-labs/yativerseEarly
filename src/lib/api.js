@@ -349,3 +349,21 @@ export async function cancelSubscription(target) {
   if (!res.ok) throw new Error(data.error || 'Could not cancel.')
   return data
 }
+
+
+// ---- Team-only order tools (the server checks ADMIN_EMAILS; these only exist so the Admin page can call them).
+async function adminRequest(path, body) {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || 'That did not work. Please try again.')
+  return data
+}
+export const adminListOrders = () => adminRequest('/api/admin/orders')
+export const adminShipOrder = (b) => adminRequest('/api/admin/orders/ship', b)
+export const adminMoveOrder = (b) => adminRequest('/api/admin/orders/move', b)

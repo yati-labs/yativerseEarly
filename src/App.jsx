@@ -26,6 +26,7 @@ const InboxPage = lazy(() => import('./pages/dashboard/InboxPage'))
 const DealsPage = lazy(() => import('./pages/dashboard/DealsPage'))
 const MeetingsPage = lazy(() => import('./pages/dashboard/MeetingsPage'))
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'))
+const AdminOrdersPage = lazy(() => import('./pages/dashboard/AdminOrdersPage'))
 import { AuthProvider, RequireAuth, RequireFounderOS } from './lib/auth'
 import { ChatProvider } from './lib/chatContext'
 import { CartProvider } from './lib/cart'
@@ -93,6 +94,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <PlanPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/dashboard/admin"
+            element={
+              <RequireAuth>
+                <AdminOrdersPage />
               </RequireAuth>
             }
           />

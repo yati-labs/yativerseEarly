@@ -86,7 +86,8 @@ export const getSpark = (id) => SPARK.find((s) => s.id === id) || null
  */
 export function computeQuote(sel, earlyActive = false) {
   const device = sel.deviceId ? getDevice(sel.deviceId) : null
-  const capture = device ? getCapture(sel.captureId) : null // a Thread plan needs a Thread device
+  // A Thread plan needs a Thread device: a new one in this order, or one already owned (sel.ownsDevice, set from the dashboard).
+  const capture = device || sel.ownsDevice ? getCapture(sel.captureId) : null
   const spark = getSpark(sel.sparkId)
   const commitment = capture && sel.commitment === '6' ? '6' : 'none'
   const committed = commitment !== 'none'
@@ -96,7 +97,8 @@ export function computeQuote(sel, earlyActive = false) {
   const deviceBase = !device ? 0 : committed ? device.committed : device.standalone
   const deviceNow = bundle ? bundleRound(deviceBase) : deviceBase
 
-  const capPrice = () => (capture ? capture.price : 0)
+  // Added later to a device already owned: billed at the regular price (the enrollment price needs a new device).
+  const capPrice = () => (capture ? (device ? capture.price : CHANGE_PRICES.capture[capture.id]) : 0)
   const sparkPrice = (m) => {
     if (!spark) return 0
     if (early) return m <= 3 ? spark.intro : m <= 6 ? spark.feedback : spark.price
@@ -119,7 +121,7 @@ export function computeQuote(sel, earlyActive = false) {
   })
 
   const first = phases[0]
-  const regularMonthly = (capture ? capture.price : 0) + (spark ? spark.price : 0)
+  const regularMonthly = capPrice() + (spark ? spark.price : 0)
   const termMonths = 6
   // Illustrative six-month total if the plans stay active (Spark itself stays monthly).
   let termTotal = deviceNow

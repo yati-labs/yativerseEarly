@@ -12,6 +12,7 @@ import {
   LogOut,
   Mic,
   Inbox,
+  Package,
 } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { useEntitlements } from "../../lib/useEntitlements";
@@ -69,6 +70,8 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
   const { pathname } = useLocation();
   const { data: entitlements } = useEntitlements();
   const hasFounderOS = entitlements?.founderOS ?? true; // default true while loading to avoid flash
+  // Team members (ADMIN_EMAILS on the server) also see the Orders page.
+  const items = entitlements?.isAdmin ? [...LIVE_ITEMS, { icon: Package, label: "Admin: Orders", to: "/dashboard/admin" }] : LIVE_ITEMS;
   const { demo } = useAuth();
   const unreadReplies = useUnreadReplies(!demo && entitlements?.founderOS === true);
 
@@ -97,7 +100,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
       )}
 
       <nav className="flex flex-col gap-1">
-        {LIVE_ITEMS.map(({ icon: Icon, label, to, founderOS: needsFounderOS, badge }) => {
+        {items.map(({ icon: Icon, label, to, founderOS: needsFounderOS, badge }) => {
           const locked = needsFounderOS && !hasFounderOS;
           const active = to && pathname === to;
 

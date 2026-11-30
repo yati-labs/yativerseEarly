@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { CheckCircle2, MinusCircle, Clock, Info, AlertTriangle, HardDrive } from "lucide-react";
 import SEO from "../components/SEO";
 import Sidebar from "../components/dashboard/Sidebar";
 import { useAuth } from "../lib/auth";
-import { getEntitlements, changeSubscription, cancelSubscription } from "../lib/api";
-import { CAPTURE, SPARK, SPARK_SCALE, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, usd } from "../lib/catalog";
+import { getEntitlements, changeSubscription, cancelSubscription, listOrders } from "../lib/api";
+import { saveSelection } from "../lib/orderFlow";
+import { CAPTURE, SPARK, SPARK_SCALE, DEVICES, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, usd } from "../lib/catalog";
 import { SAMPLE_ENTITLEMENTS } from "../lib/sampleRingData";
 
 /**
@@ -71,8 +72,38 @@ function PlanOption({ name, price, was, lines, current, action }) {
   );
 }
 
+const orderPlanNames = (o) => [o.captureId, o.sparkId].filter(Boolean).map((id) => (getCapture(id) || getSpark(id) || {}).name || id).join(" + ");
+
+/** One line a customer can read: where their order is. */
+function orderStatus(o) {
+  if (o.paymentStatus === "refunded" || o.status === "refunded") return "Refunded";
+  if (!o.deviceId) return "Plan active";
+  if (o.shippedAt) return `Shipped ${fmtDate(o.shippedAt)}${o.carrier ? ` with ${o.carrier}` : ""}${o.tracking ? `, tracking ${o.tracking}` : ""}`;
+  return "Paid. We are preparing it to ship, and will email you the tracking number.";
+}
+
+function YourOrders({ orders }) {
+  if (!orders || orders.length === 0) return null;
+  return (
+    <section className="mt-8">
+      <h3 className="dsp mb-2 text-xl font-bold">Your orders</h3>
+      <div className="space-y-3">
+        {orders.map((o) => (
+          <div key={o.orderId} className="rounded-2xl border border-flow-ink/10 bg-flow-white p-4 text-sm">
+            <p className="font-semibold">{[o.deviceId && (DEVICES.find((d) => d.id === o.deviceId)?.name || o.deviceId), orderPlanNames(o)].filter(Boolean).join(" with ") || "Order"}</p>
+            <p className="text-xs text-flow-ink/70">Ordered {fmtDate(o.paidAt || o.createdAt)} · Order number {o.orderId}</p>
+            <p className="mt-1">{orderStatus(o)}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function PlanPage() {
   const { email, demo, logout } = useAuth();
+  const navigate = useNavigate();
+  const [orders, setOrders] = useState(null);
   const [ent, setEnt] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -100,6 +131,16 @@ export default function PlanPage() {
     return () => { cancelled = true; };
   }, [demo, reload]);
 
+  // Orders list. Hidden quietly if the email is not verified yet or the server cannot be reached.
+  useEffect(() => {
+    if (demo) return undefined;
+    let off = false;
+    listOrders()
+      .then((all) => { if (!off) setOrders(all.filter((o) => o.kind === "device-order" && (o.paymentStatus === "paid" || o.paymentStatus === "refunded"))); })
+      .catch(() => { if (!off) setOrders(null); });
+    return () => { off = true; };
+  }, [demo, reload]);
+
   const p = ent?.product || null; // null: free trial, or an account from before Thread plans
   const captureId = p?.planIds?.find((id) => id.startsWith("capture-")) || null;
   const sparkId = p?.planIds?.find((id) => id.startsWith("spark-")) || null;
@@ -117,11 +158,19 @@ export default function PlanPage() {
   const canManage = Boolean(p) && ent?.isOwner !== false && !demo;
   const pending = p?.pendingChange || null;
   const cancelling = p?.cancellation && (p.cancellation.captureEndsAfterMonth != null || p.cancellation.sparkEndsAfterMonth != null);
+  // Someone with no active plan (free trial, or plans that ended) can add one here and pay in the secure checkout.
+  const noPlan = Boolean(ent) && !demo && ent.isOwner !== false && (!p || (p.planIds || []).length === 0);
+  const canBuy = noPlan && FLAGS.ordersOpen && FLAGS.planCheckout;
+  const ownsDevice = Boolean(ent?.ownsDevice);
+  function buyPlan(extra) {
+    saveSelection({ deviceId: "", commitment: "none", captureId: null, sparkId: null, ...extra });
+    navigate("/checkout");
+  }
   const inCommitment = Boolean(p?.commitment) && (p.billedMonths || 1) < p.commitment.months;
 
   // Why a Thread plan button is not offered, or null when it is.
   function captureBlock(id) {
-    if (!captureId) return "A Thread plan comes with a Thread device.";
+    if (!captureId) return canBuy && ownsDevice ? null : "A Thread plan comes with a Thread device.";
     if (CAPTURE_RANK[id] < CAPTURE_RANK[captureId] && inCommitment) return `Available after your six-month enrollment ends${p.commitment.endsAt ? " on " + fmtDate(p.commitment.endsAt) : ""}.`;
     return null;
   }
@@ -233,7 +282,8 @@ export default function PlanPage() {
             {canManage && <p className="mb-3 text-xs text-flow-ink/70">A change starts with your next billing month and nothing is charged today. The plan you switch to is billed at its regular price.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {CAPTURE.map((c) => {
-                const block = canManage && captureId !== c.id ? captureBlock(c.id) : null;
+                const buyHere = canBuy && ownsDevice && !captureId;
+                const block = (canManage || canBuy) && captureId !== c.id ? captureBlock(c.id) : null;
                 const can = canManage && captureId && captureId !== c.id && !block && !pending && !cancelling;
                 return (
                   <PlanOption key={c.id} name={c.name} price={c.price} was={FLAGS.showReferencePrices ? c.reference : null}
@@ -242,6 +292,8 @@ export default function PlanPage() {
                       <button className={btn} onClick={() => setConfirm({ kind: "change", body: { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: CHANGE_PRICES.capture[c.id], per: "Thread plan" })}>
                         {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade to this plan" : "Switch to this plan"}
                       </button>
+                    ) : buyHere ? (
+                      <button className={btn} onClick={() => buyPlan({ captureId: c.id, ownsDevice: true })}>Add this plan · {c.price === 0 ? "free" : `${usd(CHANGE_PRICES.capture[c.id])}/mo`}</button>
                     ) : block ? <p className="text-xs text-flow-ink/70">{block}</p> : null} />
                 );
               })}
@@ -258,6 +310,8 @@ export default function PlanPage() {
                       <button className={btn} onClick={() => setConfirm({ kind: "change", body: { sparkId: sp.id }, title: sparkId ? `Switch Spark to ${sp.name}` : `Add ${sp.name}`, price: CHANGE_PRICES.spark[sp.id], per: "Spark" })}>
                         {sparkId ? "Switch to this plan" : "Add Spark"}
                       </button>
+                    ) : canBuy ? (
+                      <button className={btn} onClick={() => buyPlan({ sparkId: sp.id })}>Add Spark</button>
                     ) : null} />
                 );
               })}
@@ -268,6 +322,8 @@ export default function PlanPage() {
               </div>
             </div>
             <p className="mt-3 text-xs text-flow-ink/70">Prices in USD before tax. A plan you add or switch to later is billed at its regular price; the full-bundle saving and first-100 introductory prices apply only to what you chose when you ordered.</p>
+
+            {canBuy && <p className="mt-3 text-xs text-flow-ink/70">You pay in our secure checkout. {ownsDevice ? "A plan added to your Thread is billed at its regular price." : "A Thread plan needs a Thread device, so order one first."}</p>}
 
             {confirm && (
               <div className="mt-6 rounded-2xl border border-flow-ink/20 bg-flow-white p-5">
@@ -302,6 +358,8 @@ export default function PlanPage() {
             {cancelling && (
               <p className="mt-6 text-sm text-flow-ink/75">A cancellation is scheduled. To change it, email {SUPPORT_EMAIL}.</p>
             )}
+
+            <YourOrders orders={orders} />
 
             <div className="mt-6 flex flex-wrap items-center gap-4 text-sm">
               <Link to={orderLink} className="inline-flex items-center rounded-full bg-flow-yellow px-5 py-2.5 font-semibold text-flow-ink">
