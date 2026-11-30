@@ -14,6 +14,9 @@ import { ctaMode, startCheckout } from '../lib/orderFlow'
 import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_SCALE, computeQuote, usd } from '../lib/catalog'
 
 // Selectable option cards: white on cream; the chosen one turns yellow (the palette's active state).
+// Every Thread order includes a Thread plan (no device-only option); Starter is free, so it is the default.
+const DEFAULT_PLAN = 'capture-starter'
+
 const card = (sel) => `border-2 transition-colors ${sel ? 'border-flow-ink bg-flow-yellow' : 'border-transparent bg-flow-white hover:border-flow-ink/20'}`
 
 const WHY = [
@@ -66,7 +69,7 @@ export default function Order() {
   useFlowTheme()
   const navigate = useNavigate()
   const [deviceId, setDeviceId] = useState('thread-one')
-  const [captureId, setCaptureId] = useState(null)
+  const [captureId, setCaptureId] = useState(DEFAULT_PLAN) // every Thread order includes a plan; Starter is free
   const [sparkId, setSparkId] = useState(null)
   const [offer, setOffer] = useState({ active: false })
   const [showNotify, setShowNotify] = useState(false)
@@ -83,10 +86,11 @@ export default function Order() {
   function touch(next) { setShowNotify(false); track('order_select', next) }
   function pickDevice(id) {
     setDeviceId(id)
-    if (!id) setCaptureId(null) // a Thread plan needs a Thread device
+    if (!id) setCaptureId(null) // Spark only: no device, so no Thread plan
+    else if (!captureId) setCaptureId(DEFAULT_PLAN) // a Thread always comes with a plan
     touch({ device: id || 'none' })
   }
-  function pickCapture(id) { setCaptureId(id); touch({ device: deviceId, capture: id || '' }) }
+  function pickCapture(id) { setCaptureId(id || DEFAULT_PLAN); touch({ device: deviceId, capture: id || '' }) }
   function pickSpark(id) { setSparkId(id); touch({ device: deviceId, spark: id || '' }) }
 
   function onCta() {
@@ -97,7 +101,7 @@ export default function Order() {
   const ctaLabel = mode === 'checkout'
     ? `Continue · ${usd(q.firstCharge)} today`
     : (FLAGS.ordersOpen ? 'Get notified when plans open' : 'Notify me when orders open')
-  const levelLabel = !q.hasPlan ? 'Basic: record, transcribe, connect your tools' : q.spark ? 'Full, plus the Spark sales agent' : 'Full: insights and meeting prep'
+  const levelLabel = q.spark ? 'Full, plus the Spark sales agent' : 'Full: insights and meeting prep'
 
   return (
     <>
@@ -165,15 +169,11 @@ export default function Order() {
                 </button>
               </Step>
 
-              <Step n={2} title="Choose a Thread plan" hint={`Limited-time enrollment: a six-month minimum with autopay, and your enrolled rate continues month to month after that. Enrolling lowers the device to ${usd(d.committed)} (Thread One) or ${usd(DEVICES[1].committed)} (Thread Max). Skip it and you still get Basic Founder OS with the device.`}>
+              <Step n={2} title="Choose a Thread plan" hint={`Limited-time enrollment: a six-month minimum with autopay, and your enrolled rate continues month to month after that. Every Thread includes a plan, so Thread One is ${usd(d.committed)} and Thread Max is ${usd(DEVICES[1].committed)}. Starter is free.`}>
                 {!deviceId ? (
                   <p className="rounded-flow-md bg-flow-stone p-5 font-body text-sm">Thread plans work with a Thread device. Choose Thread One or Thread Max in step 1 to see them.</p>
                 ) : (
-                  <div role="radiogroup" aria-label="Thread plan" className="grid gap-4 sm:grid-cols-4">
-                    <button type="button" role="radio" aria-checked={!captureId} onClick={() => pickCapture(null)} className={`rounded-flow-md p-5 text-left ${card(!captureId)}`}>
-                      <p className="font-display text-base font-bold">No plan</p>
-                      <p className="mt-2 font-body text-xs leading-5 text-flow-ink/75">Device only at {usd(d.standalone)} / {usd(DEVICES[1].standalone)}. You can add a plan from your dashboard later at the regular device price.</p>
-                    </button>
+                  <div role="radiogroup" aria-label="Thread plan" className="grid gap-4 sm:grid-cols-3">
                     {CAPTURE.map((c) => {
                       const on = captureId === c.id
                       return (
@@ -184,6 +184,9 @@ export default function Order() {
                               ? <Price now={0} label="FREE" suffix="/mo" was={FLAGS.showReferencePrices ? c.reference : null} />
                               : <Price now={c.price} suffix="/mo" was={FLAGS.showReferencePrices ? c.reference : null} />}
                           </div>
+                          {FLAGS.showReferencePrices && c.reference > c.price && (
+                            <p className="mb-3"><Badge>Save {usd(c.reference - c.price)}/mo</Badge></p>
+                          )}
                           <ul className="font-body text-xs leading-5 text-flow-ink/75">
                             <li>{c.minutes}</li>
                             <li>90-day searchable history</li>
@@ -242,13 +245,12 @@ export default function Order() {
 
               <div>
                 <h2 className="dsp mb-2 text-[1.75rem] font-bold md:text-[2rem]">What each level includes</h2>
-                <p className="mb-4 font-body text-sm text-flow-ink/75">Founder OS is never an extra charge. Every device includes Basic. Any Thread plan, including free Starter, or any Spark plan makes it full.</p>
+                <p className="mb-4 font-body text-sm text-flow-ink/75">Founder OS is never an extra charge. Every Thread plan, including free Starter, gives you full Founder OS. Add Spark for the sales agent.</p>
                 <div className="overflow-x-auto rounded-flow-md bg-flow-white">
-                  <table className="w-full min-w-[560px] text-left font-body text-sm">
+                  <table className="w-full min-w-[480px] text-left font-body text-sm">
                     <thead>
                       <tr className="bg-flow-stone text-flow-ink">
                         <th scope="col" className="px-4 py-3 font-display font-semibold">Feature</th>
-                        <th scope="col" className="px-3 py-3 text-center font-display font-semibold">Device only<br /><span className="text-xs font-normal text-flow-ink/75">Basic</span></th>
                         <th scope="col" className="px-3 py-3 text-center font-display font-semibold">With a Thread plan<br /><span className="text-xs font-normal text-flow-ink/75">Full</span></th>
                         <th scope="col" className="px-3 py-3 text-center font-display font-semibold">With Spark<br /><span className="text-xs font-normal text-flow-ink/75">Full + Spark</span></th>
                       </tr>
@@ -257,7 +259,6 @@ export default function Order() {
                       {ACCESS_ROWS.map((r) => (
                         <tr key={r.label} className="border-t border-flow-ink/10">
                           <th scope="row" className="px-4 py-3 font-normal text-flow-ink">{r.label}</th>
-                          <td className="px-3 py-3"><Cell v={r.basic} /></td>
                           <td className="px-3 py-3"><Cell v={r.full} /></td>
                           <td className="px-3 py-3"><Cell v={r.spark} /></td>
                         </tr>
@@ -265,21 +266,7 @@ export default function Order() {
                     </tbody>
                   </table>
                 </div>
-                {POLICY.basicLimitNote && <p className="mt-2 font-body text-xs text-flow-ink/75">{POLICY.basicLimitNote}</p>}
-
-                <div className="mt-6 rounded-flow-md bg-flow-white p-6">
-                  <p className="mb-1 text-base font-semibold">What you unlock with a plan</p>
-                  <p className="mb-4 font-body text-xs text-flow-ink/75">Illustrative demo data, not a real account.</p>
-                  <div className="relative">
-                    <div aria-hidden="true" className="grid gap-3 sm:grid-cols-2" style={{ filter: 'blur(3px)' }}>
-                      <div className="rounded-flow-sm bg-flow-stone p-4"><p className="text-xs font-semibold text-flow-ink/75">Insight</p><p className="mt-1 font-body text-sm">3 follow-ups are waiting on a reply from last week.</p></div>
-                      <div className="rounded-flow-sm bg-flow-stone p-4"><p className="text-xs font-semibold text-flow-ink/75">Meeting prep, 2:00 pm</p><p className="mt-1 font-body text-sm">Last conversation, open items and suggested questions.</p></div>
-                    </div>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-flow-ink px-4 py-2 font-body text-sm font-medium text-flow-cream"><Lock className="h-4 w-4" aria-hidden="true" /> Included with any Thread plan or Spark</span>
-                    </div>
-                  </div>
-                </div>
+                
               </div>
             </div>
 
@@ -292,7 +279,7 @@ export default function Order() {
                   {q.device && <Row label={`${d.name} · device-only price`} value={usd(d.standalone)} />}
                   {q.commitSaving > 0 && <Row green label="Six-month enrollment device saving" value={`−${usd(q.commitSaving)}`} />}
                   {q.bundleSavingHardware > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingHardware)}`} />}
-                  {q.capture && <Row label={`${q.capture.name} · monthly`} value={q.capture.price === 0 ? 'Free' : usd(q.capture.price)} />}
+                  {q.capture && <Row label={`${q.capture.name} · monthly`} was={FLAGS.showReferencePrices ? q.capture.reference : null} value={q.capture.price === 0 ? 'Free' : usd(q.capture.price)} />}
                   {q.spark && <Row label={`${q.spark.name} · first month`} value={usd(q.early ? q.spark.intro : q.spark.price)} />}
                   <Row label="Founder OS · included" value="$0" />
                   {q.device && <div className="flex items-baseline justify-between gap-4 border-b border-flow-ink/10 py-2">
@@ -364,12 +351,12 @@ export default function Order() {
           <div className="mx-auto max-w-3xl">
             <h2 className="dsp t-3 mb-6 font-bold">Before you buy.</h2>
             <div className="border-t border-flow-ink/10">
-              <Faq q="What do I get with a device only?" a="Basic Founder OS: record and transcribe your conversations, and connect Gmail, Calendar, Slack and HubSpot. Insights and meeting prep show as previews until you add a plan." />
-              <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. A device alone gives you Basic. Any paid plan makes it full, with insights and meeting prep.`} />
+              <Faq q="Can I buy a Thread without a plan?" a="No. Every Thread comes with a Thread plan, and Starter is free: $0 a month, 300 minutes, and you can cancel it any time without owing anything." />
+              <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. Every Thread plan, including free Starter, makes it full, with insights and meeting prep.`} />
               <Faq q="What is the full bundle?" a="A Thread device with a six-month Thread plan enrollment and a Spark plan. You get an extra 10% off the device and off Spark, each rounded up to the next whole dollar, so the real saving is slightly under 10%. Thread plan prices are not discounted further. Excludes tax, shipping and top-ups." />
               <Faq q="What does the six-month enrollment mean?" a={`Choosing a Starter, Plus or Pro plan enrolls you for at least six months with autopay, and your enrolled price continues month to month after that. It also lowers the device price (${usd(DEVICES[0].standalone - DEVICES[0].committed)} less). Starter is $0 a month and can be cancelled any time. If you cancel a paid Plus or Pro plan early, the remaining months stay payable.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
               <Faq q="What does 90-day searchable history mean?" a="Every Thread plan keeps your saved notes, transcripts and summaries searchable for 90 days while the plan is active. Raw audio storage has separate allowances. How export and deletion work when you cancel is in the Returns and Cancellation terms." />
-              <Faq q="Can I add a plan later?" a="Yes, any time from your dashboard. The committed device price and the bundle saving apply only to what you choose when you order. There is no retroactive hardware refund." />
+              <Faq q="Can I change my plan later?" a="Yes. You can move between Starter, Plus and Pro, or add Spark, from your dashboard. The bundle saving applies only to what you choose when you order. There is no retroactive hardware refund." />
               <Faq q="Do minutes carry over?" a="Starter and Plus minutes reset each monthly cycle with no rollover. Pro has unlimited transcription minutes; storage and other AI usage are separate. Buying a second device does not add another minute allowance." />
               <Faq q="Is Founder OS AI unlimited?" a="No. Founder OS is included, but AI assistance has a monthly allowance that depends on your plan (10 assist credits with a Thread plan, 100 with Spark Starter, 200 with Spark Growth). We show the cost of bigger tasks before they run, and you can warn-and-pause rather than be charged by surprise." />
               <Faq q="What does Spark do?" a="Spark researches companies and contacts from your business goals or conversations, prepares personalized outreach and approved HubSpot updates, and you approve each step. We cannot guarantee contact availability, meetings or sales." />
@@ -401,11 +388,11 @@ export default function Order() {
   )
 }
 
-function Row({ label, value, green }) {
+function Row({ label, value, green, was }) {
   return (
     <div className={`flex items-baseline justify-between gap-4 border-b border-flow-ink/10 py-2 ${green ? 'text-flow-success' : ''}`}>
       <dt className={green ? '' : 'text-flow-ink/75'}>{label}</dt>
-      <dd className={green ? 'font-semibold' : 'font-semibold text-flow-ink'}>{value}</dd>
+      <dd className={green ? 'font-semibold' : 'font-semibold text-flow-ink'}>{was != null && <s className="mr-2 font-normal text-flow-ink/75"><span className="sr-only">Was </span>{usd(was)}</s>}{value}</dd>
     </div>
   )
 }
