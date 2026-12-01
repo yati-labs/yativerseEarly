@@ -386,3 +386,6 @@ export const getSparkWallet = () => sparkCall('spark/wallet')
 /** Starts a card payment for $50, $100 or $250 of credit. Credit is added only after the payment succeeds. */
 export const startSparkTopUp = (amountDollars) => sparkCall('spark/wallet/topup', 'POST', { amountDollars })
 export const saveSparkAutoTopUp = (settings) => sparkCall('spark/wallet/auto', 'POST', settings)
+
+export const adminGrantPlan = (b) => adminRequest('/api/team/plan/grant', b)
+export const adminRevokePlan = (b) => adminRequest('/api/team/plan/revoke', b)

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { Package, AlertTriangle, CheckCircle2 } from "lucide-react";
+import AdminGrantPlan from "../../components/dashboard/AdminGrantPlan";
 import SEO from "../../components/SEO";
 import Sidebar from "../../components/dashboard/Sidebar";
 import { useAuth } from "../../lib/auth";
 import { adminListOrders, adminShipOrder, adminMoveOrder } from "../../lib/api";
-import { CAPTURE, SPARK, DEVICES, usd } from "../../lib/catalog";
+import { CAPTURE, SPARK, LEGACY_SPARK, DEVICES, usd } from "../../lib/catalog";
 
 /**
  * Admin > Orders. Team only (the server checks the ADMIN_EMAILS setting, so anyone else just sees "Not allowed").
@@ -13,7 +14,7 @@ import { CAPTURE, SPARK, DEVICES, usd } from "../../lib/catalog";
  */
 
 const CARRIERS = ["UPS", "USPS", "FedEx", "DHL", "Other"];
-const planName = (id) => (CAPTURE.find((c) => c.id === id) || SPARK.find((s) => s.id === id) || {}).name || id;
+const planName = (id) => (CAPTURE.find((c) => c.id === id) || SPARK.concat(LEGACY_SPARK).find((s) => s.id === id) || {}).name || id;
 const deviceName = (id) => (DEVICES.find((d) => d.id === id) || {}).name || id || "No device";
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "");
 const btn = "inline-flex items-center rounded-full border border-flow-ink/20 px-4 py-2 text-sm font-semibold hover:bg-flow-stone disabled:opacity-60";
@@ -136,6 +137,7 @@ export default function AdminOrdersPage() {
         {error && <p className="rounded-xl border border-flow-ink/15 bg-flow-stone px-4 py-3 text-sm">{error === "Not allowed." ? "This page is for the yAtIverse team only. Your email is not on the admin list (the ADMIN_EMAILS setting)." : error}</p>}
         {!data && !error && <div className="h-40 animate-pulse rounded-2xl bg-flow-white" />}
         {notice && <p role="status" className="mb-4 flex items-center gap-2 rounded-xl border border-flow-success/30 bg-flow-success/10 px-4 py-3 text-sm text-flow-success"><CheckCircle2 size={15} />{notice}</p>}
+        {data && <AdminGrantPlan />}
         {data && (
           <>
             <div className="mb-5 flex flex-wrap gap-2">
