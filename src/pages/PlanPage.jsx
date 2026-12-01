@@ -4,6 +4,7 @@ import { CheckCircle2, MinusCircle, Clock, Info, AlertTriangle, HardDrive } from
 import SEO from "../components/SEO";
 import Sidebar from "../components/dashboard/Sidebar";
 import { useAuth } from "../lib/auth";
+import { clearEntitlementsCache } from "../lib/useEntitlements";
 import { getEntitlements, changeSubscription, cancelSubscription, listOrders } from "../lib/api";
 import { saveSelection } from "../lib/orderFlow";
 import { CAPTURE, SPARK, SPARK_SCALE, DEVICES, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, usd } from "../lib/catalog";
@@ -181,6 +182,7 @@ export default function PlanPage() {
     setNotice(null);
     try {
       const out = confirm.kind === "change" ? await changeSubscription(confirm.body) : await cancelSubscription(confirm.target);
+      clearEntitlementsCache(); // so the sidebar and every page see the new plan at once
       setNotice({ ok: true, text: out.message });
       setConfirm(null);
       setReload((n) => n + 1);
