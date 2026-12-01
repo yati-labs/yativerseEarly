@@ -279,7 +279,7 @@ export default function PlanPage() {
             )}
 
             <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans</h3>
-            {canManage && <p className="mb-3 text-xs text-flow-ink/70">A change starts with your next billing month and nothing is charged today. The plan you switch to is billed at its regular price.</p>}
+            {canManage && <p className="mb-3 text-xs text-flow-ink/70">An upgrade starts right away and you pay only the difference for the rest of this month. A smaller plan starts with your next billing month. The plan you switch to is billed at its regular price.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {CAPTURE.map((c) => {
                 const buyHere = canBuy && ownsDevice && !captureId;
@@ -289,7 +289,7 @@ export default function PlanPage() {
                   <PlanOption key={c.id} name={c.name} price={c.price} was={FLAGS.showReferencePrices ? c.reference : null}
                     lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`]} current={captureId === c.id}
                     action={can ? (
-                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: CHANGE_PRICES.capture[c.id], per: "Thread plan" })}>
+                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: CHANGE_PRICES.capture[c.id], per: "Thread plan", upgrade: CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] })}>
                         {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade to this plan" : "Switch to this plan"}
                       </button>
                     ) : buyHere ? (
@@ -307,7 +307,7 @@ export default function PlanPage() {
                   <PlanOption key={sp.id} name={sp.name} price={sp.price}
                     lines={[`${sp.prospects} researched prospects a month`, `${sp.actions} agent actions a month`, `1 user, ${sp.storage} storage`]} current={sparkId === sp.id}
                     action={can ? (
-                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { sparkId: sp.id }, title: sparkId ? `Switch Spark to ${sp.name}` : `Add ${sp.name}`, price: CHANGE_PRICES.spark[sp.id], per: "Spark" })}>
+                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { sparkId: sp.id }, title: sparkId ? `Switch Spark to ${sp.name}` : `Add ${sp.name}`, price: CHANGE_PRICES.spark[sp.id], per: "Spark", upgrade: !sparkId || sp.price > (SPARK.find((x) => x.id === sparkId)?.price ?? 0) })}>
                         {sparkId ? "Switch to this plan" : "Add Spark"}
                       </button>
                     ) : canBuy ? (
@@ -330,7 +330,9 @@ export default function PlanPage() {
                 <h4 className="font-display text-base font-bold">{confirm.title}</h4>
                 {confirm.kind === "change" ? (
                   <p className="mt-2 text-sm text-flow-ink/75">
-                    Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.
+                    {confirm.upgrade
+                      ? <>Your {confirm.per} upgrade starts now. We charge only the difference for the rest of this billing month, your billing date stays the same, and from then on it is {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`}.</>
+                      : <>Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.</>}
                   </p>
                 ) : (
                   <p className="mt-2 text-sm text-flow-ink/75">{confirm.text}</p>
