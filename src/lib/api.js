@@ -364,9 +364,9 @@ async function adminRequest(path, body) {
   if (!res.ok) throw new Error(data.error || 'That did not work. Please try again.')
   return data
 }
-export const adminListOrders = () => adminRequest('/api/admin/orders')
-export const adminShipOrder = (b) => adminRequest('/api/admin/orders/ship', b)
-export const adminMoveOrder = (b) => adminRequest('/api/admin/orders/move', b)
+export const adminListOrders = () => adminRequest('/api/team/orders')
+export const adminShipOrder = (b) => adminRequest('/api/team/orders/ship', b)
+export const adminMoveOrder = (b) => adminRequest('/api/team/orders/move', b)
 
 async function sparkCall(path, method = 'GET', body) {
   const token = await getFreshToken()
