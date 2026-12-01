@@ -11,7 +11,8 @@ import { fadeUp } from '../lib/motion'
 import { track } from '../lib/tracking'
 import { getOfferStatus } from '../lib/offers'
 import { ctaMode, startCheckout } from '../lib/orderFlow'
-import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_SCALE, computeQuote, usd } from '../lib/catalog'
+import { requestScaleQuote } from '../lib/orderApi'
+import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_COPY, SPARK_SCALE, computeQuote, usd } from '../lib/catalog'
 
 // Selectable option cards: white on cream; the chosen one turns yellow (the palette's active state).
 // Every Thread order includes a Thread plan (no device-only option); Starter is free, so it is the default.
@@ -71,6 +72,8 @@ export default function Order() {
   const [deviceId, setDeviceId] = useState('thread-one')
   const [captureId, setCaptureId] = useState(DEFAULT_PLAN) // every Thread order includes a plan; Starter is free
   const [sparkId, setSparkId] = useState(null)
+  const [sparkUsers, setSparkUsers] = useState(1)
+  const [scaleSent, setScaleSent] = useState(false)
   const [offer, setOffer] = useState({ active: false })
   const [showNotify, setShowNotify] = useState(false)
   const summaryRef = useRef(null)
@@ -78,8 +81,8 @@ export default function Order() {
   useEffect(() => { track('order_view'); getOfferStatus().then(setOffer) }, [])
 
   // Choosing a Thread plan is the six-month autopay enrollment that unlocks the committed device price.
-  const sel = { deviceId, commitment: captureId ? '6' : 'none', captureId, sparkId }
-  const q = useMemo(() => computeQuote(sel, offer.active), [deviceId, captureId, sparkId, offer.active]) // eslint-disable-line react-hooks/exhaustive-deps
+  const sel = { deviceId, commitment: captureId ? '6' : 'none', captureId, sparkId, sparkUsers }
+  const q = useMemo(() => computeQuote(sel, offer.active), [deviceId, captureId, sparkId, sparkUsers, offer.active]) // eslint-disable-line react-hooks/exhaustive-deps
   const mode = ctaMode(q.hasPlan)
   const d = q.device || DEVICES[0] // used only for copy that needs a device name
 
@@ -205,7 +208,7 @@ export default function Order() {
               </Step>
 
               <Step n={3} title="Add Spark to find your next customers" hint="Spark researches companies and contacts from your goals or conversations, drafts outreach and prepares CRM updates, and you approve each step. No guarantee of contact availability, meetings or sales. Spark is billed monthly and can be cancelled monthly.">
-                <div role="radiogroup" aria-label="Spark plan" className={`grid gap-4 ${SPARK.length === 2 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+                <div role="radiogroup" aria-label="Spark plan" className="grid gap-4 sm:grid-cols-3">
                   <button type="button" role="radio" aria-checked={!sparkId} onClick={() => pickSpark(null)} className={`rounded-flow-md p-5 text-left ${card(!sparkId)}`}>
                     <p className="font-display text-base font-bold">No Spark</p>
                     <p className="mt-2 font-body text-xs leading-5 text-flow-ink/75">Add the sales agent any time from your dashboard.</p>
@@ -213,23 +216,38 @@ export default function Order() {
                   {SPARK.map((s) => {
                     const on = sparkId === s.id
                     return (
-                      <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => pickSpark(s.id)} className={`rounded-flow-md p-5 text-left ${card(on)}`}>
+                      <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => pickSpark(s.id)} className={`rounded-flow-md p-5 text-left sm:col-span-2 ${card(on)}`}>
                         <p className="font-display text-base font-bold">{s.name}</p>
-                        <div className="my-2">{offer.active ? <Price now={s.intro} was={s.price} suffix="/mo" /> : <Price now={s.price} suffix="/mo" />}</div>
-                        <ul className="font-body text-xs leading-5 text-flow-ink/75">
-                          <li>{s.prospects} researched prospects a month</li>
-                          <li>{s.actions} agent actions a month</li>
-                          <li>{s.users === '1' ? '1 user' : `${s.users} users`}, {s.storage} storage</li>
-                        </ul>
+                        <div className="my-2">{offer.active ? <Price now={s.intro} was={s.price} suffix=" per user/mo" /> : <Price now={s.price} suffix=" per user/mo" />}</div>
+                        <p className="font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.credit}</p>
+                        <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.noQuotas}</p>
                       </button>
                     )
                   })}
                 </div>
+                {sparkId && (
+                  <div className="mt-4 rounded-flow-md bg-flow-stone p-5 font-body text-sm">
+                    <label className="font-semibold" htmlFor="spark-users">How many people will use Spark?</label>
+                    <div className="mt-2 flex items-center gap-3">
+                      <button type="button" aria-label="One fewer user" className="btn-ghost !px-4 !py-2" onClick={() => setSparkUsers(Math.max(1, sparkUsers - 1))}>−</button>
+                      <span id="spark-users" className="min-w-[2ch] text-center text-lg font-bold">{sparkUsers}</span>
+                      <button type="button" aria-label="One more user" className="btn-ghost !px-4 !py-2" onClick={() => setSparkUsers(Math.min(6, sparkUsers + 1))}>+</button>
+                      <span className="text-flow-ink/75">{q.tooManyUsers ? 'Spark Business is for 1 to 5 users.' : `${usd(q.creditPerMonth)} of usage credit each month`}</span>
+                    </div>
+                    {q.tooManyUsers && <p className="mt-2 font-semibold">For 6 or more users, ask us for a Spark Scale quote below.</p>}
+                  </div>
+                )}
                 <div className="mt-4 rounded-flow-md bg-flow-stone p-6">
                   <p className="text-base font-bold">{SPARK_SCALE.name} <span className="font-body text-sm font-normal text-flow-ink/75">· by quote</span></p>
-                  <p className="dsp mt-1 text-2xl font-bold">{usd(SPARK_SCALE.pricePerLine)} <span className="font-body text-sm font-normal text-flow-ink/75">per independent line per month, {SPARK_SCALE.minLines} to {SPARK_SCALE.maxLines} lines</span></p>
-                  <p className="mt-2 font-body text-sm leading-6 text-flow-ink/75">Give every user their own AI sales agent. Each line has {SPARK_SCALE.prospects} prospects and {SPARK_SCALE.actions} agent actions a month, with its own data, usage and integrations. There is no shared workspace and no pooled allowance. More than {SPARK_SCALE.maxLines} lines: contact Enterprise Sales.</p>
-                  <a href="mailto:support@yativerse.ai?subject=Spark%20Scale%20quote&body=How%20many%20lines%20do%20you%20need%3F" className="btn-ghost mt-4 !px-5 !py-2.5 text-sm">Request a Scale quote</a>
+                  <p className="mt-2 font-body text-sm leading-6 text-flow-ink/75">{SPARK_COPY.scale}</p>
+                  {scaleSent ? (
+                    <p className="mt-3 font-body text-sm font-semibold">Thanks. We will email you.</p>
+                  ) : (
+                    <form className="mt-3 flex flex-wrap items-center gap-2" onSubmit={async (e) => { e.preventDefault(); const email = new FormData(e.target).get('email'); try { await requestScaleQuote({ email, users: sparkUsers }); setScaleSent(true) } catch { window.location.href = 'mailto:support@yativerse.ai?subject=Spark%20Scale%20quote' } }}>
+                      <input name="email" type="email" required placeholder="you@company.com" aria-label="Your email" className="rounded-flow-md border border-flow-ink/20 px-4 py-2.5 text-sm" />
+                      <button className="btn-ghost !px-5 !py-2.5 text-sm" type="submit">Contact sales</button>
+                    </form>
+                  )}
                 </div>
                 {q.spark && !q.capture && <p className="mt-3 font-body text-sm text-flow-ink/75">Spark does not include transcription. Add a Thread plan in step 2 if you want Thread recordings transcribed.</p>}
                 {q.committed && !q.spark && q.capture && <p className="mt-3 inline-flex rounded-full bg-flow-yellow px-4 py-2 font-body text-sm font-semibold">Add Spark and get an extra 10% off your device and Spark, rounded up to whole dollars.</p>}

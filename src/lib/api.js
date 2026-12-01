@@ -367,3 +367,22 @@ async function adminRequest(path, body) {
 export const adminListOrders = () => adminRequest('/api/team/orders')
 export const adminShipOrder = (b) => adminRequest('/api/team/orders/ship', b)
 export const adminMoveOrder = (b) => adminRequest('/api/team/orders/move', b)
+
+async function sparkCall(path, method = 'GET', body) {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
+  return data
+}
+
+/** Spark usage credit: balance, expiry, recent charges, rates. Owner of a Spark Business account only. */
+export const getSparkWallet = () => sparkCall('spark/wallet')
+/** Starts a card payment for $50, $100 or $250 of credit. Credit is added only after the payment succeeds. */
+export const startSparkTopUp = (amountDollars) => sparkCall('spark/wallet/topup', 'POST', { amountDollars })
+export const saveSparkAutoTopUp = (settings) => sparkCall('spark/wallet/auto', 'POST', settings)
