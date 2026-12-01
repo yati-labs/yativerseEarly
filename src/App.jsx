@@ -16,18 +16,18 @@ const BrandCampaign = lazy(() => import('./pages/BrandCampaign'))
 const Order = lazy(() => import('./pages/Order'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 const OrderConfirmed = lazy(() => import('./pages/OrderConfirmed'))
+const AuthAction = lazy(() => import('./pages/AuthAction'))
 const Returns = lazy(() => import('./pages/Returns'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
 const AgentsPage = lazy(() => import('./pages/dashboard/AgentsPage'))
 const ContactsPage = lazy(() => import('./pages/dashboard/ContactsPage'))
-const DraftsPage = lazy(() => import('./pages/dashboard/DraftsPage'))
-const InboxPage = lazy(() => import('./pages/dashboard/InboxPage'))
+const InboxHub = lazy(() => import('./pages/dashboard/InboxHub'))
 const DealsPage = lazy(() => import('./pages/dashboard/DealsPage'))
 const MeetingsPage = lazy(() => import('./pages/dashboard/MeetingsPage'))
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'))
 const AdminOrdersPage = lazy(() => import('./pages/dashboard/AdminOrdersPage'))
-import { AuthProvider, RequireAuth, RequireFounderOS } from './lib/auth'
+import { AuthProvider, RequireAuth, RequireLevel } from './lib/auth'
 import { ChatProvider } from './lib/chatContext'
 import { CartProvider } from './lib/cart'
 import { FLAGS } from './lib/catalog'
@@ -40,6 +40,14 @@ function ScrollToTop() {
 }
 
 // Client-side fallback for the old campaign URL (the 301 itself is set in vercel.json / _redirects).
+/** Old Drafts links open the Drafts tab of Inbox, keeping ?draft=<id>. */
+function DraftsRedirect() {
+  const { search } = useLocation()
+  const q = new URLSearchParams(search)
+  q.set('tab', 'drafts')
+  return <Navigate to={`/dashboard/inbox?${q.toString()}`} replace />
+}
+
 function RedirectKeepQuery({ to }) {
   const { search, hash } = useLocation()
   return <Navigate to={to + search + hash} replace />
@@ -74,6 +82,7 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
            <Route path="/founder-os" element={<OSPage />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/auth/action" element={<AuthAction />} />
           <Route path="/start" element={<BrandCampaign />} />
           {/* Parked: its CTA goes to /login. Back to this element when the CRM campaign resumes. */}
           <Route path="/sales-agent" element={<RedirectKeepQuery to="/start" />} />
@@ -106,12 +115,12 @@ export default function App() {
             }
           />
           <Route
-            path="/dashboard/agents"
+            path="/dashboard/spark"
             element={
               <RequireAuth>
-                <RequireFounderOS>
+                <RequireLevel level="spark">
                   <AgentsPage />
-                </RequireFounderOS>
+                </RequireLevel>
               </RequireAuth>
             }
           />
@@ -119,9 +128,9 @@ export default function App() {
             path="/dashboard/contacts"
             element={
               <RequireAuth>
-                <RequireFounderOS>
+                <RequireLevel level="spark">
                   <ContactsPage />
-                </RequireFounderOS>
+                </RequireLevel>
               </RequireAuth>
             }
           />
@@ -129,29 +138,18 @@ export default function App() {
             path="/dashboard/inbox"
             element={
               <RequireAuth>
-                <RequireFounderOS>
-                  <InboxPage />
-                </RequireFounderOS>
+                <InboxHub />
               </RequireAuth>
             }
           />
-          <Route
-            path="/dashboard/drafts"
-            element={
-              <RequireAuth>
-                <RequireFounderOS>
-                  <DraftsPage />
-                </RequireFounderOS>
-              </RequireAuth>
-            }
-          />
+          <Route path="/dashboard/drafts" element={<DraftsRedirect />} />
           <Route
             path="/dashboard/deals"
             element={
               <RequireAuth>
-                <RequireFounderOS>
+                <RequireLevel level="spark">
                   <DealsPage />
-                </RequireFounderOS>
+                </RequireLevel>
               </RequireAuth>
             }
           />

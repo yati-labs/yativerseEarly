@@ -47,7 +47,7 @@ function timeLabel(iso) {
  * The inbox assistant: the last 24 hours of the user's Gmail, sorted and summarised by
  * the AI. Only runs when opened or refreshed. Replies it drafts wait in Drafts.
  */
-export default function InboxPage() {
+export default function InboxPage({ embedded = false, preview = false }) {
   const { demo, logout } = useAuth();
   const [entitlements, setEntitlements] = useState(null);
   const [state, setState] = useState({ loading: true });   // { loading } | { off } | { error } | { data }
@@ -60,7 +60,7 @@ export default function InboxPage() {
   }, [demo]);
 
   const load = useCallback(async (refresh = false) => {
-    if (demo) { setState({ data: SAMPLE }); return; }
+    if (demo || preview) { setState({ data: SAMPLE }); return; }
     try {
       const { enabled } = await getInboxAssistant();
       if (!enabled) { setState({ off: true }); return; }
@@ -70,7 +70,7 @@ export default function InboxPage() {
       if (err.status === 403) setState({ off: true });
       else setState({ error: err.message || "Couldn't read your inbox", needsGmail: /connect gmail/i.test(err.message || "") });
     }
-  }, [demo]);
+  }, [demo, preview]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -98,19 +98,19 @@ export default function InboxPage() {
   const data = state.data;
 
   return (
-    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
-      <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
+    <div className={embedded ? "text-flow-ink" : "flex min-h-screen bg-flow-cream font-body text-flow-ink"}>
+      {!embedded && <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />}
 
-      <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10">
+      <main className={embedded ? "min-w-0" : "min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-10"}>
         <div className="mx-auto max-w-4xl">
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
-              <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Inbox</h1>
+              {!embedded && <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Inbox</h1>}
               <p className="mt-1 text-sm text-flow-ink/75">
-                The last 24 hours of your Gmail, sorted by your assistant{demo && " · sample data"}
+                The last 24 hours of your Gmail, sorted by your assistant{(demo || preview) && " · sample data"}
               </p>
             </div>
-            {data && !demo && (
+            {data && !demo && !preview && (
               <button
                 onClick={refresh}
                 disabled={refreshing}
