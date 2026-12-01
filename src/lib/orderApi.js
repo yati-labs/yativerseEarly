@@ -27,3 +27,12 @@ export function createOrderCheckout({ email, selection, consent }) {
 export function getOrderStatus(sessionId) {
   return request(`/api/checkout/order-status?session_id=${encodeURIComponent(sessionId)}`)
 }
+
+/** "Contact sales" for Spark Scale. No sign-in needed. */
+export function requestScaleQuote({ email, users, notes }) {
+  return request('/api/spark/scale/quote', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, users, notes }),
+  })
+}

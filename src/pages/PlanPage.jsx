@@ -6,6 +6,9 @@ import Sidebar from "../components/dashboard/Sidebar";
 import { useAuth } from "../lib/auth";
 import { getEntitlements, changeSubscription, cancelSubscription, listOrders } from "../lib/api";
 import { saveSelection } from "../lib/orderFlow";
+import SparkWallet from "../components/dashboard/SparkWallet";
+import { requestScaleQuote } from "../lib/orderApi";
+import { SPARK_COPY, sparkName } from "../lib/catalog";
 import { CAPTURE, SPARK, SPARK_SCALE, DEVICES, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, usd } from "../lib/catalog";
 import { SAMPLE_ENTITLEMENTS } from "../lib/sampleRingData";
 
@@ -72,7 +75,7 @@ function PlanOption({ name, price, was, lines, current, action }) {
   );
 }
 
-const orderPlanNames = (o) => [o.captureId, o.sparkId].filter(Boolean).map((id) => (getCapture(id) || getSpark(id) || {}).name || id).join(" + ");
+const orderPlanNames = (o) => [o.captureId, o.sparkId].filter(Boolean).map((id) => (getCapture(id) || {}).name || sparkName(id) || id).join(" + ");
 
 /** One line a customer can read: where their order is. */
 function orderStatus(o) {
@@ -111,6 +114,8 @@ export default function PlanPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null); // { ok, text }
   const [reload, setReload] = useState(0);
+  const [newUsers, setNewUsers] = useState(1); // people to cover when adding Spark Business
+  const [scaleSent, setScaleSent] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -247,7 +252,7 @@ export default function PlanPage() {
                 <div className="mt-4 flex items-start gap-2 rounded-lg bg-flow-stone px-3 py-2 text-sm">
                   <Info size={15} className="mt-0.5 shrink-0" />
                   A plan change is scheduled{pending.effectiveOn ? ` for ${fmtDate(pending.effectiveOn)}` : ""}:{" "}
-                  {[pending.captureId && getCapture(pending.captureId)?.name, pending.sparkId && getSpark(pending.sparkId)?.name].filter(Boolean).join(" + ")}. Nothing is charged before then.
+                  {[pending.captureId && getCapture(pending.captureId)?.name, pending.sparkId && sparkName(pending.sparkId)].filter(Boolean).join(" + ")}. Nothing is charged before then.
                 </div>
               )}
 
@@ -258,7 +263,7 @@ export default function PlanPage() {
                 <Row on={founderOs}>Connect Gmail, Calendar, Slack and HubSpot</Row>
                 <Row on={insights}>Founder OS insights from your Gmail</Row>
                 <Row on={meetingPrep}>Meeting prep from your Calendar</Row>
-                <Row on={sparkOn} note={sparkOn && p.limits ? `${p.limits.prospects} researched prospects and ${p.limits.actions} agent actions a month` : null}>
+                <Row on={sparkOn} note={sparkOn ? (p.spark?.usageBased ? `${p.spark.users} user${p.spark.users === 1 ? "" : "s"}, ${usd(p.spark.creditPerMonth)} usage credit a month` : (p.limits?.prospects ? `${p.limits.prospects} researched prospects and ${p.limits.actions} agent actions a month` : null)) : null}>
                   Spark sales agent: prospect research, outreach drafts, CRM updates
                 </Row>
               </ul>
@@ -299,26 +304,41 @@ export default function PlanPage() {
               })}
             </div>
 
+            {p?.spark?.usageBased && canManage && <div className="mt-8"><SparkWallet /></div>}
             <h3 className="dsp mb-3 mt-8 text-xl font-bold">Spark</h3>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {SPARK.map((sp) => {
                 const can = canManage && sparkId !== sp.id && !pending && !cancelling;
+                const total = sp.price * newUsers;
                 return (
-                  <PlanOption key={sp.id} name={sp.name} price={sp.price}
-                    lines={[`${sp.prospects} researched prospects a month`, `${sp.actions} agent actions a month`, `1 user, ${sp.storage} storage`]} current={sparkId === sp.id}
-                    action={can ? (
-                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { sparkId: sp.id }, title: sparkId ? `Switch Spark to ${sp.name}` : `Add ${sp.name}`, price: CHANGE_PRICES.spark[sp.id], per: "Spark" })}>
-                        {sparkId ? "Switch to this plan" : "Add Spark"}
-                      </button>
-                    ) : canBuy ? (
-                      <button className={btn} onClick={() => buyPlan({ sparkId: sp.id })}>Add Spark</button>
-                    ) : null} />
+                  <div key={sp.id} className="sm:col-span-2">
+                    <PlanOption name={sp.name} price={sp.price}
+                      lines={[SPARK_COPY.credit, SPARK_COPY.noQuotas, `${newUsers} user${newUsers === 1 ? "" : "s"} = ${usd(total)}/mo and ${usd(newUsers * sp.creditPerUser)} credit/mo`]} current={sparkId === sp.id}
+                      action={(can || canBuy) ? (
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3 text-sm">
+                            <span>Users</span>
+                            <button type="button" aria-label="One fewer user" className={btn} onClick={() => setNewUsers(Math.max(1, newUsers - 1))}>−</button>
+                            <b>{newUsers}</b>
+                            <button type="button" aria-label="One more user" className={btn} onClick={() => setNewUsers(Math.min(6, newUsers + 1))}>+</button>
+                          </div>
+                          {newUsers > 5 ? <p className="text-sm font-semibold">Spark Business is for 1 to 5 users. For 6 or more, use Contact sales for Spark Scale.</p>
+                            : can ? (
+                              <button className={btn} onClick={() => setConfirm({ kind: "change", body: { sparkId: sp.id, sparkUsers: newUsers }, title: sparkId ? `Switch Spark to ${sp.name}` : `Add ${sp.name}`, price: total, per: "Spark" })}>{sparkId ? "Switch to this plan" : "Add Spark"}</button>
+                            ) : (
+                              <button className={btn} onClick={() => buyPlan({ sparkId: sp.id, sparkUsers: newUsers })}>Add Spark</button>
+                            )}
+                        </div>
+                      ) : null} />
+                  </div>
                 );
               })}
               <div className="rounded-2xl border border-flow-ink/10 bg-flow-white p-5">
                 <h4 className="font-display text-sm font-bold">{SPARK_SCALE.name}</h4>
-                <p className="my-2 text-2xl font-bold">{usd(SPARK_SCALE.pricePerLine)}<span className="text-sm font-normal text-flow-ink/75"> per line/mo</span></p>
-                <p className="text-sm text-flow-ink/75">{SPARK_SCALE.minLines} to {SPARK_SCALE.maxLines} lines, by quote.</p>
+                <p className="my-2 text-sm text-flow-ink/75">{SPARK_COPY.scale}</p>
+                {scaleSent ? <p className="text-sm font-semibold">Thanks. We will email you.</p> : (
+                  <button className={btn} onClick={async () => { try { await requestScaleQuote({ email, users: newUsers }); setScaleSent(true); } catch (e) { setNotice({ ok: false, text: "Could not send that. Email support@yativerse.ai." }); } }}>Contact sales</button>
+                )}
               </div>
             </div>
             <p className="mt-3 text-xs text-flow-ink/70">Prices in USD before tax. A plan you add or switch to later is billed at its regular price; the full-bundle saving and first-100 introductory prices apply only to what you chose when you ordered.</p>

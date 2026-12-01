@@ -48,14 +48,32 @@ export const CAPTURE = [
   { id: 'capture-pro', name: 'Pro plan', price: 29, reference: 49, minutes: 'Unlimited transcription minutes', storage: '15 GB', credits: 10 },
 ]
 
+// Spark Business: priced per named user. Each user brings $50 of Spark usage credit every month. Keep in sync with yati-api orderPricing.js.
 export const SPARK = [
-  { id: 'spark-starter', name: 'Spark Starter', price: 449, prospects: 25, actions: 100, users: '1', storage: '2 GB', intro: 225, feedback: 315, credits: 100 },
-  { id: 'spark-growth', name: 'Spark Growth', price: 849, prospects: 100, actions: 300, users: '1', storage: '10 GB', intro: 425, feedback: 595, credits: 200 },
+  { id: 'spark-business', name: 'Spark Business', perUser: true, price: 249, intro: 125, feedback: 174, creditPerUser: 50, minUsers: 1, maxUsers: 5, storage: '2 GB', credits: 200 },
+]
+// Spark Starter and Spark Growth are no longer sold. Accounts that already have them keep them, so the dashboard still needs their names.
+export const LEGACY_SPARK = [
+  { id: 'spark-starter', name: 'Spark Starter', price: 449 },
+  { id: 'spark-growth', name: 'Spark Growth', price: 849 },
 ]
 
-// Spark Scale is bought by quote: 5 to 50 independent lines at $649 each, more than 50 through Enterprise Sales.
-// It is shown for information and never added to a cart.
-export const SPARK_SCALE = { name: 'Spark Scale', pricePerLine: 649, minLines: 5, maxLines: 50, prospects: 100, actions: 300, credits: 300, intro: 325, feedback: 455 }
+// Spark Scale is by quote only. Shown for information; it is never added to a cart.
+export const SPARK_SCALE = { name: 'Spark Scale', minUsers: 6, blurb: 'Tailored CRM, revenue and operational workflows.' }
+
+export const SPARK_COPY = {
+  headline: 'Spark Business',
+  price: '$249 per user per month',
+  credit: 'With $50 monthly AI and data usage credit per user. Add credit when you need more.',
+  noQuotas: 'No separate prospect or task quotas; usage charges apply.',
+  scale: 'Spark Scale: tailored CRM, revenue and operational workflows. Contact sales for a scoped quote.',
+}
+
+export const sparkUsersOf = (sel) => {
+  const spark = SPARK.find((s) => s.id === sel.sparkId)
+  if (!spark) return 0
+  return Math.max(spark.minUsers, Math.min(Number(sel.sparkUsers) || 1, 99))
+}
 
 // What each access level unlocks (confirmed with the team 27 Nov 2026).
 export const ACCESS_ROWS = [
@@ -74,6 +92,7 @@ export const bundleRound = (n) => Math.ceil(n * 0.9 - 1e-9)
 export const getDevice = (id) => DEVICES.find((d) => d.id === id) || DEVICES[0]
 export const getCapture = (id) => CAPTURE.find((c) => c.id === id) || null
 export const getSpark = (id) => SPARK.find((s) => s.id === id) || null
+export const sparkName = (id) => (SPARK.concat(LEGACY_SPARK).find((s) => s.id === id) || {}).name || ''
 
 /**
  * Builds every number the page shows from one selection.
@@ -89,6 +108,8 @@ export function computeQuote(sel, earlyActive = false) {
   // A Thread plan needs a Thread device: a new one in this order, or one already owned (sel.ownsDevice, set from the dashboard).
   const capture = device || sel.ownsDevice ? getCapture(sel.captureId) : null
   const spark = getSpark(sel.sparkId)
+  const users = spark ? sparkUsersOf(sel) : 0
+  const tooManyUsers = users > 5
   const commitment = capture && sel.commitment === '6' ? '6' : 'none'
   const committed = commitment !== 'none'
   const bundle = Boolean(device && committed && capture && spark)
@@ -101,8 +122,8 @@ export function computeQuote(sel, earlyActive = false) {
   const capPrice = () => (capture ? (device ? capture.price : CHANGE_PRICES.capture[capture.id]) : 0)
   const sparkPrice = (m) => {
     if (!spark) return 0
-    if (early) return m <= 3 ? spark.intro : m <= 6 ? spark.feedback : spark.price
-    return spark.price
+    if (early) return users * (m <= 3 ? spark.intro : m <= 6 ? spark.feedback : spark.price)
+    return users * spark.price
   }
   const phaseAt = (m) => {
     const raw = capPrice() + sparkPrice(m)
@@ -121,14 +142,14 @@ export function computeQuote(sel, earlyActive = false) {
   })
 
   const first = phases[0]
-  const regularMonthly = capPrice() + (spark ? spark.price : 0)
+  const regularMonthly = capPrice() + (spark ? users * spark.price : 0)
   const termMonths = 6
   // Illustrative six-month total if the plans stay active (Spark itself stays monthly).
   let termTotal = deviceNow
   if (capture || spark) for (let m = 1; m <= termMonths; m++) termTotal += phaseAt(m).net
 
   return {
-    device, capture, spark, commitment, committed, bundle, early, phases,
+    device, capture, spark, users, tooManyUsers, creditPerMonth: spark ? users * spark.creditPerUser : 0, commitment, committed, bundle, early, phases,
     hasPlan: Boolean(capture || spark),
     deviceStandalone: device ? device.standalone : 0,
     deviceNow,
@@ -141,13 +162,13 @@ export function computeQuote(sel, earlyActive = false) {
     termMonths,
     termTotal,
     // Server needs this exact shape to re-price the order.
-    selection: { deviceId: device ? device.id : '', commitment, captureId: capture ? capture.id : null, sparkId: spark ? spark.id : null },
+    selection: { deviceId: device ? device.id : '', commitment, captureId: capture ? capture.id : null, sparkId: spark ? spark.id : null, sparkUsers: users },
   }
 }
 
 /** What a plan costs when chosen later from the dashboard. Keep in sync with CHANGE_PRICES in yati-api orderPricing.js. */
 export const CHANGE_PRICES = {
   capture: { 'capture-starter': 0, 'capture-plus': 29, 'capture-pro': 49 },
-  spark: { 'spark-starter': 449, 'spark-growth': 849 },
+  spark: { 'spark-business': 249, 'spark-starter': 449, 'spark-growth': 849 }, // per user for Business
 }
 export const CAPTURE_RANK = { 'capture-starter': 0, 'capture-plus': 1, 'capture-pro': 2 }
