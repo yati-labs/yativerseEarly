@@ -16,6 +16,7 @@ const BrandCampaign = lazy(() => import('./pages/BrandCampaign'))
 const Order = lazy(() => import('./pages/Order'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 const OrderConfirmed = lazy(() => import('./pages/OrderConfirmed'))
+const AuthAction = lazy(() => import('./pages/AuthAction'))
 const Returns = lazy(() => import('./pages/Returns'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
@@ -74,6 +75,7 @@ export default function App() {
           <Route path="/terms" element={<Terms />} />
            <Route path="/founder-os" element={<OSPage />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/auth/action" element={<AuthAction />} />
           <Route path="/start" element={<BrandCampaign />} />
           {/* Parked: its CTA goes to /login. Back to this element when the CRM campaign resumes. */}
           <Route path="/sales-agent" element={<RedirectKeepQuery to="/start" />} />

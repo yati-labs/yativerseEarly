@@ -23,6 +23,9 @@ import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
   sendPasswordResetEmail,
+  applyActionCode,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
   setPersistence,
   browserLocalPersistence,
   browserSessionPersistence,
@@ -227,4 +230,32 @@ export function friendlyAuthError(err) {
     default:
       return (err && err.message) || 'Could not sign you in. Please try again.'
   }
+}
+
+/* ---- Emailed action links (confirm email, reset password), handled on our own page: /auth/action ---- */
+
+/** Confirms the email address behind a verification (or recover-email) link. */
+export async function applyEmailAction(oobCode) {
+  await applyActionCode(getFirebaseAuth(), oobCode)
+}
+
+/** Checks a password-reset link and returns the email it belongs to. Throws if the link is used up or expired. */
+export async function checkResetLink(oobCode) {
+  return verifyPasswordResetCode(getFirebaseAuth(), oobCode)
+}
+
+/** Sets the new password. The link can only be used once. */
+export async function finishPasswordReset(oobCode, newPassword) {
+  await confirmPasswordReset(getFirebaseAuth(), oobCode, newPassword)
+}
+
+/** Plain-words message for a bad or old emailed link. */
+export function linkProblemMessage(err) {
+  const code = (err && err.code) || ''
+  if (code.includes('expired-action-code')) return 'This link has expired. Go back to the sign-in page and ask for a new one.'
+  if (code.includes('invalid-action-code')) return 'This link has already been used, or it is not valid. If you already confirmed your email or changed your password, you can sign in now. Otherwise ask for a new link.'
+  if (code.includes('weak-password')) return 'Choose a stronger password (at least 8 characters).'
+  if (code.includes('user-disabled')) return 'This account has been disabled. Please contact support@yativerse.ai.'
+  if (code.includes('network')) return 'Could not reach the server. Check your connection and try again.'
+  return 'Something went wrong with this link. Go back to the sign-in page and ask for a new one.'
 }
