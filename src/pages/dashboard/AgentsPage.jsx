@@ -320,7 +320,7 @@ export default function AgentsPage() {
           {/* Header */}
           <div className="flex items-center border-b border-flow-ink/10 px-5 py-3">
             <Bot size={16} className="mr-2 text-flow-ink/70" />
-            <span className="text-sm font-semibold text-flow-ink/75">AI Agents</span>
+            <span className="text-sm font-semibold text-flow-ink/75">Spark</span>
             {demo && <span className="ml-3 text-xs text-flow-ink/70">· sample data</span>}
           </div>
 

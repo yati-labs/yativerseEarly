@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useEffect } from "rea
 import { Navigate, useLocation } from "react-router-dom";
 import { isAuthenticated, getStoredEmail, clearSession, enforceSessionOnly } from "./api";
 import { clearEntitlementsCache, useEntitlements } from "./useEntitlements";
+import { levelOf, atLeast } from "./accessLevel";
 
 // Runs once when the app loads, before anything reads the stored login.
 enforceSessionOnly();
@@ -79,15 +80,14 @@ export function RequireAuth({ children }) {
 }
 
 /**
- * Gates Founder OS pages (Agents, Contacts, Drafts, Deals).
- * While entitlements are loading, renders nothing to avoid a flash.
- * If founderOS is false, redirects to the plan page.
+ * Gates a dashboard page by plan level ("full" = a Thread plan, "spark" = a Spark plan).
+ * While entitlements are loading, renders nothing. Too low a level goes to the Plan page.
  */
-export function RequireFounderOS({ children }) {
+export function RequireLevel({ level, children }) {
   const { data, loading } = useEntitlements();
 
   if (loading) return null;
-  if (!data?.founderOS) {
+  if (!atLeast(levelOf(data), level)) {
     return <Navigate to="/dashboard/plan" replace />;
   }
   return children;
