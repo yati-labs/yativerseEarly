@@ -3,9 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LayoutGrid,
   CreditCard,
-  Bot,
+  Sparkles,
   Users,
-  Mail,
   TrendingUp,
   Settings,
   Lock,
@@ -16,19 +15,22 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { useEntitlements } from "../../lib/useEntitlements";
+import { levelOf, atLeast } from "../../lib/accessLevel";
 import { countUnreadReplies, REPLIES_CHANGED_EVENT } from "../../lib/foundersApi";
 import { AiConsentPrompt } from "./AiConsent";
 import useFlowTheme from "../flow/useFlowTheme";
 
+// Same order as the app (Today, Spark, Inbox, Thread, More). `needs` is the plan level that
+// opens the page: "full" = a Thread plan, "spark" = a Spark plan. Inbox opens for everyone
+// (Basic sees a preview).
 const LIVE_ITEMS = [
   { icon: LayoutGrid,  label: "Overview",  to: "/dashboard" },
-  { icon: CreditCard,  label: "Plan",      to: "/dashboard/plan" },
+  { icon: Sparkles,    label: "Spark",     to: "/dashboard/spark",    needs: "spark" },
+  { icon: Inbox,       label: "Inbox",     to: "/dashboard/inbox",    badge: "replies" },
   { icon: Mic,         label: "Meetings",  to: "/dashboard/meetings" },
-  { icon: Bot,         label: "AI Agents", to: "/dashboard/agents",   founderOS: true },
-  { icon: Inbox,       label: "Inbox",     to: "/dashboard/inbox",    founderOS: true },
-  { icon: Users,       label: "Contacts",  to: "/dashboard/contacts", founderOS: true },
-  { icon: Mail,        label: "Drafts",    to: "/dashboard/drafts",   founderOS: true, badge: "replies" },
-  { icon: TrendingUp,  label: "Deals",     to: "/dashboard/deals",    founderOS: true },
+  { icon: Users,       label: "Contacts",  to: "/dashboard/contacts", needs: "spark" },
+  { icon: TrendingUp,  label: "Deals",     to: "/dashboard/deals",    needs: "spark" },
+  { icon: CreditCard,  label: "Plan",      to: "/dashboard/plan" },
   { icon: Settings,    label: "Settings",  to: "/dashboard/settings" },
 ];
 
@@ -69,11 +71,11 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
   useFlowTheme();
   const { pathname } = useLocation();
   const { data: entitlements } = useEntitlements();
-  const hasFounderOS = entitlements?.founderOS ?? true; // default true while loading to avoid flash
+  const level = levelOf(entitlements); // null while loading: nothing shows as locked yet, to avoid a flash
   // Team members (ADMIN_EMAILS on the server) also see the Orders page.
   const items = entitlements?.isAdmin ? [...LIVE_ITEMS, { icon: Package, label: "Admin: Orders", to: "/dashboard/admin" }] : LIVE_ITEMS;
   const { demo } = useAuth();
-  const unreadReplies = useUnreadReplies(!demo && entitlements?.founderOS === true);
+  const unreadReplies = useUnreadReplies(!demo && atLeast(level, "full"));
 
   return (
     <>
@@ -100,15 +102,15 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
       )}
 
       <nav className="flex flex-col gap-1">
-        {items.map(({ icon: Icon, label, to, founderOS: needsFounderOS, badge }) => {
-          const locked = needsFounderOS && !hasFounderOS;
+        {items.map(({ icon: Icon, label, to, needs, badge }) => {
+          const locked = needs && level != null && !atLeast(level, needs);
           const active = to && pathname === to;
 
           if (locked) {
             return (
               <div
                 key={label}
-                title="Upgrade your plan to unlock"
+                title={needs === "spark" ? "Part of a Spark plan" : "Upgrade your plan to unlock"}
                 className="flex cursor-not-allowed items-center gap-3 rounded-full px-4 py-2.5 text-sm text-flow-ink/70"
               >
                 <Lock size={15} />
