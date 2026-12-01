@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import {
   Plus, Trash2, Send, Bot, User, Zap, CheckCircle,
   AlertCircle, Loader2, ChevronDown, ChevronUp,
@@ -74,6 +75,7 @@ function MessageBubble({ msg }) {
         }`}>
           {isUser ? msg.content : (
             <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
               components={{
                 p:      ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
                 ul:     ({ children }) => <ul className="mb-2 ml-4 list-disc space-y-1">{children}</ul>,
@@ -85,6 +87,18 @@ function MessageBubble({ msg }) {
                 h1:     ({ children }) => <h1 className="mb-1 text-base font-bold text-flow-ink">{children}</h1>,
                 h2:     ({ children }) => <h2 className="mb-1 text-sm font-bold text-flow-ink">{children}</h2>,
                 h3:     ({ children }) => <h3 className="mb-1 text-sm font-semibold text-flow-ink">{children}</h3>,
+                // Tables (e.g. a list of contacts) scroll sideways inside the bubble instead of widening it
+                table:  ({ children }) => (
+                  <div className="mb-2 max-w-full overflow-x-auto rounded-lg border border-flow-ink/10">
+                    <table className="w-full border-collapse text-left text-xs">{children}</table>
+                  </div>
+                ),
+                thead:  ({ children }) => <thead className="bg-flow-ink/[0.04] text-flow-ink">{children}</thead>,
+                th:     ({ children }) => <th className="whitespace-nowrap px-3 py-2 font-semibold">{children}</th>,
+                tr:     ({ children }) => <tr className="border-t border-flow-ink/10 first:border-t-0">{children}</tr>,
+                td:     ({ children }) => <td className="px-3 py-1.5 align-top">{children}</td>,
+                a:      ({ href, children }) => <a href={href} target="_blank" rel="noreferrer" className="underline underline-offset-2">{children}</a>,
+                hr:     () => <hr className="my-3 border-flow-ink/10" />,
               }}
             >
               {msg.content}
@@ -306,7 +320,7 @@ export default function AgentsPage() {
           {/* Header */}
           <div className="flex items-center border-b border-flow-ink/10 px-5 py-3">
             <Bot size={16} className="mr-2 text-flow-ink/70" />
-            <span className="text-sm font-semibold text-flow-ink/75">AI Agents</span>
+            <span className="text-sm font-semibold text-flow-ink/75">Spark</span>
             {demo && <span className="ml-3 text-xs text-flow-ink/70">· sample data</span>}
           </div>
 

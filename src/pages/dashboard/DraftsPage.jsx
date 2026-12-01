@@ -47,7 +47,7 @@ function initials(name) {
 const FIELD = "w-full rounded-xl border border-flow-ink/10 bg-flow-white px-3.5 py-2.5 text-sm text-flow-ink placeholder-flow-ink/45 outline-none transition focus:border-flow-ink/20";
 const LABEL = "mb-1.5 block text-xs font-semibold text-flow-ink/70";
 
-export default function DraftsPage() {
+export default function DraftsPage({ embedded = false, forcedTab = null }) {
   const { demo, logout } = useAuth();
   const [approvals, setApprovals]       = useState([]);
   const [loading, setLoading]           = useState(true);
@@ -56,7 +56,8 @@ export default function DraftsPage() {
   const [entitlements, setEntitlements] = useState(null);
   const [toast, setToast]               = useState(null);
   const [composeOpen, setComposeOpen]   = useState(false);
-  const [tab, setTab]                   = useState("pending"); // "pending" | "sent"
+  const [tab, setTab]                   = useState(forcedTab || "pending"); // "pending" | "sent"
+  useEffect(() => { if (forcedTab) setTab(forcedTab); }, [forcedTab]);
   const [sent, setSent]                 = useState(null);      // null = not loaded
   const [checking, setChecking]         = useState(false);
   const [checkedAt, setCheckedAt]       = useState(null);
@@ -322,14 +323,14 @@ export default function DraftsPage() {
   );
 
   return (
-    <div className="flex min-h-screen bg-flow-cream font-body text-flow-ink">
-      <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
+    <div className={embedded ? "text-flow-ink" : "flex min-h-screen bg-flow-cream font-body text-flow-ink"}>
+      {!embedded && <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />}
 
-      <main className="flex-1 px-5 py-8 sm:px-8 lg:px-10">
+      <main className={embedded ? "" : "flex-1 px-5 py-8 sm:px-8 lg:px-10"}>
         {/* Header */}
         <div className="mb-6 flex items-center justify-between gap-3">
           <div>
-            <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Drafts</h1>
+            {!embedded && <h1 className="dsp text-[2.25rem] font-bold text-flow-ink sm:text-[3rem]">Drafts</h1>}
             <p className="mt-1 text-sm text-flow-ink/75">
               {loading ? "Loading…" : `${approvals.length} pending approval${approvals.length !== 1 ? "s" : ""}`}
               {demo && " · sample data"}
@@ -366,7 +367,7 @@ export default function DraftsPage() {
           </div>
         </div>
 
-        <div className="mb-5 flex gap-1 rounded-xl border border-flow-ink/10 bg-flow-white p-1 text-xs font-semibold sm:inline-flex">
+        <div className={`mb-5 flex gap-1 rounded-xl border border-flow-ink/10 bg-flow-white p-1 text-xs font-semibold sm:inline-flex ${embedded ? "hidden" : ""}`}>
           {[["pending", `Pending · ${approvals.length}`], ["sent", "Sent"]].map(([key, label]) => (
             <button
               key={key}

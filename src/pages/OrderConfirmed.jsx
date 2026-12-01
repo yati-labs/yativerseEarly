@@ -79,11 +79,19 @@ export default function OrderConfirmed() {
                 )}
                 <ul className="mx-auto mt-8 max-w-md space-y-3 text-left font-body text-sm leading-6 text-white/80">
                   <li><strong className="text-white">Check your email.</strong> We sent your order details, your monthly price schedule and how to cancel.</li>
-                  <li><strong className="text-white">Sign in with the same email</strong> to open your dashboard and finish setting up your workspace.</li>
+                  <li><strong className="text-white">Open your dashboard.</strong> Use the <em>same email you ordered with</em>. Your plan is already attached to it.
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-white/70">
+                      <li><strong className="text-white/90">New to yAtIverse?</strong> Choose <em>Create account</em>, enter that email and pick a password. We email you a link to confirm your address. Open it, then sign in.</li>
+                      <li><strong className="text-white/90">Already have an account?</strong> Just sign in with that email.</li>
+                    </ul>
+                  </li>
                   <li><strong className="text-white">Shipping.</strong> We email you when your device ships. We ship within the United States.</li>
                   <li>Returns and cancellation terms are on the <Link to="/returns" className="underline">Returns page</Link>.</li>
                 </ul>
-                <Link to="/login" className="mt-8 inline-flex rounded-full px-8 py-3 font-display text-sm font-bold text-black" style={{ background: `linear-gradient(135deg,${GOLD},#F5D27A)` }}>Sign in to your dashboard</Link>
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  <Link to="/login?mode=signup" className="inline-flex rounded-full px-8 py-3 font-display text-sm font-bold text-black" style={{ background: `linear-gradient(135deg,${GOLD},#F5D27A)` }}>Create account</Link>
+                  <Link to="/login" className="inline-flex rounded-full border border-white/30 px-8 py-3 font-display text-sm font-bold text-white">I already have an account</Link>
+                </div>
               </>
             )}
             {state === 'pending' && (
