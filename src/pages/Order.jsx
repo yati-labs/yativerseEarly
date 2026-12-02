@@ -35,7 +35,7 @@ function Price({ now, was, suffix = '', label }) {
     </span>
   )
 }
-const Badge = ({ children }) => <span className="rounded-full bg-flow-ink px-2.5 py-1 text-xs font-semibold text-flow-cream">{children}</span>
+const Badge = ({ children }) => <span className="inline-block whitespace-nowrap rounded-full bg-flow-ink px-2.5 py-1 text-xs font-semibold text-flow-cream">{children}</span>
 
 function Cell({ v }) {
   if (v === true) return <><span className="mx-auto flex h-6 w-6 items-center justify-center rounded-full bg-flow-ink text-flow-cream"><Check className="h-3.5 w-3.5" aria-hidden="true" /></span><span className="sr-only">Included</span></>
@@ -189,7 +189,7 @@ export default function Order() {
                               ? <Price now={0} label="FREE" suffix="/mo" />
                               : <Price now={enroll ? c.price : CHANGE_PRICES.capture[c.id]} suffix="/mo" was={enroll ? CHANGE_PRICES.capture[c.id] : null} />}
                           </div>
-                          {c.price > 0 && enroll && <p className="mb-3"><Badge>Save {usd(CHANGE_PRICES.capture[c.id] - c.price)}/mo with six months</Badge></p>}
+                          {c.price > 0 && enroll && <p className="mb-3"><Badge>{`Save ${usd(CHANGE_PRICES.capture[c.id] - c.price)}/mo`}</Badge></p>}
                           <ul className="font-body text-xs leading-5 text-flow-ink/75">
                             <li>{c.minutes}</li>
                             <li>90-day searchable history</li>
@@ -229,13 +229,18 @@ export default function Order() {
                       <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => pickSpark(s.id)} className={`rounded-flow-md p-5 text-left sm:col-span-2 ${card(on)}`}>
                         <p className="font-display text-base font-bold">{s.name}</p>
                         <div className="my-2">{offer.active ? <Price now={s.intro} was={s.price} suffix=" per user/mo" /> : <Price now={s.price} suffix=" per user/mo" />}</div>
-                        <p className="font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.credit}</p>
-                        <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.noQuotas}</p>
-                        <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.covers} {SPARK_COPY.creditExplain}</p>
+                        <p className="font-body text-sm leading-6 text-flow-ink">{SPARK_COPY.tagline}</p>
+                        <ul className="mt-2 space-y-1 font-body text-xs leading-5 text-flow-ink/75">
+                          {SPARK_COPY.bullets.map((b) => <li key={b}>• {b}</li>)}
+                          <li>• {SPARK_COPY.credit}</li>
+                        </ul>
                       </button>
                     )
                   })}
                 </div>
+                <p className="mt-3 font-body text-xs text-flow-ink/75">
+                  What is a credit?<InfoTip title="Usage credits">{SPARK_COPY.creditExplain} Your $249 per user pays for the Spark agent seat and team support; the 250 monthly credits are what the agent spends on AI and data when it works for you. Included credits do not roll over; credits you add last 12 months.</InfoTip>
+                </p>
                 {sparkId && (
                   <div className="mt-4 rounded-flow-md bg-flow-stone p-5 font-body text-sm">
                     <label className="font-semibold" htmlFor="spark-users">How many people will use Spark?</label>

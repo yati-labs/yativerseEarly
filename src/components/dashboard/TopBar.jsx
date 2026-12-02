@@ -6,7 +6,7 @@ function greeting() {
   return "Good evening";
 }
 
-export default function TopBar({ email }) {
+export default function TopBar({ email, onLogout }) {
   const name = email ? email.split("@")[0] : "Founder";
   const today = new Date().toLocaleDateString(undefined, {
     weekday: "long",
@@ -22,6 +22,7 @@ export default function TopBar({ email }) {
           {greeting()}, <span className="capitalize">{name}</span>.
         </h1>
       </div>
+      {onLogout && <button type="button" onClick={onLogout} className="self-start rounded-full border border-flow-ink/20 px-4 py-2 text-sm font-semibold lg:hidden">Log out</button>}
     </div>
   );
 }

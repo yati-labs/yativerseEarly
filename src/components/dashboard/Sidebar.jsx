@@ -20,6 +20,7 @@ import { levelOf, atLeast } from "../../lib/accessLevel";
 import { countUnreadReplies, REPLIES_CHANGED_EVENT } from "../../lib/foundersApi";
 import { AiConsentPrompt } from "./AiConsent";
 import GuidedTour from "./GuidedTour";
+import UsageBanner from "./UsageBanner";
 import useFlowTheme from "../flow/useFlowTheme";
 
 // Same order as the app (Today, Spark, Inbox, Thread, More). `needs` is the plan level that
@@ -77,7 +78,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
   const level = levelOf(entitlements); // null while loading: nothing shows as locked yet, to avoid a flash
   // Team members (ADMIN_EMAILS on the server) also see the Orders page.
   const items = entitlements?.isAdmin ? [...LIVE_ITEMS, { icon: Package, label: "Admin: Orders", to: "/dashboard/admin" }] : LIVE_ITEMS;
-  const { demo } = useAuth();
+  const { demo, email } = useAuth();
   const unreadReplies = useUnreadReplies(!demo && atLeast(level, "full"));
 
   return (
@@ -89,6 +90,13 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
           Founder Command Center
         </span>
       </Link>
+
+      <div className="mb-4 flex items-center justify-between gap-2 px-1 text-xs text-flow-ink/75">
+        <span className="truncate" title={email || ""}>{email || "Signed in"}</span>
+        <button type="button" onClick={onLogout} className="inline-flex shrink-0 items-center gap-1 font-semibold text-flow-ink underline">
+          <LogOut size={13} aria-hidden="true" /> Log out
+        </button>
+      </div>
 
       {planLabel && (
         <Link
@@ -161,18 +169,12 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
         ))}
       </nav>
 
-      <button
-        onClick={onLogout}
-        className="mt-auto flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium text-flow-ink/75 transition hover:bg-flow-ink/[0.05] hover:text-flow-ink"
-      >
-        <LogOut size={17} />
-        Log out
-      </button>
     </aside>
     {/* Every dashboard page has the sidebar, so the consent prompt lives here (outside the
         aside, which is hidden on small screens). */}
     <AiConsentPrompt />
     <GuidedTour />
+    {!demo && <UsageBanner />}
     </>
   );
 }

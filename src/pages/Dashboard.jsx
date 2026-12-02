@@ -16,6 +16,7 @@ import {
 import SEO from "../components/SEO";
 import Sidebar from "../components/dashboard/Sidebar";
 import TopBar from "../components/dashboard/TopBar";
+import UsageMeters from "../components/dashboard/UsageMeters";
 import ComingSoonCard from "../components/dashboard/ComingSoonCard";
 import AgentsLaunchCard from "../components/dashboard/AgentsLaunchCard";
 import { useAuth } from "../lib/auth";
@@ -93,7 +94,7 @@ export default function Dashboard() {
       <Sidebar onLogout={logout} planLabel={entitlements?.planName} planStatus={entitlements?.status} />
 
       <main className="flex-1 px-5 py-8 sm:px-8 lg:px-10">
-        <TopBar email={email} />
+        <TopBar email={email} onLogout={logout} />
 
         {demo && (
           <div className="mb-6 flex items-start gap-2.5 rounded-2xl bg-flow-stone px-4 py-3 text-sm text-flow-ink">
@@ -136,6 +137,8 @@ export default function Dashboard() {
             </ul>
           </section>
         </div>
+
+        {!demo && <UsageMeters className="mt-4" />}
 
         <h2 className="mb-3 mt-10 text-sm font-semibold text-flow-ink/75">Coming in later phases</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

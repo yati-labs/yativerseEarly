@@ -3,6 +3,7 @@ import {
   Mic, AlertCircle, RefreshCw, Trash2, RotateCcw, Loader2, CheckSquare, Lightbulb,
   HelpCircle, Quote, Users, ListChecks, Search, X, Pencil,
 } from "lucide-react";
+import EmptyState from "../../components/dashboard/EmptyState";
 import Sidebar from "../../components/dashboard/Sidebar";
 import { REAUTHED_EVENT } from "../../components/SessionExpiredDialog";
 import { useAuth } from "../../lib/auth";
@@ -358,13 +359,9 @@ export default function MeetingsPage() {
             {[0, 1].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-flow-white" />)}
           </div>
         ) : meetings.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-flow-md bg-flow-white px-6 py-16 text-center">
-            <Mic size={28} className="text-flow-ink/45" />
-            <p className="text-sm text-flow-ink/75">No recordings yet.</p>
-            <p className="max-w-sm text-xs text-flow-ink/70">
-              Record with your pen, then open the yAtI app. New recordings upload automatically and appear here with a summary.
-            </p>
-          </div>
+          <EmptyState icon={Mic} title="No recordings yet"
+            text="Press record on your Thread, then open the yAtI app. New recordings upload automatically and show up here with a summary and transcript."
+            action={{ label: "How recording works", to: "/dashboard/help" }} secondary={{ label: "Connect your calendar", to: "/dashboard/settings" }} />
         ) : (
           <>
           <div className="relative mb-4">

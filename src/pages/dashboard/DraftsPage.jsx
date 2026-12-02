@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import {
   Mail, CheckCircle, XCircle, AlertCircle, RefreshCw, Pencil, Sparkles, X, Plus, Reply, Eye, Loader2,
 } from "lucide-react";
+import EmptyState from "../../components/dashboard/EmptyState";
 import Sidebar from "../../components/dashboard/Sidebar";
 import { REAUTHED_EVENT } from "../../components/SessionExpiredDialog";
 import { useAuth } from "../../lib/auth";
@@ -403,10 +404,8 @@ export default function DraftsPage({ embedded = false, forcedTab = null }) {
             ))}
           </div>
         ) : approvals.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-flow-md bg-flow-white px-6 py-16 text-center">
-            <Mail size={28} className="text-flow-ink/45" />
-            <p className="text-sm text-flow-ink/70">No pending drafts — all caught up.</p>
-          </div>
+          <EmptyState icon={Mail} title="No drafts waiting" text="Nothing needs your approval right now. When Spark or your inbox assistant drafts an email, it shows up here for you to review before anything is sent."
+            action={{ label: "Open Spark", to: "/dashboard/spark" }} secondary={{ label: "Connect Gmail", to: "/dashboard/settings" }} />
         ) : (
           <div className="grid gap-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
             {/* List */}
@@ -690,12 +689,9 @@ function SentView({ sent, demo, onOpened }) {
   }
   if (sent.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-flow-md bg-flow-white px-6 py-16 text-center">
-        <Mail size={28} className="text-flow-ink/45" />
-        <p className="text-sm text-flow-ink/70">
-          {demo ? "Sign in to see emails you've sent." : "Nothing sent in the last 30 days."}
-        </p>
-      </div>
+      <EmptyState icon={Mail} title={demo ? "Sign in to see sent emails" : "Nothing sent in the last 30 days"}
+        text="Emails you approve and send from here will be listed with their replies."
+        action={{ label: "Review drafts", to: "/dashboard/inbox" }} />
     );
   }
   return (
