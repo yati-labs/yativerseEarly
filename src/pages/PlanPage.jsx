@@ -5,12 +5,12 @@ import SEO from "../components/SEO";
 import Sidebar from "../components/dashboard/Sidebar";
 import { useAuth } from "../lib/auth";
 import { clearEntitlementsCache } from "../lib/useEntitlements";
-import { getEntitlements, changeSubscription, cancelSubscription, listOrders } from "../lib/api";
+import { getEntitlements, changeSubscription, cancelSubscription, undoCancelSubscription, listOrders } from "../lib/api";
 import { saveSelection } from "../lib/orderFlow";
 import SparkWallet from "../components/dashboard/SparkWallet";
 import { requestScaleQuote } from "../lib/orderApi";
 import { SPARK_COPY, sparkName } from "../lib/catalog";
-import { CAPTURE, SPARK, SPARK_SCALE, DEVICES, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, usd } from "../lib/catalog";
+import { CAPTURE, SPARK, SPARK_SCALE, DEVICES, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, toCredits, usd } from "../lib/catalog";
 import { SAMPLE_ENTITLEMENTS } from "../lib/sampleRingData";
 
 /**
@@ -177,7 +177,7 @@ export default function PlanPage() {
   // Why a Thread plan button is not offered, or null when it is.
   function captureBlock(id) {
     if (!captureId) return canBuy && ownsDevice ? null : "A Thread plan comes with a Thread device.";
-    if (CAPTURE_RANK[id] < CAPTURE_RANK[captureId] && inCommitment) return `Available after your six-month enrollment ends${p.commitment.endsAt ? " on " + fmtDate(p.commitment.endsAt) : ""}.`;
+    if (CAPTURE_RANK[id] < CAPTURE_RANK[captureId] && inCommitment) return `You can move down to this smaller plan once your six-month enrollment ends${p.commitment.endsAt ? " on " + fmtDate(p.commitment.endsAt) : ""}. Until then your current plan stays.`;
     return null;
   }
 
@@ -265,7 +265,7 @@ export default function PlanPage() {
                 <Row on={founderOs}>Connect Gmail, Calendar, Slack and HubSpot</Row>
                 <Row on={insights}>Founder OS insights from your Gmail</Row>
                 <Row on={meetingPrep}>Meeting prep from your Calendar</Row>
-                <Row on={sparkOn} note={sparkOn ? (p.spark?.usageBased ? `${p.spark.users} user${p.spark.users === 1 ? "" : "s"}, ${usd(p.spark.creditPerMonth)} usage credit a month` : (p.limits?.prospects ? `${p.limits.prospects} researched prospects and ${p.limits.actions} agent actions a month` : null)) : null}>
+                <Row on={sparkOn} note={sparkOn ? (p.spark?.usageBased ? `${p.spark.users} user${p.spark.users === 1 ? "" : "s"}, ${toCredits(p.spark.creditPerMonth)} usage credits a month` : (p.limits?.prospects ? `${p.limits.prospects} researched prospects and ${p.limits.actions} agent actions a month` : null)) : null}>
                   Spark sales agent: prospect research, outreach drafts, CRM updates
                 </Row>
               </ul>
@@ -282,7 +282,14 @@ export default function PlanPage() {
             </section>
 
             {notice && (
-              <div className={`mt-6 rounded-xl border px-4 py-3 text-sm ${notice.ok ? "border-flow-success/30 bg-flow-success/10 text-flow-success" : "border-flow-ink/15 bg-flow-stone"}`}>{notice.text}</div>
+              <div role="dialog" aria-modal="true" aria-label={notice.ok ? "Plan updated" : "Plan not changed"} className="fixed inset-0 z-50 flex items-center justify-center bg-flow-ink/40 p-4" onClick={() => setNotice(null)}>
+                <div className="w-full max-w-md rounded-2xl bg-flow-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+                  <h3 className="dsp text-xl font-bold">{notice.ok ? "Done" : "That did not go through"}</h3>
+                  <p className={`mt-3 text-sm ${notice.ok ? "text-flow-ink" : "text-flow-ink/85"}`}>{notice.text}</p>
+                  {!notice.ok && <p className="mt-3 text-xs text-flow-ink/65">Nothing was changed and you were not charged. If this keeps happening, email {SUPPORT_EMAIL} and quote the message above.</p>}
+                  <button autoFocus className="btn-primary mt-5 w-full" onClick={() => setNotice(null)}>OK</button>
+                </div>
+              </div>
             )}
 
             <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans</h3>
@@ -315,7 +322,7 @@ export default function PlanPage() {
                 return (
                   <div key={sp.id} className="sm:col-span-2">
                     <PlanOption name={sp.name} price={sp.price}
-                      lines={[SPARK_COPY.credit, SPARK_COPY.noQuotas, `${newUsers} user${newUsers === 1 ? "" : "s"} = ${usd(total)}/mo and ${usd(newUsers * sp.creditPerUser)} credit/mo`]} current={sparkId === sp.id}
+                      lines={[SPARK_COPY.credit, SPARK_COPY.noQuotas, `${newUsers} user${newUsers === 1 ? "" : "s"} = ${usd(total)}/mo and ${toCredits(newUsers * sp.creditPerUser)} credits/mo`, SPARK_COPY.covers]} current={sparkId === sp.id}
                       action={(can || canBuy) ? (
                         <div className="space-y-3">
                           <div className="flex items-center gap-3 text-sm">
@@ -380,7 +387,15 @@ export default function PlanPage() {
               </div>
             )}
             {cancelling && (
-              <p className="mt-6 text-sm text-flow-ink/75">A cancellation is scheduled. To change it, email {SUPPORT_EMAIL}.</p>
+              <div className="mt-6 text-sm text-flow-ink/75">
+                <p>A cancellation is scheduled.</p>
+                <button className={`${btn} mt-2`} disabled={busy} onClick={async () => {
+                  setBusy(true);
+                  try { const out = await undoCancelSubscription(sparkId && captureId ? "all" : sparkId ? "spark" : "capture"); clearEntitlementsCache(); setNotice({ ok: true, text: out.message || "Your plan will carry on. The cancellation is removed." }); setReload((n) => n + 1); }
+                  catch (err) { setNotice({ ok: false, text: err.message }); }
+                  finally { setBusy(false); }
+                }}>Keep my plan</button>
+              </div>
             )}
 
             <YourOrders orders={orders} />

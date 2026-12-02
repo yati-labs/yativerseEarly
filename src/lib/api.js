@@ -350,6 +350,19 @@ export async function cancelSubscription(target) {
   return data
 }
 
+/** Removes a scheduled cancellation. target: 'spark' | 'capture' | 'all'. Owner only. */
+export async function undoCancelSubscription(target) {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/subscription/undo-cancel`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ target }),
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || 'Could not undo the cancellation.')
+  return data
+}
 
 // ---- Team-only order tools (the server checks ADMIN_EMAILS; these only exist so the Admin page can call them).
 async function adminRequest(path, body) {
@@ -385,6 +398,7 @@ async function sparkCall(path, method = 'GET', body) {
 export const getSparkWallet = () => sparkCall('spark/wallet')
 /** Starts a card payment for $50, $100 or $250 of credit. Credit is added only after the payment succeeds. */
 export const startSparkTopUp = (amountDollars) => sparkCall('spark/wallet/topup', 'POST', { amountDollars })
+export const dismissScalePrompt = () => sparkCall('spark/scale/dismiss', 'POST', {})
 export const saveSparkAutoTopUp = (settings) => sparkCall('spark/wallet/auto', 'POST', settings)
 
 export const adminGrantPlan = (b) => adminRequest('/api/team/plan/grant', b)
