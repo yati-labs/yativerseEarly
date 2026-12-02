@@ -12,12 +12,14 @@ import {
   Mic,
   Inbox,
   Package,
+  LifeBuoy,
 } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { useEntitlements } from "../../lib/useEntitlements";
 import { levelOf, atLeast } from "../../lib/accessLevel";
 import { countUnreadReplies, REPLIES_CHANGED_EVENT } from "../../lib/foundersApi";
 import { AiConsentPrompt } from "./AiConsent";
+import GuidedTour from "./GuidedTour";
 import useFlowTheme from "../flow/useFlowTheme";
 
 // Same order as the app (Today, Spark, Inbox, Thread, More). `needs` is the plan level that
@@ -32,6 +34,7 @@ const LIVE_ITEMS = [
   { icon: TrendingUp,  label: "Deals",     to: "/dashboard/deals",    needs: "spark" },
   { icon: CreditCard,  label: "Plan",      to: "/dashboard/plan" },
   { icon: Settings,    label: "Settings",  to: "/dashboard/settings" },
+  { icon: LifeBuoy,    label: "Help",      to: "/dashboard/help" },
 ];
 
 const DISABLED_ITEMS = [
@@ -110,6 +113,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
             return (
               <div
                 key={label}
+                data-tour={label.toLowerCase()}
                 title={needs === "spark" ? "Part of a Spark plan" : "Upgrade your plan to unlock"}
                 className="flex cursor-not-allowed items-center gap-3 rounded-full px-4 py-2.5 text-sm text-flow-ink/70"
               >
@@ -123,7 +127,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
             active ? "bg-flow-ink text-flow-cream" : "text-flow-ink hover:bg-flow-ink/[0.06]"
           }`;
           return to ? (
-            <Link key={label} to={to} className={className}>
+            <Link key={label} to={to} className={className} data-tour={label.toLowerCase()}>
               <Icon size={17} />
               {label}
               {badge === "replies" && unreadReplies > 0 && (
@@ -168,6 +172,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
     {/* Every dashboard page has the sidebar, so the consent prompt lives here (outside the
         aside, which is hidden on small screens). */}
     <AiConsentPrompt />
+    <GuidedTour />
     </>
   );
 }

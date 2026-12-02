@@ -7,6 +7,7 @@ import useFlowTheme from '../components/flow/useFlowTheme'
 import SEO from '../components/SEO'
 import WaitlistForm from '../components/WaitlistForm'
 import ExitIntent from '../components/ExitIntent'
+import InfoTip from '../components/InfoTip'
 import { fadeUp } from '../lib/motion'
 import { track } from '../lib/tracking'
 import { getOfferStatus } from '../lib/offers'
@@ -292,7 +293,7 @@ export default function Order() {
             <aside ref={summaryRef} className="lg:sticky lg:top-28 lg:self-start" aria-label="Your order">
               <div className="rounded-flow-md bg-flow-white p-6 md:rounded-flow-lg md:p-8">
                 {q.bundle && <p className="pill mb-3 !bg-flow-yellow">Full bundle · 10% applied, prices rounded up</p>}
-                <h2 className="dsp mb-4 text-2xl font-bold">Your setup</h2>
+                <h2 className="dsp mb-4 text-2xl font-bold">Your setup<InfoTip title="How to read this">The device price is a holiday price. Plus and Pro are cheaper with a six-month enrollment and move to the month-to-month price after it unless you enroll again. Spark is billed monthly and includes 250 usage credits per user each month.</InfoTip></h2>
 
                 <dl className="font-body text-sm">
                   {q.device && <Row label={`${d.name} · device-only price`} value={usd(d.standalone)} />}

@@ -1,0 +1,104 @@
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../lib/auth'
+import { useEntitlements } from '../../lib/useEntitlements'
+import { levelOf, atLeast } from '../../lib/accessLevel'
+
+export const TOUR_EVENT = 'yati:start-tour'
+const KEY = 'yati_tour_done_v1'
+const seen = () => { try { return localStorage.getItem(KEY) === '1' } catch { return true } }
+const markSeen = () => { try { localStorage.setItem(KEY, '1') } catch { /* private mode: it just shows again */ } }
+
+/** Starts the tour from anywhere (for example the Help page or the sidebar). */
+export function startTour() { window.dispatchEvent(new Event(TOUR_EVENT)) }
+
+function stepsFor(level) {
+  const spark = atLeast(level, 'spark')
+  const thread = atLeast(level, 'full')
+  return [
+    { id: 'overview', title: 'Welcome to your command center', text: 'This tour takes about a minute. The menu on the left is how you move around. Your plan decides what opens; locked items show a padlock.' },
+    { id: 'meetings', title: 'Meetings', text: thread ? 'Everything Thread records lands here as a transcript and summary. Open a meeting to search it or turn it into follow-ups.' : 'Recordings from your Thread device show up here. Your free Basic access keeps the device working; a Thread plan adds longer history and insights.' },
+    { id: 'inbox', title: 'Inbox', text: 'Drafts, sent emails and replies in one place. Nothing is sent until you approve it.' },
+    spark
+      ? { id: 'spark', title: 'Spark, your sales agent', text: 'Tell Spark who you want to reach. It researches companies, drafts outreach and prepares CRM updates, and you approve each step. Contacts and Deals hold the results.' }
+      : { id: 'spark', title: 'Spark, your sales agent', text: 'Spark is part of a Spark Business plan: it researches prospects, drafts outreach and updates your CRM while you approve each step. You can add it from Plan any time.' },
+    { id: 'plan', title: 'Plan: billing and usage credits', text: 'See your plan, your billing month and your Spark usage credits, add credits, upgrade, or cancel. An upgrade starts right away and you pay only the difference for the days left.' },
+    { id: 'settings', title: 'Settings and connected accounts', text: 'Connect Gmail, Calendar, Slack and HubSpot here, and set who you want to reach. You can disconnect at any time.' },
+    { id: 'help', title: 'Help is always here', text: 'The Help page answers common questions about billing, credits and recording, and you can replay this tour from there.' },
+  ]
+}
+
+/** First-visit tour of the dashboard menu, replayable from Help. Mounted once, inside the sidebar. */
+export default function GuidedTour() {
+  const { demo } = useAuth()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { data: entitlements } = useEntitlements()
+  const level = levelOf(entitlements)
+  const [step, setStep] = useState(null) // null = closed
+  const [rect, setRect] = useState(null)
+
+  // First visit: offer the tour on the overview page once the plan is known.
+  useEffect(() => {
+    if (demo || level == null || pathname !== '/dashboard' || seen()) return undefined
+    const t = setTimeout(() => setStep(0), 900)
+    return () => clearTimeout(t)
+  }, [demo, level, pathname])
+
+  useEffect(() => {
+    const open = () => { if (pathname !== '/dashboard') navigate('/dashboard'); setStep(0) }
+    window.addEventListener(TOUR_EVENT, open)
+    return () => window.removeEventListener(TOUR_EVENT, open)
+  }, [navigate, pathname])
+
+  const steps = stepsFor(level || 'basic')
+  const cur = step != null ? steps[step] : null
+
+  const measure = useCallback(() => {
+    if (!cur) { setRect(null); return }
+    const el = document.querySelector(`[data-tour="${cur.id}"]`)
+    if (el && el.offsetParent !== null) {
+      const r = el.getBoundingClientRect()
+      setRect({ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 })
+    } else setRect(null) // menu hidden on small screens: the card is shown in the middle
+  }, [cur])
+  useLayoutEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
+
+  useEffect(() => {
+    if (step == null) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') close() }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function close() { markSeen(); setStep(null) }
+  if (!cur) return null
+  const last = step === steps.length - 1
+  const cardStyle = rect && window.innerWidth >= 1024
+    ? { position: 'fixed', top: Math.max(16, Math.min(rect.top, window.innerHeight - 260)), left: rect.left + rect.width + 20 }
+    : { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)' }
+
+  return (
+    <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Dashboard tour">
+      {rect
+        ? <div className="pointer-events-none fixed rounded-2xl ring-2 ring-white" style={{ ...rect, boxShadow: '0 0 0 9999px rgba(0,0,0,0.55)' }} />
+        : <div className="fixed inset-0 bg-black/55" />}
+      <div style={cardStyle} className="w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-white p-5 text-black shadow-2xl">
+        <p className="text-xs font-semibold text-black/55">Step {step + 1} of {steps.length}</p>
+        <h3 className="mt-1 text-lg font-bold">{cur.title}</h3>
+        <p className="mt-2 text-sm leading-6 text-black/75">{cur.text}</p>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <button onClick={close} className="text-sm text-black/60 underline">Skip tour</button>
+          <div className="flex gap-2">
+            {step > 0 && <button onClick={() => setStep(step - 1)} className="rounded-full border border-black/20 px-4 py-2 text-sm font-semibold">Back</button>}
+            <button autoFocus onClick={() => (last ? close() : setStep(step + 1))} className="rounded-full bg-black px-4 py-2 text-sm font-semibold text-white">{last ? 'Done' : 'Next'}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

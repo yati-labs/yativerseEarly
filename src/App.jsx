@@ -26,6 +26,7 @@ const InboxHub = lazy(() => import('./pages/dashboard/InboxHub'))
 const DealsPage = lazy(() => import('./pages/dashboard/DealsPage'))
 const MeetingsPage = lazy(() => import('./pages/dashboard/MeetingsPage'))
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'))
+const HelpPage = lazy(() => import('./pages/dashboard/HelpPage'))
 const AdminOrdersPage = lazy(() => import('./pages/dashboard/AdminOrdersPage'))
 import { AuthProvider, RequireAuth, RequireLevel } from './lib/auth'
 import { ChatProvider } from './lib/chatContext'
@@ -159,6 +160,14 @@ export default function App() {
             element={
               <RequireAuth>
                 <MeetingsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/dashboard/help"
+            element={
+              <RequireAuth>
+                <HelpPage />
               </RequireAuth>
             }
           />
