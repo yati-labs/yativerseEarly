@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
+import { streamableMarkdown } from '../../lib/streamableMarkdown'
 import remarkGfm from 'remark-gfm'
 import {
   Plus, Trash2, Send, Bot, User, Zap, CheckCircle,
@@ -270,6 +271,7 @@ export default function AgentsPage() {
     sessions, sessionsLoading, activeSessionId,
     messages, sending,
     sseState, sseEvents, hitlData, sseError,
+    chatSteps, chatPartial,
     toast,
     loadSession, handleNewChat, handleDeleteSession,
     handleSend, handleStartProspecting, handleApprove,
@@ -281,7 +283,7 @@ export default function AgentsPage() {
   // Scroll to bottom on new messages / stream updates
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, sseState])
+  }, [messages, sseState, chatSteps.length, Math.floor((chatPartial?.length ?? 0) / 120)])
 
   // Load entitlements for sidebar label
   useEffect(() => {
@@ -353,14 +355,15 @@ export default function AgentsPage() {
                       <Loader2 size={13} className="animate-spin text-flow-ink/75" />
                     </div>
                     <div className="flex flex-col gap-1 rounded-flow-md bg-flow-white px-4 py-2.5 text-sm text-flow-ink/70">
-                      {sseEvents.filter(ev => ev.type === 'step').slice(-1).map((ev, i) => (
-                        <span key={i} className="text-flow-ink/75">{ev.detail}</span>
-                      ))}
-                      {sseEvents.filter(ev => ev.type === 'step').length === 0 && (
-                        <span>Thinking…</span>
-                      )}
+                      <span className="text-flow-ink/75">
+                        {chatPartial ? 'Writing…' : chatSteps.length ? chatSteps[chatSteps.length - 1] : 'Thinking…'}
+                      </span>
                     </div>
                   </div>
+                )}
+                {/* The answer as Spark writes it, never showing half-written Markdown */}
+                {sending && chatPartial && (
+                  <MessageBubble msg={{ role: 'assistant', content: streamableMarkdown(chatPartial) }} />
                 )}
               </div>
             )}
