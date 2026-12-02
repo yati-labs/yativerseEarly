@@ -6,6 +6,7 @@ import { requestScaleQuote } from '../../lib/orderApi'
 import { getStoredEmail } from '../../lib/api'
 import { toCredits } from '../../lib/catalog'
 import InfoTip from '../InfoTip'
+import { Meter } from './UsageMeters'
 
 const cr = (d) => `${toCredits(d)} credits`
 const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -53,6 +54,19 @@ export default function SparkWallet() {
       <h3 className="dsp text-xl font-bold">Spark usage credit<InfoTip title="What are credits?">Credits pay for the AI and data Spark uses when it works for you. 1 credit is $0.20 of usage. Each Spark user gets 250 credits every billing month; unused included credits do not roll over.</InfoTip></h3>
       <p className="mt-2 text-3xl font-bold">{toCredits(w.availableDollars)} <span className="text-sm font-normal text-flow-ink/70">credits available</span></p>
       <p className="text-xs text-flow-ink/60">1 credit is $0.20 of usage at list rates.</p>
+      {(() => {
+        const n = (d) => Math.round(Number(d || 0) / 0.2), used = n(w.spentThisCycleDollars), total = n(Number(w.availableDollars) + Number(w.spentThisCycleDollars))
+        const pct = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0
+        return <div className="mt-4"><Meter label="Used this month" value={`${used.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} credits`} pct={pct} /></div>
+      })()}
+      {data.usageByType && data.usageByType.length > 0 && (
+        <div className="mt-4">
+          <h4 className="font-display text-sm font-bold">What it was used for<InfoTip title="Usage by type">Credits used this billing month, grouped by the kind of work Spark did.</InfoTip></h4>
+          <ul className="mt-2 space-y-1 text-sm text-flow-ink/75">
+            {data.usageByType.map((u) => <li key={u.label} className="flex justify-between gap-3"><span>{u.label}</span><span>{toCredits(u.dollars)} credits</span></li>)}
+          </ul>
+        </div>
+      )}
       <ul className="mt-3 space-y-1 text-sm text-flow-ink/75">
         <li>{cr(w.includedDollars)} included this month{w.includedExpiresAt ? `, renews ${day(w.includedExpiresAt)}. Unused included credit does not roll over.` : '.'}</li>
         <li>{cr(w.paidDollars)} added by you{w.paidLots.length ? `. Earliest expiry ${day(w.paidLots[0].expiresAt)}; added credit lasts 12 months.` : '.'}</li>
