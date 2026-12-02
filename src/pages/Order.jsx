@@ -13,7 +13,7 @@ import { track } from '../lib/tracking'
 import { getOfferStatus } from '../lib/offers'
 import { ctaMode, startCheckout } from '../lib/orderFlow'
 import { requestScaleQuote } from '../lib/orderApi'
-import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_COPY, SPARK_SCALE, computeQuote, toCredits, usd } from '../lib/catalog'
+import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_COPY, SPARK_SCALE, CHANGE_PRICES, computeQuote, toCredits, usd } from '../lib/catalog'
 
 // Selectable option cards: white on cream; the chosen one turns yellow (the palette's active state).
 // Every Thread order includes a Thread plan (no device-only option); Starter is free, so it is the default.
@@ -81,9 +81,10 @@ export default function Order() {
 
   useEffect(() => { track('order_view'); getOfferStatus().then(setOffer) }, [])
 
-  // Choosing a Thread plan is the six-month autopay enrollment that unlocks the committed device price.
-  const sel = { deviceId, commitment: captureId ? '6' : 'none', captureId, sparkId, sparkUsers }
-  const q = useMemo(() => computeQuote(sel, offer.active), [deviceId, captureId, sparkId, sparkUsers, offer.active]) // eslint-disable-line react-hooks/exhaustive-deps
+  // The device price is a holiday promotion either way. The Thread plan has a lower price with a six-month enrollment.
+  const [enroll, setEnroll] = useState(true)
+  const sel = { deviceId, commitment: captureId && enroll ? '6' : 'none', captureId, sparkId, sparkUsers }
+  const q = useMemo(() => computeQuote(sel, offer.active), [deviceId, captureId, enroll, sparkId, sparkUsers, offer.active]) // eslint-disable-line react-hooks/exhaustive-deps
   const mode = ctaMode(q.hasPlan)
   const d = q.device || DEVICES[0] // used only for copy that needs a device name
 
@@ -173,7 +174,7 @@ export default function Order() {
                 </button>
               </Step>
 
-              <Step n={2} title="Choose a Thread plan" hint={`Limited-time enrollment: a six-month minimum with autopay, and your enrolled rate continues month to month after that. Every Thread includes a plan, so Thread One is ${usd(d.committed)} and Thread Max is ${usd(DEVICES[1].committed)}. Starter is free.`}>
+              <Step n={2} title="Choose a Thread plan" hint={`Starter is free. Plus and Pro cost less when you enroll for six months with autopay; after that they continue month to month at the regular price unless you enroll again. The device price (Thread One ${usd(d.committed)}, Thread Max ${usd(DEVICES[1].committed)}) is a holiday price and does not depend on your plan.`}>
                 {!deviceId ? (
                   <p className="rounded-flow-md bg-flow-stone p-5 font-body text-sm">Thread plans work with a Thread device. Choose Thread One or Thread Max in step 1 to see them.</p>
                 ) : (
@@ -185,12 +186,10 @@ export default function Order() {
                           <p className="font-display text-base font-bold">{c.name}</p>
                           <div className="my-2">
                             {c.price === 0
-                              ? <Price now={0} label="FREE" suffix="/mo" was={FLAGS.showReferencePrices ? c.reference : null} />
-                              : <Price now={c.price} suffix="/mo" was={FLAGS.showReferencePrices ? c.reference : null} />}
+                              ? <Price now={0} label="FREE" suffix="/mo" />
+                              : <Price now={enroll ? c.price : CHANGE_PRICES.capture[c.id]} suffix="/mo" was={enroll ? CHANGE_PRICES.capture[c.id] : null} />}
                           </div>
-                          {FLAGS.showReferencePrices && c.reference > c.price && (
-                            <p className="mb-3"><Badge>Save {usd(c.reference - c.price)}/mo</Badge></p>
-                          )}
+                          {c.price > 0 && enroll && <p className="mb-3"><Badge>Save {usd(CHANGE_PRICES.capture[c.id] - c.price)}/mo with six months</Badge></p>}
                           <ul className="font-body text-xs leading-5 text-flow-ink/75">
                             <li>{c.minutes}</li>
                             <li>90-day searchable history</li>
@@ -201,10 +200,20 @@ export default function Order() {
                     })}
                   </div>
                 )}
-                {captureId && (
-                  <p className="mt-4 font-body text-sm leading-6 text-flow-ink/75">
-                    Six-month autopay enrollment. {CAPTURE.find((c) => c.id === captureId).price === 0 ? 'Starter stays $0 a month and you can cancel it any time.' : 'If you cancel before the six months end, the remaining months stay payable.'} Thread plan prices are not part of the extra bundle discount.
-                  </p>
+                {captureId && CAPTURE.find((c) => c.id === captureId).price > 0 && (
+                  <div role="radiogroup" aria-label="Commitment" className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <button type="button" role="radio" aria-checked={enroll} onClick={() => setEnroll(true)} className={`rounded-flow-md p-4 text-left ${card(enroll)}`}>
+                      <p className="font-display text-sm font-bold">Six months, lower price</p>
+                      <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{usd(CAPTURE.find((c) => c.id === captureId).price)}/mo for six months with autopay, then {usd(CHANGE_PRICES.capture[captureId])}/mo unless you enroll again. If you cancel early, the remaining months stay payable.</p>
+                    </button>
+                    <button type="button" role="radio" aria-checked={!enroll} onClick={() => setEnroll(false)} className={`rounded-flow-md p-4 text-left ${card(!enroll)}`}>
+                      <p className="font-display text-sm font-bold">Month to month</p>
+                      <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{usd(CHANGE_PRICES.capture[captureId])}/mo. Cancel any time, no minimum.</p>
+                    </button>
+                  </div>
+                )}
+                {captureId && CAPTURE.find((c) => c.id === captureId).price === 0 && (
+                  <p className="mt-4 font-body text-sm leading-6 text-flow-ink/75">Starter stays $0 a month and you can cancel it any time. Thread plan prices are not part of the extra bundle discount.</p>
                 )}
               </Step>
 
@@ -297,7 +306,7 @@ export default function Order() {
 
                 <dl className="font-body text-sm">
                   {q.device && <Row label={`${d.name} · device-only price`} value={usd(d.standalone)} />}
-                  {q.commitSaving > 0 && <Row green label="Six-month enrollment device saving" value={`−${usd(q.commitSaving)}`} />}
+                  {q.commitSaving > 0 && <Row green label="Holiday device saving" value={`−${usd(q.commitSaving)}`} />}
                   {q.bundleSavingHardware > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingHardware)}`} />}
                   {q.capture && <Row label={`${q.capture.name} · monthly`} was={FLAGS.showReferencePrices ? q.capture.reference : null} value={q.capture.price === 0 ? 'Free' : usd(q.capture.price)} />}
                   {q.spark && <Row label={`${q.spark.name} · first month`} value={usd(q.early ? q.spark.intro : q.spark.price)} />}
@@ -324,7 +333,7 @@ export default function Order() {
                     {q.early && <p className="mt-2 font-body text-xs leading-5 text-flow-ink/75">Months 4 to 6 assume honest feedback by day 75. Without it, regular pricing resumes in month 4.</p>}
                     {q.capture && q.committed && (
                       <p className="mt-2 font-body text-xs leading-5 text-flow-ink/75">
-                        {q.capture.name}: six-month autopay enrollment, then the same price month to month. Illustrative {q.termMonths}-month total{q.spark ? ' if both plans stay active' : ''}: {usd(q.termTotal)}.
+                        {q.capture.name}: {usd(q.capture.price)}/mo for the six-month enrollment, then {usd(q.threadMonthly)}/mo month to month unless you enroll again. Illustrative {q.termMonths}-month total{q.spark ? ' if both plans stay active' : ''}: {usd(q.termTotal)}.
                         {q.spark && ' Spark stays monthly. If Spark or your Thread plan ends, the extra 10% on Spark ends from the next month.'}
                       </p>
                     )}
@@ -374,7 +383,7 @@ export default function Order() {
               <Faq q="Can I buy a Thread without a plan?" a="No. Every Thread comes with a Thread plan, and Starter is free: $0 a month, 300 minutes, and you can cancel it any time without owing anything." />
               <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. Every Thread plan, including free Starter, makes it full, with insights and meeting prep.`} />
               <Faq q="What is the full bundle?" a="A Thread device with a six-month Thread plan enrollment and a Spark plan. You get an extra 10% off the device and off Spark, each rounded up to the next whole dollar, so the real saving is slightly under 10%. Thread plan prices are not discounted further. Excludes tax, shipping and top-ups." />
-              <Faq q="What does the six-month enrollment mean?" a={`Choosing a Starter, Plus or Pro plan enrolls you for at least six months with autopay, and your enrolled price continues month to month after that. It also lowers the device price (${usd(DEVICES[0].standalone - DEVICES[0].committed)} less). Starter is $0 a month and can be cancelled any time. If you cancel a paid Plus or Pro plan early, the remaining months stay payable.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
+              <Faq q="What does the six-month enrollment mean?" a={`Plus and Pro cost less when you enroll for six months with autopay. After the six months the plan continues month to month at the regular price unless you sign up for another six months from your dashboard. Upgrading inside the six months starts a new six-month enrollment from that day. Starter is $0 a month and can be cancelled any time. If you cancel a paid Plus or Pro plan early, the remaining months stay payable. The lower device price is a separate holiday promotion.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
               <Faq q="What does 90-day searchable history mean?" a="Every Thread plan keeps your saved notes, transcripts and summaries searchable for 90 days while the plan is active. Raw audio storage has separate allowances. How export and deletion work when you cancel is in the Returns and Cancellation terms." />
               <Faq q="Can I change my plan later?" a="Yes. You can move between Starter, Plus and Pro, or add Spark, from your dashboard. The bundle saving applies only to what you choose when you order. There is no retroactive hardware refund." />
               <Faq q="Do minutes carry over?" a="Starter and Plus minutes reset each monthly cycle with no rollover. Pro has unlimited transcription minutes; storage and other AI usage are separate. Buying a second device does not add another minute allowance." />

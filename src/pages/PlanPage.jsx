@@ -294,25 +294,37 @@ export default function PlanPage() {
             )}
 
             <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans<InfoTip title="Six months or month to month?">Plus and Pro cost less when you enroll for six months with autopay. After that the plan is month to month at the regular price unless you sign up for another six months. Upgrading inside an enrollment starts a new six months. Cancelling early leaves the remaining months payable.</InfoTip></h3>
-            {canManage && <p className="mb-3 text-xs text-flow-ink/70">An upgrade starts right away and you pay only the difference for the rest of this month. A smaller plan starts with your next billing month. The plan you switch to is billed at its regular price.</p>}
+            {canManage && <p className="mb-3 text-xs text-flow-ink/70">Plus and Pro cost less with a six-month enrollment, and the regular month-to-month price after it. An upgrade starts right away, you pay only the difference for the rest of this month, and inside an enrollment it starts a new six months from today. A smaller plan starts with your next billing month.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {CAPTURE.map((c) => {
                 const buyHere = canBuy && ownsDevice && !captureId;
                 const block = (canManage || canBuy) && captureId !== c.id ? captureBlock(c.id) : null;
                 const can = canManage && captureId && captureId !== c.id && !block && !pending && !cancelling;
                 return (
-                  <PlanOption key={c.id} name={c.name} price={c.price} was={FLAGS.showReferencePrices ? c.reference : null}
-                    lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`]} current={captureId === c.id}
+                  <PlanOption key={c.id} name={c.name} price={inCommitment || !captureId ? c.price : CHANGE_PRICES.capture[c.id]} was={c.price > 0 && (inCommitment || !captureId) ? CHANGE_PRICES.capture[c.id] : null}
+                    lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`, ...(c.price > 0 ? [`${usd(c.price)}/mo with a six-month enrollment, ${usd(CHANGE_PRICES.capture[c.id])}/mo month to month`] : [])]} current={captureId === c.id}
                     action={can ? (
-                      <button className={btn} onClick={() => setConfirm({ kind: "change", body: { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: CHANGE_PRICES.capture[c.id], per: "Thread plan", upgrade: CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] })}>
-                        {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade to this plan" : "Switch to this plan"}
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        {[...(c.price > 0 || inCommitment ? [true] : []), ...(inCommitment && CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? [] : [false])].map((enroll) => (
+                          <button key={String(enroll)} className={btn} onClick={() => setConfirm({ kind: "change", body: enroll ? { captureId: c.id, commitment: "6" } : { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: enroll ? c.price : CHANGE_PRICES.capture[c.id], per: "Thread plan", enroll, then: enroll ? CHANGE_PRICES.capture[c.id] : null, upgrade: CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] })}>
+                            {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade" : "Switch"}{c.price === 0 ? "" : enroll ? ` · six months, ${usd(c.price)}/mo` : ` · month to month, ${usd(CHANGE_PRICES.capture[c.id])}/mo`}
+                          </button>
+                        ))}
+                      </div>
                     ) : buyHere ? (
                       <button className={btn} onClick={() => buyPlan({ captureId: c.id, ownsDevice: true })}>Add this plan · {c.price === 0 ? "free" : `${usd(CHANGE_PRICES.capture[c.id])}/mo`}</button>
                     ) : block ? <p className="text-xs text-flow-ink/70">{block}</p> : null} />
                 );
               })}
             </div>
+
+            {canManage && captureId && !inCommitment && !pending && !cancelling && getCapture(captureId)?.price > 0 && Boolean(p?.commitment) && (
+              <div className="mt-4 rounded-2xl border border-flow-ink/10 bg-flow-white p-5 text-sm">
+                <p className="font-semibold">Your six-month enrollment has ended, so your Thread plan is {usd(CHANGE_PRICES.capture[captureId])}/mo.</p>
+                <p className="mt-1 text-flow-ink/75">Sign up for another six months to go back to {usd(getCapture(captureId).price)}/mo from your next billing month.</p>
+                <button className={`${btn} mt-3`} onClick={() => setConfirm({ kind: "change", body: { commitment: "6" }, title: "Sign up for another six months", price: getCapture(captureId).price, per: "Thread plan", enroll: true, renew: true, then: CHANGE_PRICES.capture[captureId], upgrade: false })}>Sign up for another six months</button>
+              </div>
+            )}
 
             {p?.spark?.usageBased && canManage && <div className="mt-8"><SparkWallet /></div>}
             <h3 className="dsp mb-3 mt-8 text-xl font-bold">Spark<InfoTip title="Spark Business">Priced per user per month, 1 to 5 users. Adding users starts right away and you pay only for the days left in your billing month. Fewer users starts at your next billing month. For 6 or more, ask for Spark Scale.</InfoTip></h3>
@@ -362,8 +374,8 @@ export default function PlanPage() {
                 {confirm.kind === "change" ? (
                   <p className="mt-2 text-sm text-flow-ink/75">
                     {confirm.upgrade
-                      ? <>Your {confirm.per} upgrade starts now. We charge only the difference for the rest of this billing month, your billing date stays the same, and from then on it is {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`}.</>
-                      : <>Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.</>}
+                      ? <>Your {confirm.per} upgrade starts now. We charge only the difference for the rest of this billing month, your billing date stays the same, and from then on it is {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`}.{confirm.enroll ? ` This starts a new six-month enrollment today; after it the price is ${usd(confirm.then)} a month unless you enroll again. If you cancel early, the remaining months stay payable.` : ""}</>
+                      : <>Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.{confirm.enroll ? ` This is a new six-month enrollment starting then; after it the price is ${usd(confirm.then)} a month unless you enroll again. If you cancel early, the remaining months stay payable.` : ""}</>}
                   </p>
                 ) : (
                   <p className="mt-2 text-sm text-flow-ink/75">{confirm.text}</p>
