@@ -13,6 +13,8 @@ import {
   Inbox,
   Package,
   LifeBuoy,
+  Menu,
+  X,
 } from "lucide-react";
 import { useAuth } from "../../lib/auth";
 import { useEntitlements } from "../../lib/useEntitlements";
@@ -80,38 +82,14 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
   const items = entitlements?.isAdmin ? [...LIVE_ITEMS, { icon: Package, label: "Admin: Orders", to: "/dashboard/admin" }] : LIVE_ITEMS;
   const { demo, email } = useAuth();
   const unreadReplies = useUnreadReplies(!demo && atLeast(level, "full"));
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
+  useEffect(() => {
+    document.body.classList.add("has-mobile-nav");
+    return () => document.body.classList.remove("has-mobile-nav");
+  }, []);
 
-  return (
-    <>
-    <aside className="hidden w-64 shrink-0 flex-col border-r border-flow-ink/10 bg-flow-cream p-5 lg:flex">
-      <Link to="/" className="mb-5 flex items-center gap-2 px-1">
-        <img src="/logo.jpeg" alt="yAtIverse" className="h-10 w-10 rounded-full object-contain" />
-        <span className="text-sm font-bold leading-tight text-flow-ink">
-          Founder Command Center
-        </span>
-      </Link>
-
-      <div className="mb-4 flex items-center justify-between gap-2 px-1 text-xs text-flow-ink/75">
-        <span className="truncate" title={email || ""}>{email || "Signed in"}</span>
-        <button type="button" onClick={onLogout} className="inline-flex shrink-0 items-center gap-1 font-semibold text-flow-ink underline">
-          <LogOut size={13} aria-hidden="true" /> Log out
-        </button>
-      </div>
-
-      {planLabel && (
-        <Link
-          to="/dashboard/plan"
-          className={`mb-5 flex items-center justify-between gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition hover:border-flow-ink/30 ${
-            PLAN_PILL_STYLES[planStatus] || PLAN_PILL_STYLES.canceled
-          }`}
-        >
-          <span className="truncate">{planLabel}</span>
-          <span className="shrink-0 text-xs font-medium opacity-70">
-            Plan
-          </span>
-        </Link>
-      )}
-
+  const renderNav = (drawer) => (
       <nav className="flex flex-col gap-1">
         {items.map(({ icon: Icon, label, to, needs, badge }) => {
           const locked = needs && level != null && !atLeast(level, needs);
@@ -121,7 +99,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
             return (
               <div
                 key={label}
-                data-tour={label.toLowerCase()}
+                data-tour={drawer ? undefined : label.toLowerCase()}
                 title={needs === "spark" ? "Part of a Spark plan" : "Upgrade your plan to unlock"}
                 className="flex cursor-not-allowed items-center gap-3 rounded-full px-4 py-2.5 text-sm text-flow-ink/70"
               >
@@ -135,7 +113,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
             active ? "bg-flow-ink text-flow-cream" : "text-flow-ink hover:bg-flow-ink/[0.06]"
           }`;
           return to ? (
-            <Link key={label} to={to} className={className} data-tour={label.toLowerCase()}>
+            <Link key={label} to={to} className={className} data-tour={drawer ? undefined : label.toLowerCase()} onClick={drawer ? () => setMenuOpen(false) : undefined}>
               <Icon size={17} />
               {label}
               {badge === "replies" && unreadReplies > 0 && (
@@ -168,8 +146,70 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
           </div>
         ))}
       </nav>
+  );
+
+  return (
+    <>
+    <aside className="hidden w-64 shrink-0 flex-col border-r border-flow-ink/10 bg-flow-cream p-5 lg:flex">
+      <Link to="/" className="mb-5 flex items-center gap-2 px-1">
+        <img src="/logo.jpeg" alt="yAtIverse" className="h-10 w-10 rounded-full object-contain" />
+        <span className="text-sm font-bold leading-tight text-flow-ink">
+          Founder Command Center
+        </span>
+      </Link>
+
+      <div className="mb-4 flex items-center justify-between gap-2 px-1 text-xs text-flow-ink/75">
+        <span className="truncate" title={email || ""}>{email || "Signed in"}</span>
+        <button type="button" onClick={onLogout} className="inline-flex shrink-0 items-center gap-1 font-semibold text-flow-ink underline">
+          <LogOut size={13} aria-hidden="true" /> Log out
+        </button>
+      </div>
+
+      {planLabel && (
+        <Link
+          to="/dashboard/plan"
+          className={`mb-5 flex items-center justify-between gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition hover:border-flow-ink/30 ${
+            PLAN_PILL_STYLES[planStatus] || PLAN_PILL_STYLES.canceled
+          }`}
+        >
+          <span className="truncate">{planLabel}</span>
+          <span className="shrink-0 text-xs font-medium opacity-70">
+            Plan
+          </span>
+        </Link>
+      )}
+
+      {renderNav(false)}
 
     </aside>
+
+    {/* Phones and small tablets: a top bar with a menu button, and a slide-in menu with the same items. */}
+    <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-flow-ink/10 bg-flow-cream px-4 lg:hidden">
+      <button type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-flow-ink/[0.06]">
+        <Menu size={22} aria-hidden="true" />
+      </button>
+      <Link to="/dashboard" className="flex items-center gap-2">
+        <img src="/logo.jpeg" alt="" className="h-8 w-8 rounded-full object-contain" />
+        <span className="text-sm font-bold text-flow-ink">yAtIverse</span>
+      </Link>
+      {planLabel ? <Link to="/dashboard/plan" className="max-w-[40%] truncate rounded-full border border-flow-ink/15 px-3 py-1.5 text-xs font-semibold text-flow-ink">{planLabel}</Link> : <span className="w-10" />}
+    </header>
+    {menuOpen && (
+      <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <button type="button" aria-label="Close menu" className="absolute inset-0 bg-black/45" onClick={() => setMenuOpen(false)} />
+        <div className="relative flex h-full w-[82%] max-w-xs flex-col overflow-y-auto bg-flow-cream p-5 shadow-2xl">
+          <div className="mb-4 flex items-center justify-between">
+            <span className="text-sm font-bold text-flow-ink">Founder Command Center</span>
+            <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-flow-ink/[0.06]"><X size={20} aria-hidden="true" /></button>
+          </div>
+          <p className="mb-4 truncate px-1 text-xs text-flow-ink/75">{email || "Signed in"}</p>
+          {renderNav(true)}
+          <button type="button" onClick={onLogout} className="mt-6 inline-flex items-center gap-2 rounded-full border border-flow-ink/20 px-4 py-2.5 text-sm font-semibold text-flow-ink">
+            <LogOut size={16} aria-hidden="true" /> Log out
+          </button>
+        </div>
+      </div>
+    )}
     {/* Every dashboard page has the sidebar, so the consent prompt lives here (outside the
         aside, which is hidden on small screens). */}
     <AiConsentPrompt />
