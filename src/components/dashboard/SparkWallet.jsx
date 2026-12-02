@@ -90,8 +90,8 @@ export default function SparkWallet() {
         </details>
       )}
       {scale && (
-        <div role="dialog" aria-modal="true" aria-label="Spark Scale" className="fixed inset-0 z-50 flex items-center justify-center bg-flow-ink/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-flow-white p-6 shadow-xl">
+        <div role="dialog" aria-modal="true" aria-label="Spark Scale" className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
             <h3 className="dsp text-xl font-bold">Spark Scale</h3>
             <p className="mt-3 text-sm">{scale.text}</p>
             {scaleSent ? <p className="mt-3 text-sm font-semibold">Thanks, we will be in touch.</p> : null}

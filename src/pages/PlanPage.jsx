@@ -282,8 +282,8 @@ export default function PlanPage() {
             </section>
 
             {notice && (
-              <div role="dialog" aria-modal="true" aria-label={notice.ok ? "Plan updated" : "Plan not changed"} className="fixed inset-0 z-50 flex items-center justify-center bg-flow-ink/40 p-4" onClick={() => setNotice(null)}>
-                <div className="w-full max-w-md rounded-2xl bg-flow-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+              <div role="dialog" aria-modal="true" aria-label={notice.ok ? "Plan updated" : "Plan not changed"} className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4" onClick={() => setNotice(null)}>
+                <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
                   <h3 className="dsp text-xl font-bold">{notice.ok ? "Done" : "That did not go through"}</h3>
                   <p className={`mt-3 text-sm ${notice.ok ? "text-flow-ink" : "text-flow-ink/85"}`}>{notice.text}</p>
                   {!notice.ok && <p className="mt-3 text-xs text-flow-ink/65">Nothing was changed and you were not charged. If this keeps happening, email {SUPPORT_EMAIL} and quote the message above.</p>}
@@ -355,7 +355,8 @@ export default function PlanPage() {
             {canBuy && <p className="mt-3 text-xs text-flow-ink/70">You pay in our secure checkout. {ownsDevice ? "A plan added to your Thread is billed at its regular price." : "A Thread plan needs a Thread device, so order one first."}</p>}
 
             {confirm && (
-              <div className="mt-6 rounded-2xl border border-flow-ink/20 bg-flow-white p-5">
+              <div role="dialog" aria-modal="true" aria-label={confirm.title} className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
+              <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
                 <h4 className="font-display text-base font-bold">{confirm.title}</h4>
                 {confirm.kind === "change" ? (
                   <p className="mt-2 text-sm text-flow-ink/75">
@@ -372,6 +373,7 @@ export default function PlanPage() {
                   </button>
                   <button disabled={busy} onClick={() => setConfirm(null)} className={btn}>Not now</button>
                 </div>
+              </div>
               </div>
             )}
 
