@@ -165,7 +165,11 @@ export default function DealsPage() {
                 </Link>
               </>
             ) : (
-              <p className="text-sm text-flow-ink/70">No open deals in your HubSpot yet.</p>
+              <>
+                <p className="text-sm text-flow-ink/75">No open deals in your HubSpot yet.</p>
+                <p className="max-w-sm text-xs text-flow-ink/70">Ask Spark to find prospects and draft outreach. Deals you create in HubSpot appear here.</p>
+                <Link to="/dashboard/spark" className="rounded-full bg-flow-yellow px-5 py-2.5 text-xs font-semibold text-flow-ink">Open Spark</Link>
+              </>
             )}
           </div>
         ) : (

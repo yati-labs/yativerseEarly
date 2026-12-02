@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import {
   Search, Zap, CheckCircle, AlertCircle, X,
   Mail, Link2, Phone, MapPin, Building2,
-  ExternalLink, Copy, Globe, TrendingUp,
+  ExternalLink, Copy, Globe, TrendingUp, Users,
 } from "lucide-react";
+import EmptyState from "../../components/dashboard/EmptyState";
 import Sidebar from "../../components/dashboard/Sidebar";
 import { useAuth } from "../../lib/auth";
 import { getEntitlements } from "../../lib/api";
@@ -328,9 +329,9 @@ export default function ContactsPage() {
             ))}
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-xl border border-flow-ink/10 bg-flow-white px-6 py-12 text-center text-sm text-flow-ink/70">
-            No contacts match your filters.
-          </div>
+          contacts.length === 0
+            ? <EmptyState icon={Users} title="No contacts yet" text="Contacts appear here as Spark researches prospects and as you connect HubSpot. Tell Spark who you want to reach to get your first ones." action={{ label: "Open Spark", to: "/dashboard/spark" }} secondary={{ label: "Connect HubSpot", to: "/dashboard/settings" }} />
+            : <div className="rounded-xl border border-flow-ink/10 bg-flow-white px-6 py-12 text-center text-sm text-flow-ink/70">No contacts match your filters.</div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-flow-ink/10">
             <table className="w-full text-sm">

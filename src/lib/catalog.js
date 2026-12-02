@@ -64,7 +64,9 @@ export const SPARK_SCALE = { name: 'Spark Scale', minUsers: 6, blurb: 'Tailored 
 export const SPARK_COPY = {
   headline: 'Spark Business',
   price: '$249 per user per month',
-  credit: 'Includes 250 usage credits per user every month. Add more credits when you need them.',
+  tagline: 'Your AI sales agent for prospecting and outreach.',
+  bullets: ['Researches companies and contacts', 'Drafts outreach you approve before it sends', 'Keeps your CRM up to date'],
+  credit: 'Includes 250 usage credits per user, every month. Add more any time.',
   covers: 'Your $249 pays for the Spark sales agent seat: prospect research, outreach drafts, CRM updates and team support. The 250 monthly credits are what the agent spends on AI and data when it works for you.',
   creditExplain: '1 credit is $0.20 of usage at list rates.',
   noQuotas: 'No separate prospect or task quotas; usage charges apply.',

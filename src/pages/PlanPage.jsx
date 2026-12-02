@@ -5,6 +5,8 @@ import SEO from "../components/SEO";
 import Sidebar from "../components/dashboard/Sidebar";
 import { useAuth } from "../lib/auth";
 import { clearEntitlementsCache } from "../lib/useEntitlements";
+import InfoTip from "../components/InfoTip";
+import UsageMeters from "../components/dashboard/UsageMeters";
 import { getEntitlements, changeSubscription, cancelSubscription, undoCancelSubscription, listOrders } from "../lib/api";
 import { saveSelection } from "../lib/orderFlow";
 import SparkWallet from "../components/dashboard/SparkWallet";
@@ -292,7 +294,9 @@ export default function PlanPage() {
               </div>
             )}
 
-            <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans</h3>
+            {!demo && <UsageMeters className="mt-6 border border-flow-ink/10" />}
+
+            <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans<InfoTip title="Six months or month to month?">Plus and Pro cost less when you enroll for six months with autopay. After that the plan is month to month at the regular price unless you sign up for another six months. Upgrading inside an enrollment starts a new six months. Cancelling early leaves the remaining months payable.</InfoTip></h3>
             {canManage && <p className="mb-3 text-xs text-flow-ink/70">Plus and Pro cost less with a six-month enrollment, and the regular month-to-month price after it. An upgrade starts right away, you pay only the difference for the rest of this month, and inside an enrollment it starts a new six months from today. A smaller plan starts with your next billing month.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {CAPTURE.map((c) => {
@@ -326,7 +330,7 @@ export default function PlanPage() {
             )}
 
             {p?.spark?.usageBased && canManage && <div className="mt-8"><SparkWallet /></div>}
-            <h3 className="dsp mb-3 mt-8 text-xl font-bold">Spark</h3>
+            <h3 className="dsp mb-3 mt-8 text-xl font-bold">Spark<InfoTip title="Spark Business">Priced per user per month, 1 to 5 users, with 250 usage credits per user each month (1 credit = $0.20 of usage). Your price pays for the agent seat and support; credits are what it spends on AI and data. Adding users starts right away and you pay only for the days left in your billing month. Fewer users starts at your next billing month. For 6 or more, ask for Spark Scale.</InfoTip></h3>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {SPARK.map((sp) => {
                 const can = canManage && sparkId !== sp.id && !pending && !cancelling;
@@ -334,7 +338,7 @@ export default function PlanPage() {
                 return (
                   <div key={sp.id} className="sm:col-span-2">
                     <PlanOption name={sp.name} price={sp.price}
-                      lines={[SPARK_COPY.credit, SPARK_COPY.noQuotas, `${newUsers} user${newUsers === 1 ? "" : "s"} = ${usd(total)}/mo and ${toCredits(newUsers * sp.creditPerUser)} credits/mo`, SPARK_COPY.covers]} current={sparkId === sp.id}
+                      lines={[SPARK_COPY.tagline, ...SPARK_COPY.bullets, `${newUsers} user${newUsers === 1 ? "" : "s"}: ${usd(total)}/mo, ${toCredits(newUsers * sp.creditPerUser)} credits/mo`]} current={sparkId === sp.id}
                       action={(can || canBuy) ? (
                         <div className="space-y-3">
                           <div className="flex items-center gap-3 text-sm">
@@ -391,7 +395,7 @@ export default function PlanPage() {
 
             {canManage && (p.planIds?.length > 0) && !pending && !cancelling && (
               <div className="mt-8">
-                <h3 className="dsp mb-2 text-xl font-bold">Cancel</h3>
+                <h3 className="dsp mb-2 text-xl font-bold">Cancel<InfoTip title="What happens when I cancel">Spark ends after the billing month you paid for. A paid Thread plan ends when the six-month enrollment is over, or after the month you paid for if that is later. You keep your device and basic access, and you can undo before it takes effect.</InfoTip></h3>
                 <p className="mb-3 text-sm text-flow-ink/75">Spark ends after the month you have paid for. A paid Thread plan ends when your six-month enrollment is over; a free Starter plan ends after the current month. You keep your device.</p>
                 <div className="flex flex-wrap gap-3">
                   {sparkId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "spark", title: "Cancel Spark", text: "Spark will end after the month you have already paid for. Your Thread plan continues." })}>Cancel Spark</button>}

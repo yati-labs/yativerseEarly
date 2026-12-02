@@ -5,6 +5,7 @@ import { dismissScalePrompt, getSparkWallet, saveSparkAutoTopUp, startSparkTopUp
 import { requestScaleQuote } from '../../lib/orderApi'
 import { getStoredEmail } from '../../lib/api'
 import { toCredits } from '../../lib/catalog'
+import InfoTip from '../InfoTip'
 
 const cr = (d) => `${toCredits(d)} credits`
 const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -49,7 +50,7 @@ export default function SparkWallet() {
 
   return (
     <section aria-label="Spark usage credit" className="rounded-2xl border border-flow-ink/10 bg-flow-white p-5">
-      <h3 className="dsp text-xl font-bold">Spark usage credit</h3>
+      <h3 className="dsp text-xl font-bold">Spark usage credit<InfoTip title="What are credits?">Credits pay for the AI and data Spark uses when it works for you. 1 credit is $0.20 of usage. Each Spark user gets 250 credits every billing month; unused included credits do not roll over.</InfoTip></h3>
       <p className="mt-2 text-3xl font-bold">{toCredits(w.availableDollars)} <span className="text-sm font-normal text-flow-ink/70">credits available</span></p>
       <p className="text-xs text-flow-ink/60">1 credit is $0.20 of usage at list rates.</p>
       <ul className="mt-3 space-y-1 text-sm text-flow-ink/75">
@@ -58,7 +59,7 @@ export default function SparkWallet() {
         <li>{cr(w.spentThisCycleDollars)} used this month.</li>
       </ul>
 
-      <h4 className="mt-5 font-display text-sm font-bold">Add credit</h4>
+      <h4 className="mt-5 font-display text-sm font-bold">Add credit<InfoTip title="Added credit">Credits you add last 12 months and are used after your included credits. They are not refundable except where the law requires.</InfoTip></h4>
       <div className="mt-2 flex flex-wrap gap-2">
         {w.topUpOptions.map((a) => <button key={a} disabled={busy} className="btn-ghost !px-5 !py-2.5 text-sm" onClick={() => buy(a)}>Add {toCredits(a)} credits (${a})</button>)}
       </div>
@@ -71,7 +72,7 @@ export default function SparkWallet() {
         </div>
       )}
 
-      <h4 className="mt-5 font-display text-sm font-bold">Automatic top-up</h4>
+      <h4 className="mt-5 font-display text-sm font-bold">Automatic top-up<InfoTip title="How it works">When you drop below 50 credits we charge your saved card for the amount you choose, never above your monthly limit. If the charge fails nothing is added and we email you once a day at most.</InfoTip></h4>
       <p className="mt-1 text-xs text-flow-ink/70">Off unless you turn it on. When you drop below 50 credits we add the amount you choose, never more than your monthly limit.</p>
       <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={auto.enabled} disabled={busy} onChange={(e) => saveAuto({ enabled: e.target.checked })} /> Turn on automatic top-up</label>
       {auto.enabled && (

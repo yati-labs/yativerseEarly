@@ -10,6 +10,7 @@ import { getStoredEmail } from '../lib/api'
 import { createOrderCheckout } from '../lib/orderApi'
 import { loadSelection } from '../lib/orderFlow'
 import { track } from '../lib/tracking'
+import LeaveGuard from '../components/LeaveGuard'
 import { FLAGS, SHIPPING_STANDARD, computeQuote, usd } from '../lib/catalog'
 
 const GOLD = '#C9A84C'
@@ -35,7 +36,8 @@ function view(q) {
     phases: (q.phases || []).map((p) => ({ fromMonth: p.fromMonth ?? p.from, net: p.net })),
     termMonths: q.termMonths,
     termTotal: q.termTotal,
-    committed: q.committed ?? q.commitSaving > 0,
+    committed: q.committed ?? false,
+    threadMonthly: q.threadMonthly ?? 0,
     hasPlan: q.hasPlan ?? (q.phases || []).some((p) => (p.net ?? 0) > 0),
     early: q.early,
     bundle: q.bundle,
@@ -49,6 +51,7 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [session, setSession] = useState(null) // { clientSecret, quote }
+  const [paid, setPaid] = useState(false) // payment finished: never ask people to stay
   const stripePromise = useMemo(() => getStripe(), [])
 
   const local = useMemo(() => (selection ? computeQuote(selection, false) : null), [selection])
@@ -83,6 +86,10 @@ export default function Checkout() {
   return (
     <>
       <SEO title="Checkout" description="Secure checkout for your Thread device." path="/checkout" noindex />
+      <LeaveGuard active={!paid && (Boolean(session) || (email.trim().length > 3 && consent))}>
+        <p>Your payment is not finished and nothing has been charged. Your setup is saved on this device, so you can come back, but we only hold your order for a short time while you pay.</p>
+        <p className="mt-2">Need help or have a question first? Email support@yativerse.ai.</p>
+      </LeaveGuard>
       <div className="min-h-screen bg-brand-bg text-white">
         <Navbar />
         <main className="px-4 pb-20 pt-32">
@@ -90,7 +97,7 @@ export default function Checkout() {
             <section aria-labelledby="pay-title">
               <h1 id="pay-title" className="mb-2 font-display text-3xl font-bold">{session ? 'Payment' : 'Checkout'}</h1>
               <p className="mb-6 font-body text-sm text-white/65">
-                <Link to="/order" className="underline">Change your setup</Link>
+                <Link to="/order" className="underline" data-leave-guard-ignore>Change your setup</Link>
               </p>
 
               {!session && (
@@ -108,7 +115,7 @@ export default function Checkout() {
                       <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 flex-shrink-0 accent-yellow-500" />
                       <span>
                         I agree to pay {q.deviceName ? `${usd(q.deviceNow)} today for my ${q.deviceName} and ` : ''}{usd(q.firstServices)} for my first month of service.
-                        {q.committed ? ' My Thread plan is a six-month autopay enrollment, and it then continues month to month at the same price until I cancel.' : ' My plan is billed monthly until I cancel.'}
+                        {q.committed ? ` My Thread plan is a six-month autopay enrollment, and it then continues month to month at ${usd(q.threadMonthly)} until I cancel, unless I enroll again.` : ' My plan is billed monthly until I cancel.'}
                         {' '}Prices change on the dates shown in the order summary. I can cancel online any time in my dashboard. Cancelling a paid Thread plan before the six months end leaves the remaining months payable; a free Starter plan can be cancelled with nothing further to pay. I have read the{' '}
                         <Link to="/returns" className="underline" target="_blank">Returns and Cancellation terms</Link>.
                       </span>
@@ -129,7 +136,7 @@ export default function Checkout() {
                 <div>
                   <p className="mb-4 font-body text-sm text-white/70">Ordering as <strong className="text-white">{email.trim()}</strong>. Tax is calculated from your shipping address below.</p>
                   <div className="overflow-hidden rounded-2xl bg-white">
-                    <EmbeddedCheckoutProvider stripe={stripePromise} options={{ fetchClientSecret: async () => session.clientSecret }}>
+                    <EmbeddedCheckoutProvider stripe={stripePromise} options={{ fetchClientSecret: async () => session.clientSecret, onComplete: () => setPaid(true) }}>
                       <EmbeddedCheckout />
                     </EmbeddedCheckoutProvider>
                   </div>
@@ -141,7 +148,7 @@ export default function Checkout() {
               <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 font-body text-sm">
                 <h2 className="mb-3 font-display text-lg font-bold">Order summary</h2>
                 {q.deviceName && <Row label={`${q.deviceName} · device-only price`} value={usd(q.deviceStandalone)} />}
-                {q.commitSaving > 0 && <Row green label="Six-month enrollment device saving" value={`−${usd(q.commitSaving)}`} />}
+                {q.commitSaving > 0 && <Row green label="Holiday device saving" value={`−${usd(q.commitSaving)}`} />}
                 {q.bundleSavingDevice > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingDevice)}`} />}
                 {q.hasPlan && <Row label="First month of plans" value={usd(q.firstServices)} />}
                 {q.bundleSavingPlans > 0 && <Row green label="Bundle saving after rounding · plans" value={`−${usd(q.bundleSavingPlans)}`} />}
