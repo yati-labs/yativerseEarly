@@ -64,10 +64,16 @@ export const SPARK_SCALE = { name: 'Spark Scale', minUsers: 6, blurb: 'Tailored 
 export const SPARK_COPY = {
   headline: 'Spark Business',
   price: '$249 per user per month',
-  credit: 'With $50 monthly AI and data usage credit per user. Add credit when you need more.',
+  credit: 'Includes 250 usage credits per user every month. Add more credits when you need them.',
+  covers: 'Your $249 pays for the Spark sales agent seat: prospect research, outreach drafts, CRM updates and team support. The 250 monthly credits are what the agent spends on AI and data when it works for you.',
+  creditExplain: '1 credit is $0.20 of usage at list rates.',
   noQuotas: 'No separate prospect or task quotas; usage charges apply.',
   scale: 'Spark Scale: tailored CRM, revenue and operational workflows. Contact sales for a scoped quote.',
 }
+
+// Usage is shown in credits so nobody has to think in cents. 1 credit = $0.20 of usage at list rates.
+export const CREDIT_DOLLARS = 0.2
+export const toCredits = (dollars) => Math.round(Number(dollars || 0) / CREDIT_DOLLARS).toLocaleString('en-US')
 
 export const sparkUsersOf = (sel) => {
   const spark = SPARK.find((s) => s.id === sel.sparkId)

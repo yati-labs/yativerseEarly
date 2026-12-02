@@ -12,7 +12,7 @@ import { track } from '../lib/tracking'
 import { getOfferStatus } from '../lib/offers'
 import { ctaMode, startCheckout } from '../lib/orderFlow'
 import { requestScaleQuote } from '../lib/orderApi'
-import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_COPY, SPARK_SCALE, computeQuote, usd } from '../lib/catalog'
+import { ACCESS_ROWS, CAPTURE, DEVICES, FLAGS, FOUNDER_OS_VALUE, LAUNCH_LABEL, POLICY, SHIPPING_STANDARD, SPARK, SPARK_COPY, SPARK_SCALE, computeQuote, toCredits, usd } from '../lib/catalog'
 
 // Selectable option cards: white on cream; the chosen one turns yellow (the palette's active state).
 // Every Thread order includes a Thread plan (no device-only option); Starter is free, so it is the default.
@@ -221,6 +221,7 @@ export default function Order() {
                         <div className="my-2">{offer.active ? <Price now={s.intro} was={s.price} suffix=" per user/mo" /> : <Price now={s.price} suffix=" per user/mo" />}</div>
                         <p className="font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.credit}</p>
                         <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.noQuotas}</p>
+                        <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{SPARK_COPY.covers} {SPARK_COPY.creditExplain}</p>
                       </button>
                     )
                   })}
@@ -232,7 +233,7 @@ export default function Order() {
                       <button type="button" aria-label="One fewer user" className="btn-ghost !px-4 !py-2" onClick={() => setSparkUsers(Math.max(1, sparkUsers - 1))}>−</button>
                       <span id="spark-users" className="min-w-[2ch] text-center text-lg font-bold">{sparkUsers}</span>
                       <button type="button" aria-label="One more user" className="btn-ghost !px-4 !py-2" onClick={() => setSparkUsers(Math.min(6, sparkUsers + 1))}>+</button>
-                      <span className="text-flow-ink/75">{q.tooManyUsers ? 'Spark Business is for 1 to 5 users.' : `${usd(q.creditPerMonth)} of usage credit each month`}</span>
+                      <span className="text-flow-ink/75">{q.tooManyUsers ? 'Spark Business is for 1 to 5 users.' : `${toCredits(q.creditPerMonth)} usage credits each month`}</span>
                     </div>
                     {q.tooManyUsers && <p className="mt-2 font-semibold">For 6 or more users, ask us for a Spark Scale quote below.</p>}
                   </div>
