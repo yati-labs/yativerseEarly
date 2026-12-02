@@ -95,6 +95,9 @@ export const usd = (n) => (Number.isInteger(n) ? `$${n.toLocaleString('en-US')}`
 // 10% off, then round UP to the next whole dollar. The 1e-9 guards against float noise (e.g. 90.00000000000001).
 export const bundleRound = (n) => Math.ceil(n * 0.9 - 1e-9)
 
+// Holiday promotion: everyone pays the `committed` device price. The list price is shown crossed out. Keep in sync with yati-api.
+export const DEVICE_PROMO = true
+
 export const getDevice = (id) => DEVICES.find((d) => d.id === id) || DEVICES[0]
 export const getCapture = (id) => CAPTURE.find((c) => c.id === id) || null
 export const getSpark = (id) => SPARK.find((s) => s.id === id) || null
@@ -105,7 +108,7 @@ export const sparkName = (id) => (SPARK.concat(LEGACY_SPARK).find((s) => s.id ==
  * sel: { deviceId ('' = Spark only), commitment: 'none'|'6', captureId|null, sparkId|null }
  * earlyActive: server says the first-100 offer is live (feedback prices shown for months 4-6 assume honest feedback by day 75).
  *
- * Rules (Thread v2): choosing a Thread plan is a six-month autopay enrollment, which unlocks the committed device price.
+ * Rules (2 Dec 2026): the device price is a holiday promotion with no conditions. A Thread plan has an enrolled six-month price and a higher month-to-month price.
  * A "full bundle" is a committed device + Thread plan + Spark: 10% off the device and 10% off Spark, each rounded up
  * separately; Thread plan prices never get the extra discount. First-100 prices apply to Spark only and stack with the bundle.
  */
@@ -121,19 +124,19 @@ export function computeQuote(sel, earlyActive = false) {
   const bundle = Boolean(device && committed && capture && spark)
   const early = Boolean(earlyActive && spark)
 
-  const deviceBase = !device ? 0 : committed ? device.committed : device.standalone
+  const deviceBase = !device ? 0 : DEVICE_PROMO ? device.committed : device.standalone
   const deviceNow = bundle ? bundleRound(deviceBase) : deviceBase
 
-  // Added later to a device already owned: billed at the regular price (the enrollment price needs a new device).
-  const capPrice = () => (capture ? (device ? capture.price : CHANGE_PRICES.capture[capture.id]) : 0)
+  // Six-month enrollment: the lower price for months 1-6, then month to month. No enrollment: month to month from the start.
+  const capPrice = (m = 1) => (capture ? (committed && m <= 6 ? capture.price : CHANGE_PRICES.capture[capture.id]) : 0)
   const sparkPrice = (m) => {
     if (!spark) return 0
     if (early) return users * (m <= 3 ? spark.intro : m <= 6 ? spark.feedback : spark.price)
     return users * spark.price
   }
   const phaseAt = (m) => {
-    const raw = capPrice() + sparkPrice(m)
-    return { m, raw, net: capPrice() + (bundle ? bundleRound(sparkPrice(m)) : sparkPrice(m)), cap: capPrice(), spark: sparkPrice(m) }
+    const raw = capPrice(m) + sparkPrice(m)
+    return { m, raw, net: capPrice(m) + (bundle ? bundleRound(sparkPrice(m)) : sparkPrice(m)), cap: capPrice(m), spark: sparkPrice(m) }
   }
   const probes = [phaseAt(1), phaseAt(4), phaseAt(7)]
   const phases = []
@@ -148,7 +151,7 @@ export function computeQuote(sel, earlyActive = false) {
   })
 
   const first = phases[0]
-  const regularMonthly = capPrice() + (spark ? users * spark.price : 0)
+  const regularMonthly = capPrice(7) + (spark ? users * spark.price : 0)
   const termMonths = 6
   // Illustrative six-month total if the plans stay active (Spark itself stays monthly).
   let termTotal = deviceNow
@@ -159,7 +162,9 @@ export function computeQuote(sel, earlyActive = false) {
     hasPlan: Boolean(capture || spark),
     deviceStandalone: device ? device.standalone : 0,
     deviceNow,
-    commitSaving: device && committed ? device.standalone - device.committed : 0,
+    commitSaving: device && DEVICE_PROMO ? device.standalone - device.committed : 0,
+    threadEnrolled: capture ? capture.price : 0,
+    threadMonthly: capture ? CHANGE_PRICES.capture[capture.id] : 0,
     bundleSavingHardware: bundle ? device.committed - deviceNow : 0,
     bundleSavingServices: bundle ? first.raw - first.net : 0,
     firstServices: first ? first.net : 0,
