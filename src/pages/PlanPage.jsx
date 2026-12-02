@@ -366,7 +366,7 @@ export default function PlanPage() {
                 )}
               </div>
             </div>
-            <p className="mt-3 text-xs text-flow-ink/70">Prices in USD before tax. A plan you add or switch to later is billed at its regular price; the full-bundle saving and first-100 introductory prices apply only to what you chose when you ordered.</p>
+            <p className="mt-3 text-xs text-flow-ink/70">Prices in USD before tax. The plan you choose is billed at the price shown when you choose it.</p>
 
             {canBuy && <p className="mt-3 text-xs text-flow-ink/70">You pay in our secure checkout. {ownsDevice ? "A plan added to your Thread is billed at its regular price." : "A Thread plan needs a Thread device, so order one first."}</p>}
 

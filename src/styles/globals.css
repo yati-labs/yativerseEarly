@@ -119,3 +119,8 @@
     @apply inline-flex items-center justify-center gap-2 rounded-full border border-flow-ink/20 bg-transparent px-7 py-3.5 font-semibold text-flow-ink transition hover:border-flow-ink disabled:opacity-50;
   }
 }
+
+/* Dashboard pages have a fixed top bar on small screens (see Sidebar.jsx): leave room for it. */
+@media (max-width: 1023px) {
+  body.has-mobile-nav main { padding-top: 4.5rem !important; }
+}

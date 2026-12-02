@@ -95,6 +95,8 @@ export const ACCESS_ROWS = [
 export const usd = (n) => (Number.isInteger(n) ? `$${n.toLocaleString('en-US')}` : `$${n.toFixed(2)}`)
 
 // 10% off, then round UP to the next whole dollar. The 1e-9 guards against float noise (e.g. 90.00000000000001).
+// Off since 2 Dec 2026: no first-100 prices, no 10% bundle saving. Keep in sync with PRICING_FLAGS in yati-api.
+export const PRICING_FLAGS = { first100: false, bundle: false }
 export const bundleRound = (n) => Math.ceil(n * 0.9 - 1e-9)
 
 // Holiday promotion: everyone pays the `committed` device price. The list price is shown crossed out. Keep in sync with yati-api.
@@ -123,8 +125,8 @@ export function computeQuote(sel, earlyActive = false) {
   const tooManyUsers = users > 5
   const commitment = capture && sel.commitment === '6' ? '6' : 'none'
   const committed = commitment !== 'none'
-  const bundle = Boolean(device && committed && capture && spark)
-  const early = Boolean(earlyActive && spark)
+  const bundle = Boolean(PRICING_FLAGS.bundle && device && committed && capture && spark)
+  const early = Boolean(PRICING_FLAGS.first100 && earlyActive && spark)
 
   const deviceBase = !device ? 0 : DEVICE_PROMO ? device.committed : device.standalone
   const deviceNow = bundle ? bundleRound(deviceBase) : deviceBase

@@ -228,7 +228,7 @@ export default function Order() {
                     return (
                       <button key={s.id} type="button" role="radio" aria-checked={on} onClick={() => pickSpark(s.id)} className={`rounded-flow-md p-5 text-left sm:col-span-2 ${card(on)}`}>
                         <p className="font-display text-base font-bold">{s.name}</p>
-                        <div className="my-2">{offer.active ? <Price now={s.intro} was={s.price} suffix=" per user/mo" /> : <Price now={s.price} suffix=" per user/mo" />}</div>
+                        <div className="my-2"><Price now={s.price} suffix=" per user/mo" /></div>
                         <p className="font-body text-sm leading-6 text-flow-ink">{SPARK_COPY.tagline}</p>
                         <ul className="mt-2 space-y-1 font-body text-xs leading-5 text-flow-ink/75">
                           {SPARK_COPY.bullets.map((b) => <li key={b}>• {b}</li>)}
@@ -266,15 +266,6 @@ export default function Order() {
                   )}
                 </div>
                 {q.spark && !q.capture && <p className="mt-3 font-body text-sm text-flow-ink/75">Spark does not include transcription. Add a Thread plan in step 2 if you want Thread recordings transcribed.</p>}
-                {q.committed && !q.spark && q.capture && <p className="mt-3 inline-flex rounded-full bg-flow-yellow px-4 py-2 font-body text-sm font-semibold">Add Spark and get an extra 10% off your device and Spark, rounded up to whole dollars.</p>}
-                {offer.active && (
-                  <div className="mt-4 rounded-flow-md bg-flow-lilac p-5 font-body text-sm leading-6 text-flow-ink">
-                    <p className="font-semibold text-flow-ink">First 100 early signups: introductory Spark prices</p>
-                    <p>Introductory price for months 1 to 3. Honest private feedback by day 75 unlocks the feedback price for months 4 to 6; without it, regular pricing resumes in month 4. Everyone moves to regular pricing in month 7. Applies to Spark only, not the device or Thread plans, and stacks with the full-bundle saving.
-                      {offer.remaining != null && <> Places left: {offer.remaining}.</>}
-                      {offer.endsAt && <> Offer ends {new Date(offer.endsAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.</>}</p>
-                  </div>
-                )}
               </Step>
 
               <div>
@@ -306,15 +297,14 @@ export default function Order() {
 
             <aside ref={summaryRef} className="lg:sticky lg:top-28 lg:self-start" aria-label="Your order">
               <div className="rounded-flow-md bg-flow-white p-6 md:rounded-flow-lg md:p-8">
-                {q.bundle && <p className="pill mb-3 !bg-flow-yellow">Full bundle · 10% applied, prices rounded up</p>}
                 <h2 className="dsp mb-4 text-2xl font-bold">Your setup<InfoTip title="How to read this">The device price is a holiday price. Plus and Pro are cheaper with a six-month enrollment and move to the month-to-month price after it unless you enroll again. Spark is billed monthly and includes 250 usage credits per user each month.</InfoTip></h2>
 
                 <dl className="font-body text-sm">
                   {q.device && <Row label={`${d.name} · device-only price`} value={usd(d.standalone)} />}
                   {q.commitSaving > 0 && <Row green label="Holiday device saving" value={`−${usd(q.commitSaving)}`} />}
                   {q.bundleSavingHardware > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingHardware)}`} />}
-                  {q.capture && <Row label={`${q.capture.name} · monthly`} was={FLAGS.showReferencePrices ? q.capture.reference : null} value={q.capture.price === 0 ? 'Free' : usd(q.capture.price)} />}
-                  {q.spark && <Row label={`${q.spark.name} · first month`} value={usd(q.early ? q.spark.intro : q.spark.price)} />}
+                  {q.capture && <Row label={`${q.capture.name} · ${q.committed ? 'six-month price' : 'monthly'}`} value={q.phases[0].cap === 0 ? 'Free' : usd(q.phases[0].cap)} />}
+                  {q.spark && <Row label={`${q.spark.name}${q.users > 1 ? ` × ${q.users} users` : ''} · monthly`} value={usd(q.phases[0].spark)} />}
                   <Row label="Founder OS · included" value="$0" />
                   {q.device && <div className="flex items-baseline justify-between gap-4 border-b border-flow-ink/10 py-2">
                     <dt className="text-flow-ink/75">Shipping (US)</dt>
@@ -339,7 +329,7 @@ export default function Order() {
                     {q.capture && q.committed && (
                       <p className="mt-2 font-body text-xs leading-5 text-flow-ink/75">
                         {q.capture.name}: {usd(q.capture.price)}/mo for the six-month enrollment, then {usd(q.threadMonthly)}/mo month to month unless you enroll again. Illustrative {q.termMonths}-month total{q.spark ? ' if both plans stay active' : ''}: {usd(q.termTotal)}.
-                        {q.spark && ' Spark stays monthly. If Spark or your Thread plan ends, the extra 10% on Spark ends from the next month.'}
+                        {q.spark && 'Spark is billed monthly and can be cancelled any time.'}
                       </p>
                     )}
                   </div>
@@ -387,10 +377,9 @@ export default function Order() {
             <div className="border-t border-flow-ink/10">
               <Faq q="Can I buy a Thread without a plan?" a="No. Every Thread comes with a Thread plan, and Starter is free: $0 a month, 300 minutes, and you can cancel it any time without owing anything." />
               <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. Every Thread plan, including free Starter, makes it full, with insights and meeting prep.`} />
-              <Faq q="What is the full bundle?" a="A Thread device with a six-month Thread plan enrollment and a Spark plan. You get an extra 10% off the device and off Spark, each rounded up to the next whole dollar, so the real saving is slightly under 10%. Thread plan prices are not discounted further. Excludes tax, shipping and top-ups." />
               <Faq q="What does the six-month enrollment mean?" a={`Plus and Pro cost less when you enroll for six months with autopay. After the six months the plan continues month to month at the regular price unless you sign up for another six months from your dashboard. Upgrading inside the six months starts a new six-month enrollment from that day. Starter is $0 a month and can be cancelled any time. If you cancel a paid Plus or Pro plan early, the remaining months stay payable. The lower device price is a separate holiday promotion.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
               <Faq q="What does 90-day searchable history mean?" a="Every Thread plan keeps your saved notes, transcripts and summaries searchable for 90 days while the plan is active. Raw audio storage has separate allowances. How export and deletion work when you cancel is in the Returns and Cancellation terms." />
-              <Faq q="Can I change my plan later?" a="Yes. You can move between Starter, Plus and Pro, or add Spark, from your dashboard. The bundle saving applies only to what you choose when you order. There is no retroactive hardware refund." />
+              <Faq q="Can I change my plan later?" a="Yes. You can move between Starter, Plus and Pro, or add Spark, from your dashboard. There is no retroactive hardware refund." />
               <Faq q="Do minutes carry over?" a="Starter and Plus minutes reset each monthly cycle with no rollover. Pro has unlimited transcription minutes; storage and other AI usage are separate. Buying a second device does not add another minute allowance." />
               <Faq q="Is Founder OS AI unlimited?" a="No. Founder OS is included, but AI assistance has a monthly allowance that depends on your plan (10 assist credits with a Thread plan, 100 with Spark Starter, 200 with Spark Growth). We show the cost of bigger tasks before they run, and you can warn-and-pause rather than be charged by surprise." />
               <Faq q="What does Spark do?" a="Spark researches companies and contacts from your business goals or conversations, prepares personalized outreach and approved HubSpot updates, and you approve each step. We cannot guarantee contact availability, meetings or sales." />
