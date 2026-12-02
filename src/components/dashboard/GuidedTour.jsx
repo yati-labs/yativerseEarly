@@ -54,14 +54,18 @@ export default function GuidedTour() {
   const steps = stepsFor(level || 'basic')
   const cur = step != null ? steps[step] : null
 
+  // `cur` is a fresh object on every render, so depend on its id; and only set state when the box really moved,
+  // otherwise measuring after each render would re-render forever (React error 185).
+  const curId = cur ? cur.id : null
   const measure = useCallback(() => {
-    if (!cur) { setRect(null); return }
-    const el = document.querySelector(`[data-tour="${cur.id}"]`)
+    let next = null
+    const el = curId ? document.querySelector(`[data-tour="${curId}"]`) : null
     if (el && el.offsetParent !== null) {
       const r = el.getBoundingClientRect()
-      setRect({ top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 })
-    } else setRect(null) // menu hidden on small screens: the card is shown in the middle
-  }, [cur])
+      next = { top: Math.round(r.top - 6), left: Math.round(r.left - 6), width: Math.round(r.width + 12), height: Math.round(r.height + 12) }
+    } // else: the menu is hidden on small screens, so the card is shown in the middle
+    setRect((prev) => (prev === next || (prev && next && prev.top === next.top && prev.left === next.left && prev.width === next.width && prev.height === next.height) ? prev : next))
+  }, [curId])
   useLayoutEffect(() => {
     measure()
     window.addEventListener('resize', measure)
