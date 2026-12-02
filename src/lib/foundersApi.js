@@ -317,6 +317,68 @@ export async function deleteSession(sessionId) {
 }
 
 // ---------------------------------------------------------------------------
+// Spark runs: questions the server answers on its own (founder-agents
+// core/chat_runs.py). They keep going when the tab closes or reloads; the
+// server saves the question and the answer in the chat.
+// ---------------------------------------------------------------------------
+
+/** Saves the question in the chat (creating it if new) and starts Spark on it. */
+export async function startRun(message, sessionId, clientKey) {
+  return apiFetch('/api/v1/orchestrator/runs', {
+    method: 'POST',
+    body: JSON.stringify({ message, session_id: sessionId, client_key: clientKey }),
+  })
+}
+
+/** A run's state: status, steps, the answer so far (partial) or the answer (result). */
+export async function getRun(runId) {
+  return apiFetch(`/api/v1/orchestrator/runs/${runId}`)
+}
+
+/** The chat's latest run, if any, to pick up a question still being answered. */
+export async function latestRun(sessionId) {
+  return (await apiFetch(`/api/v1/orchestrator/runs?session_id=${encodeURIComponent(sessionId)}`)).run
+}
+
+/** The answer was shown, so the server doesn't send "Spark has answered" to the phone. */
+export async function runSeen(runId) {
+  return apiFetch(`/api/v1/orchestrator/runs/${runId}/seen`, { method: 'POST' })
+}
+
+/**
+ * Follows a run: calls onEvent for each event (step, partial, done, error) until the
+ * answer. Throws if the connection drops; the run carries on (see getRun).
+ */
+export async function watchRun(runId, onEvent, signal) {
+  const { getFreshToken } = await import('./api')
+  const token = await getFreshToken()
+  const res = await fetch(`${FOUNDERS_API_BASE}/api/v1/orchestrator/runs/${runId}/events`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    signal,
+  })
+  if (!res.ok) throw new Error(`Couldn't follow Spark's answer (${res.status})`)
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) throw new Error('The connection to Spark closed')
+    buffer += decoder.decode(value, { stream: true })
+    const parts = buffer.split('\n\n')
+    buffer = parts.pop()
+    for (const part of parts) {
+      for (const line of part.split('\n')) {
+        if (!line.startsWith('data: ')) continue
+        let ev
+        try { ev = JSON.parse(line.slice(6)) } catch { continue }
+        onEvent(ev)
+        if (ev.type === 'done' || ev.type === 'error') return ev
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Orchestrator (Chat send)
 // ---------------------------------------------------------------------------
 

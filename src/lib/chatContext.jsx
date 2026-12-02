@@ -4,12 +4,19 @@
  * Because this provider never unmounts (it wraps the whole app), the SSE
  * stream, messages, and session list survive navigation between dashboard pages.
  * AgentsPage is a pure UI shell that reads from useChatContext().
+ *
+ * Chat questions are runs the server answers on its own (founder-agents
+ * core/chat_runs.py): the server saves the question and the answer in the chat, this
+ * page follows the run (steps, the answer as it's written) and marks it seen. Closing or
+ * reloading the tab stops only the following; opening the chat again picks the run up.
+ * The Run Prospecting panel still uses its own stream (useSSEStream).
  */
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useAuth } from './auth'
 import { getFreshToken } from './api'
 import {
   listSessions, getChatSession, saveSession, deleteSession, approveProspecting,
+  startRun, getRun, latestRun, runSeen, watchRun,
 } from './foundersApi'
 import { useSSEStream } from '../hooks/useSSEStream'
 
@@ -55,6 +62,21 @@ export function ChatProvider({ children }) {
   const msgCacheRef        = useRef({})
   const pendingSessionIdRef = useRef(null)
   const pendingMessagesRef  = useRef(null)
+
+  // The question Spark is answering: { runId, sessionId }, and the request following it
+  const [chatSteps, setChatSteps]     = useState([])     // what Spark is doing
+  const [chatPartial, setChatPartial] = useState(null)   // the answer so far
+  const runRef   = useRef(null)
+  const watchRef = useRef(null)
+
+  // Back to this tab: follow the question again, or show its answer
+  useEffect(() => {
+    function onVisible() {
+      if (document.visibilityState === 'visible' && runRef.current) _check(runRef.current.runId, runRef.current.sessionId)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Load sessions ──────────────────────────────────────────────────────────
   useEffect(() => {
@@ -124,10 +146,12 @@ export function ChatProvider({ children }) {
     if (activeSessionId) {
       msgCacheRef.current[activeSessionId] = messages
     }
-    if (msgCacheRef.current[id]) {
+    if (runRef.current && runRef.current.sessionId !== id) _stopFollowing()   // it carries on on the server
+    if (msgCacheRef.current[id] && !runRef.current) {
       setMessages(msgCacheRef.current[id])
       setActiveSessionId(id)
       resetSSE()
+      _pickUp(id)
       return
     }
     setSessionsLoading(true)
@@ -144,12 +168,112 @@ export function ChatProvider({ children }) {
       setSessionsLoading(false)
     }
     resetSSE()
+    _pickUp(id)
   }
 
   function handleNewChat() {
+    _stopFollowing()
     setActiveSessionId(null)
     setMessages([])
     resetSSE()
+  }
+
+  // ── Spark runs ─────────────────────────────────────────────────────────────
+
+  function _newId() {
+    return crypto.randomUUID().replace(/-/g, '')
+  }
+
+  function _replyText(result) {
+    return result?.reply
+      || result?.reasoning
+      || (result?.skipped ? "I'm here to help with your pipeline, email and meetings. Ask me anything." : null)
+      || 'Done.'
+  }
+
+  function _stopFollowing() {
+    watchRef.current?.abort()
+    runRef.current = null
+    setSending(false)
+    setChatSteps([])
+    setChatPartial(null)
+  }
+
+  /** A question in this chat still being answered (asked before a reload, or elsewhere): follow it. */
+  async function _pickUp(sessionId) {
+    if (demo || runRef.current) return
+    let run
+    try { run = await latestRun(sessionId) } catch { return }
+    if (!run || run.status !== 'running' || runRef.current) return
+    setSending(true)
+    setChatSteps((run.steps || []).filter(s => s.type === 'step' && s.detail).map(s => s.detail))
+    setChatPartial(run.partial || null)
+    _follow(run.id, sessionId)
+  }
+
+  async function _follow(runId, sessionId) {
+    watchRef.current?.abort()
+    const controller = new AbortController()
+    watchRef.current = controller
+    runRef.current = { runId, sessionId }
+    let end
+    try {
+      end = await watchRun(runId, (ev) => {
+        if (runRef.current?.runId !== runId) return
+        if (ev.type === 'step' && ev.detail) setChatSteps(prev => [...prev, ev.detail])
+        if (ev.type === 'partial') setChatPartial(ev.text)
+      }, controller.signal)
+    } catch (err) {
+      if (err.name !== 'AbortError') _check(runId, sessionId)   // the connection dropped: ask the server
+      return
+    }
+    if (end.type === 'done') _finish(runId, sessionId, end.result)
+    else _reloadChat(runId, sessionId)   // failed or interrupted: the chat has Spark's message about it
+  }
+
+  /** Where the run is now: still going (follow it again), answered, or ended. */
+  async function _check(runId, sessionId) {
+    let run
+    try { run = await getRun(runId) } catch {
+      setTimeout(() => runRef.current?.runId === runId && _check(runId, sessionId), 5000)   // offline: try again
+      return
+    }
+    if (runRef.current?.runId !== runId) return
+    if (run.status === 'running') {
+      setChatPartial(run.partial || null)
+      setTimeout(() => runRef.current?.runId === runId && _follow(runId, sessionId), 1000)
+    } else if (run.status === 'done') {
+      _finish(runId, sessionId, run.result)
+    } else {
+      _reloadChat(runId, sessionId)
+    }
+  }
+
+  function _finish(runId, sessionId, result) {
+    if (runRef.current?.runId !== runId) return
+    runRef.current = null
+    setMessages(prev => {
+      const next = [...prev.filter(m => m.role !== '__typing__'), { role: 'assistant', content: _replyText(result) }]
+      msgCacheRef.current[sessionId] = next
+      return next
+    })
+    setSending(false)
+    setChatSteps([])
+    setChatPartial(null)
+    runSeen(runId).catch(() => {})   // shown: no "Spark has answered" push to the phone
+  }
+
+  async function _reloadChat(runId, sessionId) {
+    if (runRef.current?.runId !== runId) return
+    runRef.current = null
+    try {
+      const data = await getChatSession(sessionId)
+      msgCacheRef.current[sessionId] = data.messages ?? []
+      setMessages(data.messages ?? [])
+    } catch {}
+    setSending(false)
+    setChatSteps([])
+    setChatPartial(null)
   }
 
   async function handleDeleteSession(id) {
@@ -162,38 +286,35 @@ export function ChatProvider({ children }) {
   async function handleSend(text) {
     if (!text || sending || demo) return
 
-    const userMsg = { role: 'user', content: text }
-    const nextMessages = [...messages, userMsg]
+    // The server saves the question and the answer in the chat (a new chat gets its id here)
+    const isNew = !activeSessionId
+    const sessionId = activeSessionId || _newId()
+    const before = messages
+    const nextMessages = [...messages, { role: 'user', content: text }]
     setMessages(nextMessages)
+    msgCacheRef.current[sessionId] = nextMessages
     setSending(true)
-
-    // Await save for both new and existing sessions — ensures message is in DB
-    // before the stream starts so navigating away mid-stream never loses it.
-    if (!activeSessionId) {
-      try {
-        const saved = await saveSession(null, nextMessages)
-        if (saved?.session_id) {
-          pendingSessionIdRef.current = saved.session_id
-          setActiveSessionId(saved.session_id)
-          setSessions(prev => [{ id: saved.session_id, title: saved.title }, ...prev])
-        }
-      } catch {}
-    } else {
-      await saveSession(activeSessionId, nextMessages).catch(() => {})
+    setChatSteps([])
+    setChatPartial(null)
+    if (isNew) {
+      setActiveSessionId(sessionId)
+      setSessions(prev => [{ id: sessionId, title: text.slice(0, 60) }, ...prev])
     }
 
+    let run
     try {
-      const token = await getFreshToken()
-      await startStream(
-        `${FOUNDERS_API_BASE}/api/v1/orchestrator/stream`,
-        { message: text, history: messages.filter(m => m.role !== '__typing__') },
-        token,
-      )
+      run = await startRun(text, sessionId, _newId())
     } catch (err) {
       _showToast(err.message || 'Failed to send', 'error')
-      setMessages(nextMessages.slice(0, -1))
+      setMessages(before)
       setSending(false)
+      if (isNew) {
+        setActiveSessionId(null)
+        setSessions(prev => prev.filter(s => s.id !== sessionId))
+      }
+      return
     }
+    _follow(run.run_id, sessionId)
   }
 
   async function handleStartProspecting(instruction) {
@@ -232,6 +353,8 @@ export function ChatProvider({ children }) {
       sseEvents,
       hitlData,
       sseError,
+      chatSteps,
+      chatPartial,
       toast,
       loadSession: _loadSession,
       handleNewChat,
