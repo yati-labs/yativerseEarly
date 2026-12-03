@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node scripts/route-heads.mjs",
     "preview": "vite preview",
-    "check:legal": "node scripts/check-legal.mjs"
+    "check:legal": "node scripts/check-legal.mjs",
+    "test": "node --test test/catalog.test.mjs"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^6.12.0",

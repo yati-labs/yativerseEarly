@@ -7,6 +7,7 @@ import { useAuth } from "../lib/auth";
 import { clearEntitlementsCache } from "../lib/useEntitlements";
 import InfoTip from "../components/InfoTip";
 import UsageMeters from "../components/dashboard/UsageMeters";
+import { track } from "../lib/tracking";
 import { getEntitlements, changeSubscription, cancelSubscription, undoCancelSubscription, listOrders, openCardPage } from "../lib/api";
 import { saveSelection } from "../lib/orderFlow";
 import SparkWallet from "../components/dashboard/SparkWallet";
@@ -191,6 +192,7 @@ export default function PlanPage() {
     try {
       const out = confirm.kind === "change" ? await changeSubscription(confirm.body) : await cancelSubscription(confirm.target);
       clearEntitlementsCache(); // so the sidebar and every page see the new plan at once
+      track(confirm.kind === "change" ? "plan_change" : "plan_cancel", confirm.kind === "change" ? { upgrade: Boolean(confirm.upgrade), plan: confirm.body?.captureId || confirm.body?.sparkId || "renew", enroll: Boolean(confirm.enroll) } : { target: confirm.target });
       setNotice({ ok: true, text: out.message });
       setConfirm(null);
       setReload((n) => n + 1);

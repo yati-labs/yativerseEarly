@@ -35,7 +35,7 @@ export default function OrderConfirmed() {
           if (!tracked.current && !sessionStorage.getItem(key)) {
             tracked.current = true
             try { sessionStorage.setItem(key, '1') } catch { /* ignore */ }
-            track('purchase', { order_id: res.orderId })
+            track('purchase', { order_id: res.orderId, ...(res.amounts ? { value: Math.round(res.amounts.subtotal) / 100, currency: 'USD' } : {}) }) // before tax
           }
           return
         }

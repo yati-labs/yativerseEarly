@@ -213,7 +213,7 @@ export default function Order() {
                   </div>
                 )}
                 {captureId && CAPTURE.find((c) => c.id === captureId).price === 0 && (
-                  <p className="mt-4 font-body text-sm leading-6 text-flow-ink/75">Starter stays $0 a month and you can cancel it any time. Thread plan prices are not part of the extra bundle discount.</p>
+                  <p className="mt-4 font-body text-sm leading-6 text-flow-ink/75">Starter stays $0 a month and you can cancel it any time.</p>
                 )}
               </Step>
 
@@ -381,7 +381,7 @@ export default function Order() {
               <Faq q="What does 90-day searchable history mean?" a="Every Thread plan keeps your saved notes, transcripts and summaries searchable for 90 days while the plan is active. Raw audio storage has separate allowances. How export and deletion work when you cancel is in the Returns and Cancellation terms." />
               <Faq q="Can I change my plan later?" a="Yes. You can move between Starter, Plus and Pro, or add Spark, from your dashboard. There is no retroactive hardware refund." />
               <Faq q="Do minutes carry over?" a="Starter and Plus minutes reset each monthly cycle with no rollover. Pro has unlimited transcription minutes; storage and other AI usage are separate. Buying a second device does not add another minute allowance." />
-              <Faq q="Is Founder OS AI unlimited?" a="No. Founder OS is included, but AI assistance has a monthly allowance that depends on your plan (10 assist credits with a Thread plan, 100 with Spark Starter, 200 with Spark Growth). We show the cost of bigger tasks before they run, and you can warn-and-pause rather than be charged by surprise." />
+              <Faq q="Is Founder OS AI unlimited?" a="No. Founder OS is included, but AI assistance has a monthly allowance (10 assist credits with a Thread plan). Spark Business work is paid from its usage credits: 250 credits per user each month, where 1 credit is $0.20 of usage. We show your usage on your dashboard and warn you at 80%, so there are no surprise charges." />
               <Faq q="What does Spark do?" a="Spark researches companies and contacts from your business goals or conversations, prepares personalized outreach and approved HubSpot updates, and you approve each step. We cannot guarantee contact availability, meetings or sales." />
               <Faq q="Shipping, tax and prices" a={`We ship within the United States only. Prices are in USD and exclude sales tax and shipping; tax is calculated from your shipping address and shown before you pay.${POLICY.deliveryEstimate ? ' ' + POLICY.deliveryEstimate : ' Delivery estimates are confirmed at checkout.'}`} />
               <Faq q="Recording and consent" a="Laws on recording conversations vary by place. Tell people before you record and get their consent where the law requires it." />

@@ -16,6 +16,7 @@ const BrandCampaign = lazy(() => import('./pages/BrandCampaign'))
 const Order = lazy(() => import('./pages/Order'))
 const Checkout = lazy(() => import('./pages/Checkout'))
 const OrderConfirmed = lazy(() => import('./pages/OrderConfirmed'))
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe'))
 const AuthAction = lazy(() => import('./pages/AuthAction'))
 const Returns = lazy(() => import('./pages/Returns'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -77,6 +78,7 @@ export default function App() {
           <Route path="/checkout"     element={FLAGS.ordersEnabled ? <Checkout /> : <RedirectKeepQuery to="/yati-flow" />} />
           <Route path="/order/confirmed" element={FLAGS.ordersEnabled ? <OrderConfirmed /> : <RedirectKeepQuery to="/yati-flow" />} />
           <Route path="/returns" element={<Returns />} />
+          <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/yAtI" element={<YATI />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/cookie-policy" element={<CookiePolicy />} />

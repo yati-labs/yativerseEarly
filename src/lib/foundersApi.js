@@ -446,6 +446,11 @@ export async function listMeetings() {
   return apiFetch('/api/v1/meetings')
 }
 
+/** Thread minutes used this billing month, counted by the server like the plan limit: { minutes_used, limit, resets_at }. */
+export async function getMeetingUsage() {
+  return apiFetch('/api/v1/meetings/usage')
+}
+
 /** Summary, transcript and a 1-hour audio_url (null once the audio is deleted). */
 export async function getMeeting(meetingId) {
   return apiFetch(`/api/v1/meetings/${meetingId}`)
