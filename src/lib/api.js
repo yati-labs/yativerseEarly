@@ -350,6 +350,20 @@ export async function cancelSubscription(target) {
   return data
 }
 
+/** Opens Stripe's secure card page (add a new card, choose which one is used). Returns its address. Owner only. */
+export async function openCardPage() {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/subscription/payment-method`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: '{}',
+  })
+  const data = await parseJson(res)
+  if (!res.ok || !data.url) throw new Error(data.error || 'Could not open the card page.')
+  return data.url
+}
+
 /** Removes a scheduled cancellation. target: 'spark' | 'capture' | 'all'. Owner only. */
 export async function undoCancelSubscription(target) {
   const token = await getFreshToken()

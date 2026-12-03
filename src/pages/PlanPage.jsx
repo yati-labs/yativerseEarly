@@ -7,7 +7,7 @@ import { useAuth } from "../lib/auth";
 import { clearEntitlementsCache } from "../lib/useEntitlements";
 import InfoTip from "../components/InfoTip";
 import UsageMeters from "../components/dashboard/UsageMeters";
-import { getEntitlements, changeSubscription, cancelSubscription, undoCancelSubscription, listOrders } from "../lib/api";
+import { getEntitlements, changeSubscription, cancelSubscription, undoCancelSubscription, listOrders, openCardPage } from "../lib/api";
 import { saveSelection } from "../lib/orderFlow";
 import SparkWallet from "../components/dashboard/SparkWallet";
 import { requestScaleQuote } from "../lib/orderApi";
@@ -115,6 +115,7 @@ export default function PlanPage() {
   const [error, setError] = useState(null);
   const [confirm, setConfirm] = useState(null); // { kind: 'change'|'cancel', ... } waiting for the person to confirm
   const [busy, setBusy] = useState(false);
+  const [cardBusy, setCardBusy] = useState(false);
   const [notice, setNotice] = useState(null); // { ok, text }
   const [reload, setReload] = useState(0);
   const [newUsers, setNewUsers] = useState(1); // people to cover when adding Spark Business
@@ -393,6 +394,16 @@ export default function PlanPage() {
               </div>
             )}
 
+            {canManage && p.planIds?.length > 0 && (
+              <div className="mt-8">
+                <h3 className="dsp mb-2 text-xl font-bold">Payment method<InfoTip title="Paying with a different card">Your plan, upgrades and automatic top-ups are charged to the card on file. Add a new card and choose it as the one to use. The card page is run by Stripe; we never see your card number.</InfoTip></h3>
+                <p className="mb-3 text-sm text-flow-ink/75">Want to pay with a different card? Add it on Stripe's secure page and we will use it from your next charge.</p>
+                <button className={btn} disabled={cardBusy} onClick={async () => {
+                  setCardBusy(true);
+                  try { window.location.href = await openCardPage(); } catch (e) { setNotice({ ok: false, text: e.message }); setCardBusy(false); }
+                }}>{cardBusy ? "Opening…" : "Update payment method"}</button>
+              </div>
+            )}
             {canManage && (p.planIds?.length > 0) && !pending && !cancelling && (
               <div className="mt-8">
                 <h3 className="dsp mb-2 text-xl font-bold">Cancel<InfoTip title="What happens when I cancel">Spark ends after the billing month you paid for. A paid Thread plan ends when the six-month enrollment is over, or after the month you paid for if that is later. You keep your device and basic access, and you can undo before it takes effect.</InfoTip></h3>
