@@ -6,6 +6,7 @@ import { requestScaleQuote } from '../../lib/orderApi'
 import { getStoredEmail } from '../../lib/api'
 import { toCredits } from '../../lib/catalog'
 import InfoTip from '../InfoTip'
+import { track } from '../../lib/tracking'
 import { Meter } from './UsageMeters'
 
 const cr = (d) => `${toCredits(d)} credits`
@@ -36,6 +37,7 @@ export default function SparkWallet() {
 
   async function buy(amount) {
     setBusy(true); setError('')
+    track('spark_topup_start', { value: amount, currency: 'USD' })
     try { setPay(await startSparkTopUp(amount)) } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
   async function saveAuto(patch) {

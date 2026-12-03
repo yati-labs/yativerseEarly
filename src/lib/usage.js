@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getSparkWallet } from './api'
-import { listMeetings } from './foundersApi'
+import { getMeetingUsage, listMeetings } from './foundersApi'
 import { useEntitlements } from './useEntitlements'
 
 let cache = null // { at, key, value }
@@ -36,13 +36,17 @@ export function useUsage() {
       }
       const cap = p.limits && p.limits.captureMinutes
       if (cap > 0 && p.planIds && p.planIds.some((id) => id.startsWith('capture'))) {
-        jobs.push(listMeetings().then((r) => {
+        // The server's own count (the same one the plan limit enforces). Until that is deployed, add up the recent meetings here.
+        jobs.push(getMeetingUsage().then((r) => {
+          const used = Math.round(Number(r.minutes_used) || 0)
+          value.minutes = { used, cap, pct: Math.min(100, Math.round((used / cap) * 100)) }
+        }).catch(() => listMeetings().then((r) => {
           const list = Array.isArray(r) ? r : (r && (r.meetings || r.items)) || []
           const since = p.cycle && p.cycle.startsAt ? Date.parse(p.cycle.startsAt) : 0
           const secs = list.reduce((a, m) => (Date.parse(m.created_at || m.recorded_at || 0) >= since ? a + (Number(m.duration_seconds) || 0) : a), 0)
           const used = Math.round(secs / 60)
           value.minutes = { used, cap, pct: Math.min(100, Math.round((used / cap) * 100)) }
-        }).catch(() => {}))
+        })).catch(() => {}))
       }
       await Promise.all(jobs)
       cache = { at: Date.now(), key, value }

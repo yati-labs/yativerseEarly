@@ -417,3 +417,15 @@ export const saveSparkAutoTopUp = (settings) => sparkCall('spark/wallet/auto', '
 
 export const adminGrantPlan = (b) => adminRequest('/api/team/plan/grant', b)
 export const adminRevokePlan = (b) => adminRequest('/api/team/plan/revoke', b)
+
+/** Stops marketing email to an address. The link in the email carries the token that proves it is theirs. */
+export async function unsubscribeEmail(email, token) {
+  const res = await fetch(`${API_BASE}/api/waitlist/unsubscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, token }),
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || 'Could not unsubscribe. Please email support@yativerse.ai.')
+  return data
+}

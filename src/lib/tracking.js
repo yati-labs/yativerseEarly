@@ -33,7 +33,7 @@ export function track(name, params = {}) {
     (window.dataLayer = window.dataLayer || []).push({ event: `yati_${name}`, ...payload });
     if (typeof window.fbq === "function") {
       const std = { sign_up: "CompleteRegistration", signup_start: "InitiateCheckout", waitlist_start: "InitiateCheckout", waitlist_join: "Lead", order_view: "ViewContent", order_checkout_start: "InitiateCheckout", purchase: "Purchase" }[name];
-      if (std) window.fbq("track", std);
+      if (std) window.fbq("track", std, payload.value != null ? { value: payload.value, currency: payload.currency || "USD" } : undefined);
       else window.fbq("trackCustom", name, payload);
     }
   } catch { /* never let analytics break the page */ }
