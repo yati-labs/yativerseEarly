@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getAttribution, track } from "../lib/tracking";
 import { joinWaitlist } from "../lib/api";
+import { US_STATES } from "../lib/usStates";
 
 const field = "w-full rounded-lg border border-white/15 bg-white/[0.06] px-4 py-3 text-white outline-none focus:border-brand-gold";
 const fieldLight = "w-full rounded-xl border border-[#21200b]/15 bg-white px-4 py-3 text-[#21200b] outline-none focus:border-[#21200b]";
@@ -8,12 +9,14 @@ const fieldLight = "w-full rounded-xl border border-[#21200b]/15 bg-white px-4 p
 // Shared waitlist form. `source` tags each signup by campaign.
 // Optional: askPhone (device select), model + onModelChange (model select), askConsent (marketing checkbox),
 // tone="light" for light backgrounds.
-export default function WaitlistForm({ where, source, askPhone = false, model, onModelChange, askConsent = false, stacked = false, cta = "Join the waitlist", note, successText, onStart, onSuccess, tone = "dark" }) {
+export default function WaitlistForm({ where, source, askPhone = false, model, onModelChange, askConsent = false, askLocation = true, stacked = false, cta = "Join the waitlist", note, successText, onStart, onSuccess, tone = "dark" }) {
   const light = tone === "light";
   const fld = light ? fieldLight : field;
   const sub = light ? "text-[#21200b]/60" : "text-white/65";
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [usState, setUsState] = useState("");
+  const [zip, setZip] = useState("");
   const [consent, setConsent] = useState(false);
   const [honeypot, setHoneypot] = useState(""); // hidden; only bots fill it
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
@@ -23,7 +26,7 @@ export default function WaitlistForm({ where, source, askPhone = false, model, o
     setStatus("loading");
     try {
       await joinWaitlist({
-        email, phone, model, marketing_consent: consent, company: honeypot, source,
+        email, phone, model, ...(askLocation ? { state: usState, zip: zip.trim() } : {}), marketing_consent: consent, company: honeypot, source,
         form_location: where, landing: window.location.pathname, ...getAttribution(),
       });
       setStatus("success");
@@ -50,13 +53,32 @@ export default function WaitlistForm({ where, source, askPhone = false, model, o
       className="w-full max-w-lg"
     >
       <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden="true" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
-      <div className={stacked ? "flex flex-col gap-4" : "flex flex-col gap-3 sm:flex-row"}>
+      <div className={stacked || askLocation ? "flex flex-col gap-4" : "flex flex-col gap-3 sm:flex-row"}>
         <div className={stacked ? "" : "min-w-0 flex-1"}>
           <label className={stacked ? "mb-1.5 block text-sm" : "sr-only"} htmlFor={`email-${where}`}>Email address</label>
           <input id={`email-${where}`} type="email" required autoComplete="email" placeholder="you@company.com"
             value={email} onChange={(e) => setEmail(e.target.value)}
             className={stacked ? fld : light ? "w-full rounded-full border border-[#21200b]/15 bg-white px-5 py-3.5 text-[#21200b] placeholder-[#21200b]/40 outline-none focus:border-[#21200b]" : "w-full rounded-full border border-white/15 bg-white/[0.06] px-5 py-3.5 text-white placeholder-white/35 outline-none focus:border-brand-purple"} />
         </div>
+        {askLocation && (
+          <div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1.5 block text-sm" htmlFor={`state-${where}`}>State</label>
+                <select id={`state-${where}`} required autoComplete="address-level1" value={usState} onChange={(e) => setUsState(e.target.value)} className={fld}>
+                  <option value="">Choose</option>
+                  {US_STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm" htmlFor={`zip-${where}`}>ZIP code</label>
+                <input id={`zip-${where}`} type="text" required inputMode="numeric" autoComplete="postal-code" pattern="\d{5}(-\d{4})?" maxLength={10} placeholder="78701"
+                  title="5-digit ZIP code" value={zip} onChange={(e) => setZip(e.target.value)} className={fld} />
+              </div>
+            </div>
+            <p className={`mt-1.5 text-xs ${sub}`}>We ship in the US only. We use this to work out sales tax.</p>
+          </div>
+        )}
         {onModelChange && (
           <div>
             <label className="mb-1.5 block text-sm" htmlFor={`model-${where}`}>Which model interests you?</label>
