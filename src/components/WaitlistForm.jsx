@@ -65,10 +65,13 @@ export default function WaitlistForm({ where, source, askPhone = false, model, o
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1.5 block text-sm" htmlFor={`state-${where}`}>State</label>
-                <select id={`state-${where}`} required autoComplete="address-level1" value={usState} onChange={(e) => setUsState(e.target.value)} className={fld}>
-                  <option value="">Choose</option>
-                  {US_STATES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-                </select>
+                <div className="relative">
+                  <select id={`state-${where}`} required autoComplete="address-level1" value={usState} onChange={(e) => setUsState(e.target.value)} className={`${fld} appearance-none pr-10 ${usState ? "" : light ? "text-[#21200b]/45" : "text-white/55"}`}>
+                    <option value="">Choose</option>
+                    {US_STATES.map(([code, name]) => <option key={code} value={code} className="bg-white text-[#21200b]">{name}</option>)}
+                  </select>
+                  <svg aria-hidden="true" viewBox="0 0 20 20" className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 ${light ? "text-[#21200b]/60" : "text-white/60"}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 8l5 5 5-5" /></svg>
+                </div>
               </div>
               <div>
                 <label className="mb-1.5 block text-sm" htmlFor={`zip-${where}`}>ZIP code</label>
@@ -76,7 +79,7 @@ export default function WaitlistForm({ where, source, askPhone = false, model, o
                   title="5-digit ZIP code" value={zip} onChange={(e) => setZip(e.target.value)} className={fld} />
               </div>
             </div>
-            <p className={`mt-1.5 text-xs ${sub}`}>We ship in the US only. We use this to work out sales tax.</p>
+            <p className={`mt-1.5 text-xs ${sub}`}>We ship in the US only.</p>
           </div>
         )}
         {onModelChange && (
