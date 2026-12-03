@@ -22,7 +22,7 @@ function stepsFor(level) {
     spark
       ? { id: 'spark', title: 'Spark, your sales agent', text: 'Tell Spark who you want to reach. It researches companies, drafts outreach and prepares CRM updates, and you approve each step. Contacts and Deals hold the results.' }
       : { id: 'spark', title: 'Spark, your sales agent', text: 'Spark is part of a Spark Business plan: it researches prospects, drafts outreach and updates your CRM while you approve each step. You can add it from Plan any time.' },
-    { id: 'plan', title: 'Plan: billing and usage credits', text: 'See your plan, your billing month and your Spark usage credits, add credits, upgrade, or cancel. An upgrade starts right away and you pay only the difference for the days left.' },
+    { id: 'plan', title: 'Plan: billing and usage credits', text: 'See your plan, your billing month and your Spark usage credits, add credits, upgrade, or cancel. An upgrade starts right away and you pay only for the days left this month, then the full price.' },
     { id: 'settings', title: 'Settings and connected accounts', text: 'Connect Gmail, Calendar, Slack and HubSpot here, and set who you want to reach. You can disconnect at any time.' },
     { id: 'help', title: 'Help is always here', text: 'The Help page answers common questions about billing, credits and recording, and you can replay this tour from there.' },
   ]

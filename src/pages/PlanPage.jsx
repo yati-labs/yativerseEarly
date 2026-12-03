@@ -297,7 +297,7 @@ export default function PlanPage() {
             {!demo && <UsageMeters className="mt-6 border border-flow-ink/10" />}
 
             <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans<InfoTip title="Six months or month to month?">Plus and Pro cost less when you enroll for six months with autopay. After that the plan is month to month at the regular price unless you sign up for another six months. Upgrading inside an enrollment starts a new six months. Cancelling early leaves the remaining months payable.</InfoTip></h3>
-            {canManage && <p className="mb-3 text-xs text-flow-ink/70">Plus and Pro cost less with a six-month enrollment, and the regular month-to-month price after it. An upgrade starts right away, you pay only the difference for the rest of this month, and inside an enrollment it starts a new six months from today. A smaller plan starts with your next billing month.</p>}
+            {canManage && <p className="mb-3 text-xs text-flow-ink/70">Plus and Pro cost less with a six-month enrollment, and the regular month-to-month price after it. An upgrade starts right away, you pay only for the rest of this month (just the difference if you already pay for the plan), then the full price from your next billing date, and inside an enrollment it starts a new six months from today. A smaller plan starts with your next billing month.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {CAPTURE.map((c) => {
                 const buyHere = canBuy && ownsDevice && !captureId;
@@ -377,7 +377,7 @@ export default function PlanPage() {
                 {confirm.kind === "change" ? (
                   <p className="mt-2 text-sm text-flow-ink/75">
                     {confirm.upgrade
-                      ? <>Your {confirm.per} upgrade starts now. We charge only the difference for the rest of this billing month, your billing date stays the same, and from then on it is {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`}.{confirm.enroll ? ` This starts a new six-month enrollment today; after it the price is ${usd(confirm.then)} a month unless you enroll again. If you cancel early, the remaining months stay payable.` : ""}</>
+                      ? <>Your {confirm.per} upgrade starts now. Today you pay only for the days left in this billing month (just the difference if you already pay for the plan you are leaving). Your billing date stays the same{p?.cycle?.endsAt ? `: ${fmtDate(p.cycle.endsAt)}` : ""}, and from then on {confirm.price === 0 ? "it is free" : `you pay the full ${usd(confirm.price)} a month (before tax)`}.{confirm.enroll ? ` This starts a new six-month enrollment today; after it the price is ${usd(confirm.then)} a month unless you enroll again. If you cancel early, the remaining months stay payable.` : ""}</>
                       : <>Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.{confirm.enroll ? ` This is a new six-month enrollment starting then; after it the price is ${usd(confirm.then)} a month unless you enroll again. If you cancel early, the remaining months stay payable.` : ""}</>}
                   </p>
                 ) : (

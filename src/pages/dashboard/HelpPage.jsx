@@ -15,7 +15,7 @@ const SECTIONS = [
   ] },
   { title: 'Billing', items: [
     ['What is a billing month?', 'Your billing month starts on the day your plan was activated and runs to the same day next month. Monthly limits and credits reset on that day, not on the 1st.'],
-    ['How do upgrades work?', 'An upgrade starts right away and you pay only the difference for the days left in your billing month. Your billing date does not move.'],
+    ['How do upgrades work?', 'An upgrade starts right away and you pay only for the days left in your billing month (just the difference if you already pay for the plan). Your billing date does not move, and from then on you pay the full price.'],
     ['What happens if I move to a smaller plan or remove Spark users?', 'It starts at your next billing month and nothing is charged today. Your current plan keeps working until then.'],
     ['What is the six-month enrollment?', 'Plus and Pro cost less when you enroll for six months with autopay. After six months the plan continues month to month at the regular price unless you sign up for another six months on the Plan page. Upgrading inside an enrollment starts a new six months from that day. If you cancel early, the remaining months stay payable.'],
     ['What if a payment fails?', 'We email you and retry. Paid features stay on for a 7-day grace period; after that the plan ends and you keep your device and basic access.'],
