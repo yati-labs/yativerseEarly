@@ -131,8 +131,10 @@ export function computeQuote(sel, earlyActive = false) {
   const deviceBase = !device ? 0 : DEVICE_PROMO ? device.committed : device.standalone
   const deviceNow = bundle ? bundleRound(deviceBase) : deviceBase
 
-  // Six-month enrollment: the lower price for months 1-6, then month to month. No enrollment: month to month from the start.
-  const capPrice = (m = 1) => (capture ? (committed && m <= 6 ? capture.price : CHANGE_PRICES.capture[capture.id]) : 0)
+  // Six-month enrollment: the six months are paid up front (enrolled price x 6, `prepay`), so the monthly line is $0 for
+  // months 1-6, then month to month. No enrollment: month to month from the start. Keep in sync with yati-api orderPricing.js.
+  const prepay = committed && capture ? capture.price * 6 : 0
+  const capPrice = (m = 1) => (capture ? (committed && m <= 6 ? 0 : CHANGE_PRICES.capture[capture.id]) : 0)
   const sparkPrice = (m) => {
     if (!spark) return 0
     if (early) return users * (m <= 3 ? spark.intro : m <= 6 ? spark.feedback : spark.price)
@@ -158,7 +160,7 @@ export function computeQuote(sel, earlyActive = false) {
   const regularMonthly = capPrice(7) + (spark ? users * spark.price : 0)
   const termMonths = 6
   // Illustrative six-month total if the plans stay active (Spark itself stays monthly).
-  let termTotal = deviceNow
+  let termTotal = deviceNow + prepay
   if (capture || spark) for (let m = 1; m <= termMonths; m++) termTotal += phaseAt(m).net
 
   return {
@@ -168,11 +170,13 @@ export function computeQuote(sel, earlyActive = false) {
     deviceNow,
     commitSaving: device && DEVICE_PROMO ? device.standalone - device.committed : 0,
     threadEnrolled: capture ? capture.price : 0,
+    prepay, // charged once today for the six enrolled months (0 without an enrollment)
+    prepaySaving: committed && capture ? (CHANGE_PRICES.capture[capture.id] - capture.price) * 6 : 0,
     threadMonthly: capture ? CHANGE_PRICES.capture[capture.id] : 0,
     bundleSavingHardware: bundle ? device.committed - deviceNow : 0,
     bundleSavingServices: bundle ? first.raw - first.net : 0,
     firstServices: first ? first.net : 0,
-    firstCharge: deviceNow + (first ? first.net : 0),
+    firstCharge: deviceNow + prepay + (first ? first.net : 0),
     regularMonthly,
     termMonths,
     termTotal,

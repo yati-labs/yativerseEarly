@@ -38,6 +38,8 @@ function view(q) {
     termTotal: q.termTotal,
     committed: q.committed ?? false,
     threadMonthly: q.threadMonthly ?? 0,
+    prepay: q.prepay ?? 0,
+    captureName: q.capture?.name || '',
     hasPlan: q.hasPlan ?? (q.phases || []).some((p) => (p.net ?? 0) > 0),
     early: q.early,
     bundle: q.bundle,
@@ -114,9 +116,9 @@ export default function Checkout() {
                     <label className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 font-body text-sm leading-6 text-white/80">
                       <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-1 h-4 w-4 flex-shrink-0 accent-yellow-500" />
                       <span>
-                        I agree to pay {q.deviceName ? `${usd(q.deviceNow)} today for my ${q.deviceName} and ` : ''}{usd(q.firstServices)} for my first month of service.
-                        {q.committed ? ` My Thread plan is a six-month autopay enrollment, and it then continues month to month at ${usd(q.threadMonthly)} until I cancel, unless I enroll again.` : ' My plan is billed monthly until I cancel.'}
-                        {' '}Prices change on the dates shown in the order summary. I can cancel online any time in my dashboard. Cancelling a paid Thread plan before the six months end leaves the remaining months payable; a free Starter plan can be cancelled with nothing further to pay. I have read the{' '}
+                        I agree to pay {usd(q.firstCharge)} today{q.deviceName ? `: ${usd(q.deviceNow)} for my ${q.deviceName}` : ''}{q.prepay > 0 ? `${q.deviceName ? ', ' : ': '}${usd(q.prepay)} for six months of my ${q.captureName || 'Thread plan'} paid up front` : ''}{q.firstServices > 0 ? `${q.deviceName || q.prepay > 0 ? ' and ' : ': '}${usd(q.firstServices)} for my first month of Spark` : ''}.
+                        {q.committed ? ` After the six months my Thread plan continues month to month at ${usd(q.threadMonthly)} until I cancel, unless I sign up again.` : ' My plan is billed monthly until I cancel.'}
+                        {' '}Prices change on the dates shown in the order summary. I can cancel online any time in my dashboard. {q.prepay > 0 ? 'The six prepaid months are not refundable if I cancel, and my Thread plan keeps working until they end. ' : ''}A free Starter plan can be cancelled with nothing further to pay. I have read the{' '}
                         <Link to="/returns" className="underline" target="_blank">Returns and Cancellation terms</Link>.
                       </span>
                     </label>
@@ -150,7 +152,8 @@ export default function Checkout() {
                 {q.deviceName && <Row label={`${q.deviceName} · device-only price`} value={usd(q.deviceStandalone)} />}
                 {q.commitSaving > 0 && <Row green label="Holiday device saving" value={`−${usd(q.commitSaving)}`} />}
                 {q.bundleSavingDevice > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingDevice)}`} />}
-                {q.hasPlan && <Row label="First month of plans" value={usd(q.firstServices)} />}
+                {q.prepay > 0 && <Row label={`${q.captureName || 'Thread plan'} · 6 months, paid today`} value={usd(q.prepay)} />}
+                {q.hasPlan && (q.firstServices > 0 || q.prepay === 0) && <Row label={q.prepay > 0 ? 'First month of Spark' : 'First month of plans'} value={usd(q.firstServices)} />}
                 {q.bundleSavingPlans > 0 && <Row green label="Bundle saving after rounding · plans" value={`−${usd(q.bundleSavingPlans)}`} />}
                 <Row label="Founder OS · included" value="$0" />
                 {q.deviceName && <div className="flex items-baseline justify-between gap-4 border-b border-white/10 py-2">
@@ -162,11 +165,11 @@ export default function Checkout() {
                   <span className="font-display text-base font-bold">First charge before tax*</span>
                   <span className="font-display text-2xl font-bold">{usd(q.firstCharge)}</span>
                 </div>
-                <p className="mt-1 text-xs text-white/60">*Sales tax is calculated from your shipping address in the payment form and shown there before you pay. One-time device plus first month of service.</p>
+                <p className="mt-1 text-xs text-white/60">*Sales tax is calculated from your shipping address in the payment form and shown there before you pay. Device, plus six months of your Thread plan if you chose to pay up front, plus the first month of Spark if you added it.</p>
                 {q.hasPlan && q.phases?.length > 0 && (
                   <div className="mt-4 border-t border-white/10 pt-3">
                     <p className="mb-1 font-display text-sm font-semibold">Monthly after that</p>
-                    {q.phases.map((p, i, all) => <Row key={i} label={phaseLabel(p, i, all)} value={`${usd(p.net)}/mo`} />)}
+                    {q.phases.map((p, i, all) => <Row key={i} label={phaseLabel(p, i, all)} value={p.net === 0 && q.prepay > 0 ? 'Prepaid, $0' : `${usd(p.net)}/mo`} />)}
                     {q.early && <p className="mt-2 text-xs leading-5 text-white/65">First-100 prices included. Months 4 to 6 use the regular price unless you send honest feedback within 75 days.</p>}
                   </div>
                 )}

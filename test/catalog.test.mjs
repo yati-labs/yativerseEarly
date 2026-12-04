@@ -10,14 +10,19 @@ test('offers that were removed stay off', () => {
   assert.equal(PRICING_FLAGS.bundle, false)
 })
 
-test('Plus: $19 with six months, $29 month to month', () => {
-  assert.equal(q({ captureId: 'capture-plus' }).phases[0].cap, 19)
+test('Plus: $19 a month paid up front for six months ($114), $29 month to month', () => {
+  const plus = q({ captureId: 'capture-plus' })
+  assert.equal(plus.prepay, 114)
+  assert.equal(plus.prepaySaving, 60)
+  assert.equal(plus.phases[0].cap, 0, 'the monthly line is $0 while the six prepaid months run')
+  assert.equal(plus.firstCharge, 119 + 114)
   assert.equal(computeQuote({ deviceId: 'thread-one', commitment: 'none', captureId: 'capture-plus' }).phases[0].cap, 29)
   assert.equal(CHANGE_PRICES.capture['capture-plus'], 29)
 })
 
-test('Pro: $29 with six months, $49 month to month', () => {
-  assert.equal(q({ captureId: 'capture-pro' }).phases[0].cap, 29)
+test('Pro: $29 a month paid up front for six months ($174), $49 month to month', () => {
+  assert.equal(q({ captureId: 'capture-pro' }).prepay, 174)
+  assert.equal(computeQuote({ deviceId: 'thread-one', commitment: 'none', captureId: 'capture-pro' }).prepay, 0)
   assert.equal(CHANGE_PRICES.capture['capture-pro'], 49)
 })
 

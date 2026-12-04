@@ -174,7 +174,7 @@ export default function Order() {
                 </button>
               </Step>
 
-              <Step n={2} title="Choose a Thread plan" hint={`Starter is free. Plus and Pro cost less when you enroll for six months with autopay; after that they continue month to month at the regular price unless you enroll again. The device price (Thread One ${usd(d.committed)}, Thread Max ${usd(DEVICES[1].committed)}) is a holiday price and does not depend on your plan.`}>
+              <Step n={2} title="Choose a Thread plan" hint={`Starter is free. Plus and Pro cost less when you pay for six months up front; after that they continue month to month at the regular price unless you sign up again. The device price (Thread One ${usd(d.committed)}, Thread Max ${usd(DEVICES[1].committed)}) is a holiday price and does not depend on your plan.`}>
                 {!deviceId ? (
                   <p className="rounded-flow-md bg-flow-stone p-5 font-body text-sm">Thread plans work with a Thread device. Choose Thread One or Thread Max in step 1 to see them.</p>
                 ) : (
@@ -187,9 +187,12 @@ export default function Order() {
                           <div className="my-2">
                             {c.price === 0
                               ? <Price now={0} label="FREE" suffix="/mo" />
-                              : <Price now={enroll ? c.price : CHANGE_PRICES.capture[c.id]} suffix="/mo" was={enroll ? CHANGE_PRICES.capture[c.id] : null} />}
+                              : enroll
+                                ? <Price now={c.price * 6} suffix=" for 6 months" was={CHANGE_PRICES.capture[c.id] * 6} />
+                                : <Price now={CHANGE_PRICES.capture[c.id]} suffix="/mo" />}
                           </div>
-                          {c.price > 0 && enroll && <p className="mb-3"><Badge>{`Save ${usd(CHANGE_PRICES.capture[c.id] - c.price)}/mo`}</Badge></p>}
+                          {c.price > 0 && enroll && <p className="mb-1 font-body text-xs text-flow-ink/75">{usd(c.price)}/mo, paid up front</p>}
+                          {c.price > 0 && enroll && <p className="mb-3"><Badge>{`Save ${usd((CHANGE_PRICES.capture[c.id] - c.price) * 6)}`}</Badge></p>}
                           <ul className="font-body text-xs leading-5 text-flow-ink/75">
                             <li>{c.minutes}</li>
                             <li>90-day searchable history</li>
@@ -203,12 +206,12 @@ export default function Order() {
                 {captureId && CAPTURE.find((c) => c.id === captureId).price > 0 && (
                   <div role="radiogroup" aria-label="Commitment" className="mt-4 grid gap-3 sm:grid-cols-2">
                     <button type="button" role="radio" aria-checked={enroll} onClick={() => setEnroll(true)} className={`rounded-flow-md p-4 text-left ${card(enroll)}`}>
-                      <p className="font-display text-sm font-bold">Six months, lower price</p>
-                      <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{usd(CAPTURE.find((c) => c.id === captureId).price)}/mo for six months with autopay, then {usd(CHANGE_PRICES.capture[captureId])}/mo unless you enroll again. If you cancel early, the remaining months stay payable.</p>
+                      <p className="font-display text-sm font-bold">Six months, paid up front</p>
+                      <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{usd(CAPTURE.find((c) => c.id === captureId).price * 6)} once today for six months ({usd(CAPTURE.find((c) => c.id === captureId).price)}/mo), then {usd(CHANGE_PRICES.capture[captureId])}/mo unless you sign up again. Not refundable if you cancel; your plan keeps working until the six months end.</p>
                     </button>
                     <button type="button" role="radio" aria-checked={!enroll} onClick={() => setEnroll(false)} className={`rounded-flow-md p-4 text-left ${card(!enroll)}`}>
                       <p className="font-display text-sm font-bold">Month to month</p>
-                      <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{usd(CHANGE_PRICES.capture[captureId])}/mo. Cancel any time, no minimum.</p>
+                      <p className="mt-1 font-body text-xs leading-5 text-flow-ink/75">{usd(CHANGE_PRICES.capture[captureId])}/mo billed monthly. Cancel any time, no minimum.</p>
                     </button>
                   </div>
                 )}
@@ -297,13 +300,16 @@ export default function Order() {
 
             <aside ref={summaryRef} className="lg:sticky lg:top-28 lg:self-start" aria-label="Your order">
               <div className="rounded-flow-md bg-flow-white p-6 md:rounded-flow-lg md:p-8">
-                <h2 className="dsp mb-4 text-2xl font-bold">Your setup<InfoTip title="How to read this">The device price is a holiday price. Plus and Pro are cheaper with a six-month enrollment and move to the month-to-month price after it unless you enroll again. Spark is billed monthly and includes 250 usage credits per user each month.</InfoTip></h2>
+                <h2 className="dsp mb-4 text-2xl font-bold">Your setup<InfoTip title="How to read this">The device price is a holiday price. Plus and Pro are cheaper when you pay for six months up front and move to the month-to-month price after it unless you sign up again. Spark is billed monthly and includes 250 usage credits per user each month.</InfoTip></h2>
 
                 <dl className="font-body text-sm">
                   {q.device && <Row label={`${d.name} · device-only price`} value={usd(d.standalone)} />}
                   {q.commitSaving > 0 && <Row green label="Holiday device saving" value={`−${usd(q.commitSaving)}`} />}
                   {q.bundleSavingHardware > 0 && <Row green label="Bundle saving after rounding · device" value={`−${usd(q.bundleSavingHardware)}`} />}
-                  {q.capture && <Row label={`${q.capture.name} · ${q.committed ? 'six-month price' : 'monthly'}`} value={q.phases[0].cap === 0 ? 'Free' : usd(q.phases[0].cap)} />}
+                  {q.capture && (q.committed && q.prepay > 0
+                    ? <Row label={`${q.capture.name} · 6 months, paid today`} value={usd(q.prepay)} />
+                    : <Row label={`${q.capture.name} · monthly`} value={q.phases[0].cap === 0 ? 'Free' : usd(q.phases[0].cap)} />)}
+                  {q.prepaySaving > 0 && <Row green label="Saving against month to month" value={`−${usd(q.prepaySaving)}`} />}
                   {q.spark && <Row label={`${q.spark.name}${q.users > 1 ? ` × ${q.users} users` : ''} · monthly`} value={usd(q.phases[0].spark)} />}
                   <Row label="Founder OS · included" value="$0" />
                   {q.device && <div className="flex items-baseline justify-between gap-4 border-b border-flow-ink/10 py-2">
@@ -317,18 +323,18 @@ export default function Order() {
                   <span className="font-semibold">First charge*</span>
                   <span className="dsp text-[2.5rem] font-bold leading-none">{usd(q.firstCharge)}</span>
                 </div>
-                <p className="mt-1 font-body text-xs text-flow-ink/75">*Before sales tax, which is calculated from your shipping address at payment. One-time device plus first month of service, if charged together. Device payment and monthly plans are separate.</p>
+                <p className="mt-1 font-body text-xs text-flow-ink/75">*Before sales tax, which is calculated from your shipping address at payment. Device, plus six months of your Thread plan if you chose to pay up front, plus the first month of Spark if you added it.</p>
 
                 {q.hasPlan && (
                   <div className="mt-4 border-t border-flow-ink/10 pt-4">
                     <p className="mb-2 text-sm font-semibold">Monthly after that</p>
                     <dl className="font-body text-sm">
-                      {q.phases.map((p) => <Row key={p.label} label={p.label} value={`${usd(p.net)}/mo`} />)}
+                      {q.phases.map((p) => <Row key={p.label} label={p.label} value={p.net === 0 && q.prepay > 0 ? 'Prepaid, $0' : `${usd(p.net)}/mo`} />)}
                     </dl>
                     {q.early && <p className="mt-2 font-body text-xs leading-5 text-flow-ink/75">Months 4 to 6 assume honest feedback by day 75. Without it, regular pricing resumes in month 4.</p>}
                     {q.capture && q.committed && (
                       <p className="mt-2 font-body text-xs leading-5 text-flow-ink/75">
-                        {q.capture.name}: {usd(q.capture.price)}/mo for the six-month enrollment, then {usd(q.threadMonthly)}/mo month to month unless you enroll again. Illustrative {q.termMonths}-month total{q.spark ? ' if both plans stay active' : ''}: {usd(q.termTotal)}.
+                        {q.capture.name}: {usd(q.prepay)} up front for six months ({usd(q.capture.price)}/mo), then {usd(q.threadMonthly)}/mo month to month unless you sign up again. Not refundable if you cancel. Illustrative {q.termMonths}-month total{q.spark ? ' if both plans stay active' : ''}: {usd(q.termTotal)}.
                         {q.spark && 'Spark is billed monthly and can be cancelled any time.'}
                       </p>
                     )}
@@ -377,7 +383,7 @@ export default function Order() {
             <div className="border-t border-flow-ink/10">
               <Faq q="Can I buy a Thread without a plan?" a="No. Every Thread comes with a Thread plan, and Starter is free: $0 a month, 300 minutes, and you can cancel it any time without owing anything." />
               <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. Every Thread plan, including free Starter, makes it full, with insights and meeting prep.`} />
-              <Faq q="What does the six-month enrollment mean?" a={`Plus and Pro cost less when you enroll for six months with autopay. After the six months the plan continues month to month at the regular price unless you sign up for another six months from your dashboard. Upgrading inside the six months starts a new six-month enrollment from that day. Starter is $0 a month and can be cancelled any time. If you cancel a paid Plus or Pro plan early, the remaining months stay payable. The lower device price is a separate holiday promotion.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
+              <Faq q="What does the six-month enrollment mean?" a={`Plus and Pro cost less when you pay for six months up front (Plus ${usd(CAPTURE[1].price * 6)}, Pro ${usd(CAPTURE[2].price * 6)}). After the six months the plan continues month to month at the regular price unless you sign up for another six months from your dashboard. If you cancel during the six months, your plan keeps working until they end, nothing more is charged, and the prepaid months are not refunded. Upgrading inside the six months starts a new six months from that day: you pay the new six-month price minus the unused months you already paid for. Starter is $0 a month and can be cancelled any time. The lower device price is a separate holiday promotion.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
               <Faq q="What does 90-day searchable history mean?" a="Every Thread plan keeps your saved notes, transcripts and summaries searchable for 90 days while the plan is active. Raw audio storage has separate allowances. How export and deletion work when you cancel is in the Returns and Cancellation terms." />
               <Faq q="Can I change my plan later?" a="Yes. You can move between Starter, Plus and Pro, or add Spark, from your dashboard. There is no retroactive hardware refund." />
               <Faq q="Do minutes carry over?" a="Starter and Plus minutes reset each monthly cycle with no rollover. Pro has unlimited transcription minutes; storage and other AI usage are separate. Buying a second device does not add another minute allowance." />
