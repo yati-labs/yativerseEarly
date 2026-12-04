@@ -30,6 +30,7 @@ const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'))
 const HelpPage = lazy(() => import('./pages/dashboard/HelpPage'))
 const AdminOrdersPage = lazy(() => import('./pages/dashboard/AdminOrdersPage'))
 import { AuthProvider, RequireAuth, RequireLevel } from './lib/auth'
+import AccountGate from './components/dashboard/AccountGate'
 import { ChatProvider } from './lib/chatContext'
 import { CartProvider } from './lib/cart'
 import { FLAGS } from './lib/catalog'
@@ -61,6 +62,7 @@ export default function App() {
       <ChatProvider>
       <CartProvider>
         <ScrollToTop />
+        <AccountGate />
         <Suspense fallback={<div className="min-h-screen bg-brand-bg" />}>
         <Routes>
           <Route path="/"             element={<Homepage />}    />

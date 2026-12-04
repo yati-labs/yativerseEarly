@@ -5,6 +5,7 @@ import {
 import Sidebar from '../../components/dashboard/Sidebar'
 import ConnectionsSection from '../../components/dashboard/ConnectionsSection'
 import { AiConsentSwitch } from '../../components/dashboard/AiConsent'
+import DeleteAccountSection from '../../components/dashboard/DeleteAccount'
 import { useAuth } from '../../lib/auth'
 import { getEntitlements } from '../../lib/api'
 import {
@@ -540,6 +541,8 @@ export default function SettingsPage() {
                 Log out
               </button>
             </div>
+
+            {!demo && <DeleteAccountSection />}
           </div>
 
         </div>

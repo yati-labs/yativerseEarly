@@ -336,6 +336,51 @@ export async function changeSubscription(change) {
   return data
 }
 
+/**
+ * Deletes the account: schedules it 14 days out, or { now: true } deletes straight away. Cancels the paid plan at once.
+ * Returns { ok, deleteAfter: 'YYYY-MM-DD', deleted }. Throws with the server's reason; a failed request leaves the person signed in.
+ */
+export async function deleteAccount({ now = false } = {}) {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/account/delete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ now }),
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || "Couldn't schedule your account deletion. Please try again.")
+  return data
+}
+
+/** Cancels a scheduled deletion. The account is back on the free plan. */
+export async function restoreAccount() {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/account/restore`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: '{}',
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || "Couldn't restore your account. Please try again.")
+  return data
+}
+
+/** Records that this person accepted the Terms version the server asked for (entitlements.termsVersion). */
+export async function acceptTerms(version) {
+  const token = await getFreshToken()
+  if (!token) throw new Error('Not logged in.')
+  const res = await fetch(`${API_BASE}/api/terms/accept`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ version }),
+  })
+  const data = await parseJson(res)
+  if (!res.ok) throw new Error(data.error || "Couldn't record your acceptance. Please try again.")
+  return data
+}
+
 /** Schedules a cancellation. target: 'spark' | 'capture' | 'all'. Owner only. */
 export async function cancelSubscription(target) {
   const token = await getFreshToken()
