@@ -299,21 +299,21 @@ export default function PlanPage() {
 
             {!demo && <UsageMeters className="mt-6 border border-flow-ink/10" />}
 
-            <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans<InfoTip title="Six months or month to month?">Plus and Pro cost less when you enroll for six months with autopay. After that the plan is month to month at the regular price unless you sign up for another six months. Upgrading inside an enrollment starts a new six months. Cancelling early leaves the remaining months payable.</InfoTip></h3>
-            {canManage && <p className="mb-3 text-xs text-flow-ink/70">Plus and Pro cost less with a six-month enrollment, and the regular month-to-month price after it. An upgrade starts right away, you pay only for the rest of this month (just the difference if you already pay for the plan), then the full price from your next billing date, and inside an enrollment it starts a new six months from today. A smaller plan starts with your next billing month.</p>}
+            <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans<InfoTip title="Six months or month to month?">Plus and Pro cost less when you pay for six months up front. After that the plan is month to month at the regular price unless you sign up for another six months. Upgrading inside the six months starts a new six months: you pay the new six-month price minus the unused months you already paid for. If you cancel, your plan keeps working until the six months end, nothing more is charged, and the prepaid months are not refunded.</InfoTip></h3>
+            {canManage && <p className="mb-3 text-xs text-flow-ink/70">Plus and Pro cost less when you pay for six months up front, and the regular month-to-month price after it. An upgrade starts right away. Month to month, you pay only for the rest of this month, then the full price from your next billing date. Inside your six prepaid months, an upgrade starts a new six months today and you pay the new six-month price minus the unused months you already paid for. A smaller plan starts with your next billing month.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {CAPTURE.map((c) => {
                 const buyHere = canBuy && ownsDevice && !captureId;
                 const block = (canManage || canBuy) && captureId !== c.id ? captureBlock(c.id) : null;
                 const can = canManage && captureId && captureId !== c.id && !block && !pending && !cancelling;
                 return (
-                  <PlanOption key={c.id} name={c.name} price={inCommitment || !captureId ? c.price : CHANGE_PRICES.capture[c.id]} was={c.price > 0 && (inCommitment || !captureId) ? CHANGE_PRICES.capture[c.id] : null}
-                    lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`, ...(c.price > 0 ? [`${usd(c.price)}/mo with a six-month enrollment, ${usd(CHANGE_PRICES.capture[c.id])}/mo month to month`] : [])]} current={captureId === c.id}
+                  <PlanOption key={c.id} name={c.name} price={c.price === 0 ? 0 : CHANGE_PRICES.capture[c.id]} was={null}
+                    lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`, ...(c.price > 0 ? [`Month to month: ${usd(CHANGE_PRICES.capture[c.id])}/mo`, `Or ${usd(c.price * 6)} for six months paid up front (${usd(c.price)}/mo)`] : [])]} current={captureId === c.id}
                     action={can ? (
                       <div className="flex flex-wrap gap-2">
                         {[...(c.price > 0 || inCommitment ? [true] : []), ...(inCommitment && CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? [] : [false])].map((enroll) => (
-                          <button key={String(enroll)} className={btn} onClick={() => setConfirm({ kind: "change", body: enroll ? { captureId: c.id, commitment: "6" } : { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: enroll ? c.price : CHANGE_PRICES.capture[c.id], per: "Thread plan", enroll, then: enroll ? CHANGE_PRICES.capture[c.id] : null, upgrade: CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] })}>
-                            {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade" : "Switch"}{c.price === 0 ? "" : enroll ? ` · six months, ${usd(c.price)}/mo` : ` · month to month, ${usd(CHANGE_PRICES.capture[c.id])}/mo`}
+                          <button key={String(enroll)} className={btn} onClick={() => setConfirm({ kind: "change", body: enroll ? { captureId: c.id, commitment: "6" } : { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: CHANGE_PRICES.capture[c.id], prepay: enroll ? c.price * 6 : 0, per: "Thread plan", enroll, then: enroll ? CHANGE_PRICES.capture[c.id] : null, upgrade: CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] })}>
+                            {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade" : "Switch"}{c.price === 0 ? "" : enroll ? ` · six months, ${usd(c.price * 6)} up front` : ` · month to month, ${usd(CHANGE_PRICES.capture[c.id])}/mo`}
                           </button>
                         ))}
                       </div>
@@ -327,8 +327,8 @@ export default function PlanPage() {
             {canManage && captureId && !inCommitment && !pending && !cancelling && getCapture(captureId)?.price > 0 && Boolean(p?.commitment) && (
               <div className="mt-4 rounded-2xl border border-flow-ink/10 bg-flow-white p-5 text-sm">
                 <p className="font-semibold">Your six-month enrollment has ended, so your Thread plan is {usd(CHANGE_PRICES.capture[captureId])}/mo.</p>
-                <p className="mt-1 text-flow-ink/75">Sign up for another six months to go back to {usd(getCapture(captureId).price)}/mo from your next billing month.</p>
-                <button className={`${btn} mt-3`} onClick={() => setConfirm({ kind: "change", body: { commitment: "6" }, title: "Sign up for another six months", price: getCapture(captureId).price, per: "Thread plan", enroll: true, renew: true, then: CHANGE_PRICES.capture[captureId], upgrade: false })}>Sign up for another six months</button>
+                <p className="mt-1 text-flow-ink/75">Sign up for another six months for {usd(getCapture(captureId).price * 6)} up front ({usd(getCapture(captureId).price)}/mo), charged on your next billing date.</p>
+                <button className={`${btn} mt-3`} onClick={() => setConfirm({ kind: "change", body: { commitment: "6" }, title: "Sign up for another six months", price: CHANGE_PRICES.capture[captureId], prepay: getCapture(captureId).price * 6, per: "Thread plan", enroll: true, renew: true, then: CHANGE_PRICES.capture[captureId], upgrade: false })}>Sign up for another six months</button>
               </div>
             )}
 
@@ -379,9 +379,13 @@ export default function PlanPage() {
                 <h4 className="font-display text-base font-bold">{confirm.title}</h4>
                 {confirm.kind === "change" ? (
                   <p className="mt-2 text-sm text-flow-ink/75">
-                    {confirm.upgrade
-                      ? <>Your {confirm.per} upgrade starts now. Today you pay only for the days left in this billing month (just the difference if you already pay for the plan you are leaving). Your billing date stays the same{p?.cycle?.endsAt ? `: ${fmtDate(p.cycle.endsAt)}` : ""}, and from then on {confirm.price === 0 ? "it is free" : `you pay the full ${usd(confirm.price)} a month (before tax)`}.{confirm.enroll ? ` This starts a new six-month enrollment today; after it the price is ${usd(confirm.then)} a month unless you enroll again. If you cancel early, the remaining months stay payable.` : ""}</>
-                      : <>Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.{confirm.enroll ? ` This is a new six-month enrollment starting then; after it the price is ${usd(confirm.then)} a month unless you enroll again. If you cancel early, the remaining months stay payable.` : ""}</>}
+                    {confirm.upgrade && confirm.prepay > 0
+                      ? <>Your {confirm.per} upgrade starts now, with a new six months starting today. You pay {usd(confirm.prepay)} (before tax) for the six months, less credit for the unused months of your current plan that you already paid for; the exact amount is shown on your receipt. Your billing date stays the same{p?.cycle?.endsAt ? `: ${fmtDate(p.cycle.endsAt)}` : ""}. Nothing more is charged for the Thread plan until the six months end, then it is {usd(confirm.then)} a month unless you sign up again. The prepaid months are not refundable if you cancel, and your plan keeps working until they end.</>
+                      : confirm.prepay > 0
+                      ? <>On your next billing date{p?.cycle?.endsAt ? ` (${fmtDate(p.cycle.endsAt)})` : ""} we charge {usd(confirm.prepay)} (before tax) for six months of your {confirm.per}. Nothing is charged today, and your current plan keeps working until then. After the six months it is {usd(confirm.then)} a month unless you sign up again. The prepaid months are not refundable if you cancel, and your plan keeps working until they end.</>
+                      : confirm.upgrade
+                      ? <>Your {confirm.per} upgrade starts now. Today you pay only for the days left in this billing month (just the difference if you already pay for the plan you are leaving). Your billing date stays the same{p?.cycle?.endsAt ? `: ${fmtDate(p.cycle.endsAt)}` : ""}, and from then on {confirm.price === 0 ? "it is free" : `you pay the full ${usd(confirm.price)} a month (before tax)`}.</>
+                      : <>Your {confirm.per} will be {confirm.price === 0 ? "free" : `${usd(confirm.price)} a month (before tax)`} from your next billing month. Nothing is charged today, and your current plan keeps working until then.</>}
                   </p>
                 ) : (
                   <p className="mt-2 text-sm text-flow-ink/75">{confirm.text}</p>
@@ -408,11 +412,11 @@ export default function PlanPage() {
             )}
             {canManage && (p.planIds?.length > 0) && !pending && !cancelling && (
               <div className="mt-8">
-                <h3 className="dsp mb-2 text-xl font-bold">Cancel<InfoTip title="What happens when I cancel">Spark ends after the billing month you paid for. A paid Thread plan ends when the six-month enrollment is over, or after the month you paid for if that is later. You keep your device and basic access, and you can undo before it takes effect.</InfoTip></h3>
-                <p className="mb-3 text-sm text-flow-ink/75">Spark ends after the month you have paid for. A paid Thread plan ends when your six-month enrollment is over; a free Starter plan ends after the current month. You keep your device.</p>
+                <h3 className="dsp mb-2 text-xl font-bold">Cancel<InfoTip title="What happens when I cancel">Spark ends after the billing month you paid for. A paid Thread plan keeps working until the six months you paid for are over (nothing more is charged, and the prepaid months are not refunded), or until the end of the month you paid for if you are month to month. You keep your device and basic access, and you can undo before it takes effect.</InfoTip></h3>
+                <p className="mb-3 text-sm text-flow-ink/75">Spark ends after the month you have paid for. A paid Thread plan ends when the six months you paid for are over, with nothing more to pay; a free Starter plan ends after the current month. You keep your device.</p>
                 <div className="flex flex-wrap gap-3">
                   {sparkId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "spark", title: "Cancel Spark", text: "Spark will end after the month you have already paid for. Your Thread plan continues." })}>Cancel Spark</button>}
-                  {captureId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "capture", title: "Cancel your Thread plan", text: "Your Thread plan will end after the month you have paid for, or when the six-month enrollment ends if that is later. Any committed months stay payable." })}>Cancel Thread plan</button>}
+                  {captureId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "capture", title: "Cancel your Thread plan", text: "Your Thread plan will end after the month you have paid for, or when your prepaid six months end if that is later. Nothing more is charged, and the prepaid months are not refunded." })}>Cancel Thread plan</button>}
                   {sparkId && captureId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "all", title: "Cancel everything", text: "Spark and your Thread plan will both end on their dates. You keep your device and Basic Founder OS." })}>Cancel everything</button>}
                 </div>
               </div>

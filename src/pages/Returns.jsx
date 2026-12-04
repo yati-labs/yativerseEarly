@@ -39,7 +39,7 @@ export default function Returns() {
           <li>The device must include its accessories and packaging and must not be damaged beyond normal handling. Start a return by emailing <a className="underline" href={`mailto:${SUPPORT}`}>{SUPPORT}</a> with your order number.</li>
           <li>You pay return shipping unless the device is defective.</li>
           <li>We refund to the original payment method within {T.refundBusinessDays} business days after we receive and check the device. Your bank may take longer to show it.</li>
-          <li><strong>If you return the device within the window:</strong> your Thread plan and Spark end immediately, plan charges already billed for the current month are refunded, and no remaining months of a six-month enrollment are charged.</li>
+          <li><strong>If you return the device within the window:</strong> your Thread plan and Spark end immediately, plan charges already billed for the current month are refunded, and so is any six-month Thread plan you paid up front.</li>
           <li>Taxes and shipping paid at purchase are refunded with the device price. Top-ups are not refundable once used.</li>
         </UL>
 
@@ -47,18 +47,18 @@ export default function Returns() {
         <UL>
           <li>Thread devices have a <strong>{T.warrantyMonths}-month limited warranty</strong> from delivery against defects in materials and workmanship under normal use.</li>
           <li>If a device arrives defective or stops working under normal use during the warranty, contact us. We will, at our choice, repair it, replace it, or refund the device price. We pay shipping both ways for warranty claims.</li>
-          <li>A refund for a defective device ends the Thread plan enrollment without any early-termination amount.</li>
+          <li>A refund for a defective device ends the Thread plan, and we refund the prepaid months you have not used.</li>
           <li>The warranty does not cover damage from drops, liquids, unauthorized repair, misuse, normal wear, or loss. It does not exclude rights you have under the law where you live.</li>
         </UL>
 
         <H2 id="commitment">3. Thread plan enrollment</H2>
         <UL>
-          <li><strong>Starter plan: $0 a month</strong> (300 minutes a month). <strong>Plus plan: $19 a month</strong> with a six-month enrollment, or $29 a month month to month (1,800 minutes a month). <strong>Pro plan: $29 a month</strong> with a six-month enrollment, or $49 a month month to month (unlimited transcription minutes). Every plan includes 90-day searchable history for saved notes, transcripts and summaries while the plan is active. Raw audio storage has its own allowances, and storage and other AI usage are separate from minutes.</li>
-          <li>The lower Plus and Pro prices need a <strong>six-month enrollment with autopay</strong>. When the six months end, your plan continues month to month at the regular price (Plus $29, Pro $49) until you cancel, unless you sign up for another six months at the enrolled price. We email you before your enrollment ends.</li>
+          <li><strong>Starter plan: $0 a month</strong> (300 minutes a month). <strong>Plus plan: $114 for six months</strong> paid up front ($19 a month), or $29 a month month to month (1,800 minutes a month). <strong>Pro plan: $174 for six months</strong> paid up front ($29 a month), or $49 a month month to month (unlimited transcription minutes). Every plan includes 90-day searchable history for saved notes, transcripts and summaries while the plan is active. Raw audio storage has its own allowances, and storage and other AI usage are separate from minutes.</li>
+          <li>The lower Plus and Pro prices need a <strong>six-month enrollment paid up front</strong>: all six months are charged once, when you order or when the enrollment starts. When the six months end, your plan continues month to month at the regular price (Plus $29, Pro $49), billed monthly, until you cancel, unless you sign up for another six months at the lower price. We email you before your enrollment ends.</li>
           <li>The device is <strong>$119 (Thread One) or $149 (Thread Max)</strong> during our holiday promotion instead of $149 or $179. The promotional device price does not depend on which plan you choose.</li>
           <li>Starter and Plus minutes reset every monthly cycle and do not roll over. Pro has no monthly minute limit.</li>
           <li>A card on file for a $0 Starter plan does not authorize any charge for Starter, and we never upgrade you to a paid plan without you choosing it.</li>
-          <li>You can change your plan at any time. An upgrade starts right away: you pay for the rest of the current billing month, then the full price from your next billing date, and a new six-month enrollment starts that day. A downgrade starts at your next billing month.</li>
+          <li>You can change your plan at any time. An upgrade starts right away. If you are month to month, you pay for the rest of the current billing month, then the full price from your next billing date. If you are inside your six prepaid months, a new six months starts that day and you pay the new six-month price minus the value of the months you already paid for and have not used. A downgrade starts at your next billing month.</li>
           <li>Your plan, dates and amounts are shown at checkout, in your order confirmation email and in your dashboard.</li>
         </UL>
 
@@ -66,9 +66,9 @@ export default function Returns() {
         <UL>
           <li>You can cancel your Thread plan online in your dashboard at any time, in the same way you signed up. We send a confirmation email. You can also email <a className="underline" href={`mailto:${SUPPORT}`}>{SUPPORT}</a>.</li>
           <li><strong>Starter plan ($0):</strong> you can cancel at any time. Nothing further is owed, and the lower device price stays yours.</li>
-          <li><strong>Plus and Pro plans (paid):</strong> you may cancel at any time, but the months left in your six-month enrollment stay payable, billed monthly as scheduled. For example, cancelling a Plus plan after 2 months leaves 4 months at $19 ($76) payable.</li>
-          <li>After the six months, your plan continues month to month at the regular price (Plus $29, Pro $49) until you cancel, or you can sign up for another six months at the enrolled price.</li>
-          <li>No early-termination amount is charged if you return the device in the return window, if a warranty refund applies, or if we materially change or discontinue the service during your enrollment.</li>
+          <li><strong>Plus and Pro plans (paid):</strong> you may cancel at any time. Six-month enrollments are paid up front, so nothing more is charged for them, the prepaid months are not refunded, and your plan keeps working until the six months end. For example, cancelling a Plus plan after 2 months leaves 4 prepaid months of Plus that you can keep using. Month-to-month plans end after the month you have paid for.</li>
+          <li>After the six months, your plan continues month to month at the regular price (Plus $29, Pro $49) until you cancel, or you can sign up for another six months at the lower price.</li>
+          <li>We refund the unused prepaid months if you return the device in the return window, if a warranty refund applies, or if we materially change or discontinue the service during your enrollment.</li>
         </UL>
 
         <H2 id="cancel-spark">5. Spark plans and cancelling Spark</H2>
