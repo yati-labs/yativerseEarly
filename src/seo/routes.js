@@ -39,8 +39,8 @@ export const ROUTE_SEO = {
     description: "How yAtIverse uses cookies, local storage, Meta Pixel and Google Analytics, and how to control them.",
   },
   "/terms": {
-    title: "Terms of Use",
-    description: "yAtIverse Terms of Use are being finalized.",
+    title: "Terms of Service",
+    description: "The terms that apply when you order a Thread device, use the yAtIverse apps and dashboard, or subscribe to a Thread plan or Spark.",
     noindex: true,
   },
 };
