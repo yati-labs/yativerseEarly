@@ -300,6 +300,13 @@ export default function PlanPage() {
             {!demo && <UsageMeters className="mt-6 border border-flow-ink/10" />}
 
             <h3 className="dsp mb-1 mt-8 text-xl font-bold">Thread plans<InfoTip title="Six months or month to month?">Plus and Pro cost less when you pay for six months up front. After that the plan is month to month at the regular price unless you sign up for another six months. Upgrading inside the six months starts a new six months: you pay the new six-month price minus the unused months you already paid for. If you cancel, your plan keeps working until the six months end, nothing more is charged, and the prepaid months are not refunded.</InfoTip></h3>
+            {canManage && (pending || cancelling) && (
+              <p className="mb-3 rounded-xl border border-flow-ink/10 bg-flow-stone p-3 text-sm text-flow-ink/80">
+                {cancelling
+                  ? "You have a cancellation scheduled, so plan changes are paused. To upgrade or add Spark, press “Keep my plan” under Cancel at the bottom of this page first."
+                  : "A plan change is already scheduled" + (pending?.effectiveOn ? " for " + fmtDate(pending.effectiveOn) : "") + ", so more changes are paused until it starts."}
+              </p>
+            )}
             {canManage && <p className="mb-3 text-xs text-flow-ink/70">Plus and Pro cost less when you pay for six months up front, and the regular month-to-month price after it. An upgrade starts right away. Month to month, you pay only for the rest of this month, then the full price from your next billing date. Inside your six prepaid months, an upgrade starts a new six months today and you pay the new six-month price minus the unused months you already paid for. A smaller plan starts with your next billing month.</p>}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {CAPTURE.map((c) => {
