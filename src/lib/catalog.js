@@ -187,7 +187,7 @@ export function computeQuote(sel, earlyActive = false) {
 
 /** What a plan costs when chosen later from the dashboard. Keep in sync with CHANGE_PRICES in yati-api orderPricing.js. */
 export const CHANGE_PRICES = {
-  capture: { 'capture-starter': 0, 'capture-plus': 29, 'capture-pro': 49 },
+  capture: { 'capture-starter': 19, 'capture-plus': 29, 'capture-pro': 49 }, // Starter is free only during the six-month enrollment, then $19 (4 Dec 2026)
   spark: { 'spark-business': 249, 'spark-starter': 449, 'spark-growth': 849 }, // per user for Business
 }
 export const CAPTURE_RANK = { 'capture-starter': 0, 'capture-plus': 1, 'capture-pro': 2 }
