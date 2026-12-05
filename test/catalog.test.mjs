@@ -20,6 +20,16 @@ test('Plus: $19 a month paid up front for six months ($114), $29 month to month'
   assert.equal(CHANGE_PRICES.capture['capture-plus'], 29)
 })
 
+test('Starter: free for the six-month enrollment, then $19 a month', () => {
+  const starter = q({ captureId: 'capture-starter' })
+  assert.equal(starter.prepay, 0)
+  assert.equal(starter.firstCharge, 119, 'only the device is charged today')
+  assert.equal(starter.phases[0].cap, 0)
+  assert.equal(starter.threadMonthly, 19, 'what it costs after the free six months')
+  assert.equal(computeQuote({ deviceId: 'thread-one', commitment: 'none', captureId: 'capture-starter' }).phases[0].cap, 19, 'no free months without the enrollment')
+  assert.equal(CHANGE_PRICES.capture['capture-starter'], 19)
+})
+
 test('Pro: $29 a month paid up front for six months ($174), $49 month to month', () => {
   assert.equal(q({ captureId: 'capture-pro' }).prepay, 174)
   assert.equal(computeQuote({ deviceId: 'thread-one', commitment: 'none', captureId: 'capture-pro' }).prepay, 0)

@@ -174,7 +174,7 @@ export default function Order() {
                 </button>
               </Step>
 
-              <Step n={2} title="Choose a Thread plan" hint={`Starter is free. Plus and Pro cost less when you pay for six months up front; after that they continue month to month at the regular price unless you sign up again. The device price (Thread One ${usd(d.committed)}, Thread Max ${usd(DEVICES[1].committed)}) is a holiday price and does not depend on your plan.`}>
+              <Step n={2} title="Choose a Thread plan" hint={`Starter is free for six months, then $19 a month unless you upgrade or cancel. Plus and Pro cost less when you pay for six months up front; after that they continue month to month at the regular price unless you sign up again. The device price (Thread One ${usd(d.committed)}, Thread Max ${usd(DEVICES[1].committed)}) is a holiday price and does not depend on your plan.`}>
                 {!deviceId ? (
                   <p className="rounded-flow-md bg-flow-stone p-5 font-body text-sm">Thread plans work with a Thread device. Choose Thread One or Thread Max in step 1 to see them.</p>
                 ) : (
@@ -216,7 +216,7 @@ export default function Order() {
                   </div>
                 )}
                 {captureId && CAPTURE.find((c) => c.id === captureId).price === 0 && (
-                  <p className="mt-4 font-body text-sm leading-6 text-flow-ink/75">Starter stays $0 a month and you can cancel it any time.</p>
+                  <p className="mt-4 font-body text-sm leading-6 text-flow-ink/75">Starter is free for six months, then $19 a month on your card unless you upgrade or cancel. You can cancel any time. The free six months are a one-time offer.</p>
                 )}
               </Step>
 
@@ -273,7 +273,7 @@ export default function Order() {
 
               <div>
                 <h2 className="dsp mb-2 text-[1.75rem] font-bold md:text-[2rem]">What each level includes</h2>
-                <p className="mb-4 font-body text-sm text-flow-ink/75">Founder OS is never an extra charge. Every Thread plan, including free Starter, gives you full Founder OS. Add Spark for the sales agent.</p>
+                <p className="mb-4 font-body text-sm text-flow-ink/75">Founder OS is never an extra charge. Every Thread plan, including Starter, gives you full Founder OS. Add Spark for the sales agent.</p>
                 <div className="overflow-x-auto rounded-flow-md bg-flow-white">
                   <table className="w-full min-w-[480px] text-left font-body text-sm">
                     <thead>
@@ -381,9 +381,9 @@ export default function Order() {
           <div className="mx-auto max-w-3xl">
             <h2 className="dsp t-3 mb-6 font-bold">Before you buy.</h2>
             <div className="border-t border-flow-ink/10">
-              <Faq q="Can I buy a Thread without a plan?" a="No. Every Thread comes with a Thread plan, and Starter is free: $0 a month, 300 minutes, and you can cancel it any time without owing anything." />
-              <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. Every Thread plan, including free Starter, makes it full, with insights and meeting prep.`} />
-              <Faq q="What does the six-month enrollment mean?" a={`Plus and Pro cost less when you pay for six months up front (Plus ${usd(CAPTURE[1].price * 6)}, Pro ${usd(CAPTURE[2].price * 6)}). After the six months the plan continues month to month at the regular price unless you sign up for another six months from your dashboard. If you cancel during the six months, your plan keeps working until they end, nothing more is charged, and the prepaid months are not refunded. Upgrading inside the six months starts a new six months from that day: you pay the new six-month price minus the unused months you already paid for. Starter is $0 a month and can be cancelled any time. The lower device price is a separate holiday promotion.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
+              <Faq q="Can I buy a Thread without a plan?" a="No. Every Thread comes with a Thread plan, and Starter is free for six months ($0 a month, 300 minutes), then $19 a month unless you upgrade or cancel. You can cancel any time." />
+              <Faq q="Is Founder OS an extra cost?" a={`No. Founder OS is included, with an estimated value of $${FOUNDER_OS_VALUE} a month. Every Thread plan, including Starter, makes it full, with insights and meeting prep.`} />
+              <Faq q="What does the six-month enrollment mean?" a={`Plus and Pro cost less when you pay for six months up front (Plus ${usd(CAPTURE[1].price * 6)}, Pro ${usd(CAPTURE[2].price * 6)}). After the six months the plan continues month to month at the regular price unless you sign up for another six months from your dashboard. If you cancel during the six months, your plan keeps working until they end, nothing more is charged, and the prepaid months are not refunded. Upgrading inside the six months starts a new six months from that day: you pay the new six-month price minus the unused months you already paid for. Starter is free for its six months, then $19 a month, and can be cancelled any time. The free six months are a one-time offer. The lower device price is a separate holiday promotion.${POLICY.cancellation ? ' ' + POLICY.cancellation : ' Full terms are shown before you pay.'}`} />
               <Faq q="What does 90-day searchable history mean?" a="Every Thread plan keeps your saved notes, transcripts and summaries searchable for 90 days while the plan is active. Raw audio storage has separate allowances. How export and deletion work when you cancel is in the Returns and Cancellation terms." />
               <Faq q="Can I change my plan later?" a="Yes. You can move between Starter, Plus and Pro, or add Spark, from your dashboard. There is no retroactive hardware refund." />
               <Faq q="Do minutes carry over?" a="Starter and Plus minutes reset each monthly cycle with no rollover. Pro has unlimited transcription minutes; storage and other AI usage are separate. Buying a second device does not add another minute allowance." />

@@ -307,18 +307,18 @@ export default function PlanPage() {
                 const block = (canManage || canBuy) && captureId !== c.id ? captureBlock(c.id) : null;
                 const can = canManage && captureId && captureId !== c.id && !block && !pending && !cancelling;
                 return (
-                  <PlanOption key={c.id} name={c.name} price={c.price === 0 ? 0 : CHANGE_PRICES.capture[c.id]} was={null}
-                    lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`, ...(c.price > 0 ? [`Month to month: ${usd(CHANGE_PRICES.capture[c.id])}/mo`, `Or ${usd(c.price * 6)} for six months paid up front (${usd(c.price)}/mo)`] : [])]} current={captureId === c.id}
+                  <PlanOption key={c.id} name={c.name} price={CHANGE_PRICES.capture[c.id]} was={null}
+                    lines={[c.minutes, "90-day searchable history", `1 user, ${c.storage} storage`, ...(c.price > 0 ? [`Month to month: ${usd(CHANGE_PRICES.capture[c.id])}/mo`, `Or ${usd(c.price * 6)} for six months paid up front (${usd(c.price)}/mo)`] : [`Free for the six months that come with your order, then ${usd(CHANGE_PRICES.capture[c.id])}/mo (one-time offer)`])]} current={captureId === c.id}
                     action={can ? (
                       <div className="flex flex-wrap gap-2">
-                        {[...(c.price > 0 || inCommitment ? [true] : []), false].map((enroll) => (
+                        {[...(c.price > 0 ? [true] : []), false].map((enroll) => (
                           <button key={String(enroll)} className={btn} onClick={() => setConfirm({ kind: "change", body: enroll ? { captureId: c.id, commitment: "6" } : { captureId: c.id }, title: `Switch your Thread plan to ${c.name}`, price: CHANGE_PRICES.capture[c.id], prepay: enroll ? c.price * 6 : 0, per: "Thread plan", enroll, then: enroll ? CHANGE_PRICES.capture[c.id] : null, upgrade: CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId], credit: inCommitment && !enroll && c.price > 0 })}>
-                            {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade" : "Switch"}{c.price === 0 ? "" : enroll ? ` · six months, ${usd(c.price * 6)} up front` : ` · month to month, ${usd(CHANGE_PRICES.capture[c.id])}/mo`}
+                            {CAPTURE_RANK[c.id] > CAPTURE_RANK[captureId] ? "Upgrade" : "Switch"}{enroll ? ` · six months, ${usd(c.price * 6)} up front` : ` · month to month, ${usd(CHANGE_PRICES.capture[c.id])}/mo`}
                           </button>
                         ))}
                       </div>
                     ) : buyHere ? (
-                      <button className={btn} onClick={() => buyPlan({ captureId: c.id, ownsDevice: true })}>Add this plan · {c.price === 0 ? "free" : `${usd(CHANGE_PRICES.capture[c.id])}/mo`}</button>
+                      <button className={btn} onClick={() => buyPlan({ captureId: c.id, ownsDevice: true })}>Add this plan · {usd(CHANGE_PRICES.capture[c.id])}/mo</button>
                     ) : block ? <p className="text-xs text-flow-ink/70">{block}</p> : null} />
                 );
               })}

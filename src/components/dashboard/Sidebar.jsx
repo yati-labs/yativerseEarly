@@ -23,6 +23,7 @@ import { countUnreadReplies, REPLIES_CHANGED_EVENT } from "../../lib/foundersApi
 import { AiConsentPrompt } from "./AiConsent";
 import GuidedTour from "./GuidedTour";
 import UsageBanner from "./UsageBanner";
+import UpgradeBanner from "./UpgradeBanner";
 import useFlowTheme from "../flow/useFlowTheme";
 
 // Same order as the app (Today, Spark, Inbox, Thread, More). `needs` is the plan level that
@@ -215,6 +216,7 @@ export default function Sidebar({ onLogout, planLabel, planStatus }) {
     <AiConsentPrompt />
     <GuidedTour />
     {!demo && <UsageBanner />}
+    {!demo && <UpgradeBanner />}
     </>
   );
 }
