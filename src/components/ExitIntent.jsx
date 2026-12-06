@@ -93,7 +93,7 @@ export default function ExitIntent({ blocked = false, source = "order-exit-inten
         <button type="button" onClick={close} aria-label="Close" className="absolute right-4 top-4 rounded-full p-2 text-flow-ink/75 hover:text-flow-ink"><X className="h-5 w-5" /></button>
         <h2 id="exit-title" className="dsp pr-8 text-[2rem] font-bold text-flow-ink">Not ready to order yet?</h2>
         <p className="mb-5 mt-3 font-body text-sm leading-6 text-flow-ink/75">
-          Get one email with what comes with Thread One and Thread Max, what Basic and full Founder OS include, current pricing and shipping details. No account needed.
+          Get one email with what comes with Thread One and Thread Max, what Spark includes, current pricing and shipping details. No account needed.
         </p>
         <WaitlistForm tone="light" where="order-exit" source={source} cta="Email me the details" note="We will send the order summary and occasional launch updates." successText="Done. Check your inbox for the order summary." onSuccess={() => setTimeout(() => setOpen(false), 2200)} />
         <button type="button" onClick={close} className="mt-4 text-sm text-flow-ink/75 underline hover:text-flow-ink">No thanks, keep browsing</button>

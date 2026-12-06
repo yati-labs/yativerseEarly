@@ -6,13 +6,9 @@ export const DEFAULT_IMAGE = `${SITE}/og-image.png`;
 export const fullTitle = (t) => (t.includes("yAtIverse") ? t : `${t} — yAtIverse`);
 
 export const ROUTE_SEO = {
-  "/founder-os": {
-    title: "Founder OS — Your Command Center | yAtIverse",
-    description: "Founder OS connects what you capture and what your agents produce into a single daily view. One operating rhythm for goals, priorities, and decisions.",
-  },
-  "/agents": {
-    title: "Digital C-Suite — AI Executive Agents | yAtIverse",
-    description: "Role-based AI executives across marketing, revenue, finance, and operations. The Digital C-Suite drafts and recommends; you review and decide.",
+  "/spark": {
+    title: "Spark — Your AI Sales Teammate | yAtIverse",
+    description: "Spark finds people who fit your business, writes a first email to each in your voice and sends it from your own Gmail once you approve. See how it works, step by step.",
   },
   "/yAtI": {
     title: "yAtI — Your Story",
@@ -20,7 +16,7 @@ export const ROUTE_SEO = {
   },
   "/journey": {
     title: "The Journey — From Idea to a Connected Ecosystem",
-    description: "Four steps. One connected ecosystem. Claim your yAtI, capture with yAtI Flow, open Founder OS and grow into your Digital C-Suite.",
+    description: "Three steps. One connected ecosystem. Claim your yAtI, capture with yAtI Flow and grow your pipeline with Spark.",
   },
   "/community": {
     title: "Community — Build Together",
@@ -28,7 +24,7 @@ export const ROUTE_SEO = {
   },
   "/waitlist": {
     title: "Join the Waitlist — Early Access",
-    description: "Join the yAtIverse waitlist for launch updates and early access to yAtI Flow, Founder OS, and the Digital C-Suite. No purchase required.",
+    description: "Join the yAtIverse waitlist for launch updates and early access to yAtI Flow and Spark. No purchase required.",
   },
   "/privacy-policy": {
     title: "Privacy Policy",

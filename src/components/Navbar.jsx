@@ -14,48 +14,12 @@ const MEGA = {
     ],
     cta: { label: "Explore yAtI Flow", href: "/yati-flow" },
   },
-  agents: {
-    eyebrow: "Your AI C-Suite · Coming next",
-    headline: "Your invisible executive team.",
-    items: [
-      {
-        name: "AI CMO",
-        desc: "Brand, content, campaigns, positioning.",
-        color: "#605CFF",
-        icon: "📣",
-        href: "/agents",
-      },
-      {
-        name: "AI CRO",
-        desc: "Lead scoring, outreach, deal coaching.",
-        color: "#C86DD7",
-        icon: "📈",
-        href: "/agents",
-      },
-      {
-        name: "AI CFO",
-        desc: "Runway, unit economics, investor updates.",
-        color: "#4ECDC4",
-        icon: "💰",
-        href: "/agents",
-      },
-      {
-        name: "AI COO",
-        desc: "Workflows, routines, operating dashboards.",
-        color: "#FF6B8A",
-        icon: "⚙️",
-        href: "/agents",
-      },
-    ],
-    cta: { label: "Meet your C-Suite", href: "/agents" },
-  },
 };
 
 const NAV_LINKS = [
   { label: "yAtI — Your Story", href: "/yAtI" },
   { label: "yAtI Flow", href: "/yati-flow", mega: "wearables" },
-  { label: "Digital C-Suite", href: "/agents", mega: "agents" },
-  { label: "Founder OS", href: "/founder-os" },
+  { label: "Spark", href: "/spark" },
 ];
 
 function CartButton({ className = "" }) {

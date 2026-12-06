@@ -10,6 +10,16 @@
       "source": "/wearables",
       "destination": "/yati-flow",
       "permanent": true
+    },
+    {
+      "source": "/founder-os",
+      "destination": "/spark",
+      "permanent": true
+    },
+    {
+      "source": "/agents",
+      "destination": "/spark",
+      "permanent": true
     }
   ],
   "headers": [

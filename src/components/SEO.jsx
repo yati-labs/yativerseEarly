@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 const BASE_URL = 'https://yativerse.ai'
 const DEFAULTS = {
   title:       'yAtIverse — Start Up Right. Every tool a founder needs, in one place.',
-  description: 'AI-native ecosystem for ambitious founders. Wearables, AI agents, and Founder OS — every tool a founder needs, in one place.',
+  description: 'AI-native ecosystem for ambitious founders. Thread recorders and Spark, your AI sales teammate — every tool a founder needs, in one place.',
   image:       `${BASE_URL}/og-image.png`,
   type:        'website',
 }

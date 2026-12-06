@@ -3,19 +3,18 @@ import { ArrowRight } from "lucide-react";
 import { FlowPage } from "../components/flow/SiteChrome";
 import { C, R, Pill, btnDark, eyebrow, wrapX } from "../components/flow/style";
 
-// The Journey (/journey) in the yAtI Flow look. Steps use today's product names; the Digital C-Suite is "coming next".
+// The Journey (/journey) in the yAtI Flow look. Steps use today's product names.
 const STEPS = [
   { t: "Claim your yAtI", s: "Identity is the foundation.", d: "Before tools and tactics, get clear on who you are and what you're building: your goals, context, brand and vision. Everything else connects to this.", tone: "bg-white", num: "text-[#ffd900] [-webkit-text-stroke:2px_#21200b]" },
   { t: "Capture with yAtI Flow", s: "Never rely on memory.", d: "Thread One or Thread Max records your conversations and turns them into summaries, action items and drafts you approve.", tone: "bg-[#ffd900]", num: "" },
-  { t: "Open Founder OS", s: "Turn chaos into one daily rhythm.", d: "One place for priorities, meetings, drafts and progress, instead of switching between a dozen tools.", tone: "bg-[#d2c4ff]", num: "" },
-  { t: "Grow into your Digital C-Suite", s: "Build without a full team. Coming next.", d: "AI executives for marketing, revenue, finance and operations draft and recommend while you decide.", tone: "bg-[#21200b] text-[#f7f3f0]", num: "text-[#ffd900]" },
+  { t: "Grow with Spark", s: "Find customers without a sales team.", d: "Spark finds people who fit your business and drafts a first email to each. Nothing is sent until you approve it.", tone: "bg-[#21200b] text-[#f7f3f0]", num: "text-[#ffd900]" },
 ];
 
 const TIMELINE = [
   ["Week 1–2", "Set up", "Define your goals and connect Gmail, Calendar, Slack and HubSpot."],
   ["Week 3–4", "First rhythm", "Daily check-ins live. Conversations captured and followed up."],
   ["Month 2", "Compounding", "Drafts, decisions and deals in one queue. Fewer dropped follow-ups."],
-  ["Month 3+", "Add your team", "Digital C-Suite agents as they open to waitlist members."],
+  ["Month 3+", "Grow your pipeline", "Spark finds new people who fit and drafts outreach for you to approve."],
 ];
 
 export default function Journey() {
@@ -25,7 +24,7 @@ export default function Journey() {
         <R>
           <p className={eyebrow}>The path</p>
           <h1 className="dsp t-display mt-5 max-w-[13ch] font-bold">From idea to a connected ecosystem.</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed opacity-75 md:text-xl">Four steps. One connected ecosystem. A rhythm that compounds every week.</p>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed opacity-75 md:text-xl">Three steps. One connected ecosystem. A rhythm that compounds every week.</p>
         </R>
       </section>
 

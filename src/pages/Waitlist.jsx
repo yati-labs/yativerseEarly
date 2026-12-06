@@ -16,7 +16,7 @@ const PERKS = [
 const FAQS = [
   ["Is yAtIverse available right now?", "We're in early access. Joining the waitlist puts you first in line when we open doors."],
   ["What does it cost?", "We'll share pricing with waitlist members first, with founder-friendly tiers for early-stage builders."],
-  ["Do I need the wearables?", "No. You can start with Founder OS. yAtI Flow devices deepen the experience but aren't required."],
+  ["Do I need the wearables?", "No. You can start with Spark. yAtI Flow devices deepen the experience but aren't required."],
   ["What happens after I join?", "A confirmation email, then early updates on launch timing and community invites as they open."],
   ["Who is yAtIverse built for?", "Founders, creators, operators and builders who want to turn ideas into action."],
 ];
@@ -47,7 +47,7 @@ export default function Waitlist() {
         <R>
           <p className={eyebrow}>Early access</p>
           <h1 className="dsp t-hero mt-5 font-bold">Start up right inside the yAtIverse.</h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed opacity-75 md:text-xl">Get launch updates for yAtI Flow, Founder OS and your Digital C-Suite. No purchase required.</p>
+          <p className="mt-6 max-w-lg text-lg leading-relaxed opacity-75 md:text-xl">Get launch updates for yAtI Flow and Spark. No purchase required.</p>
         </R>
         <R delay={0.1} className="rounded-[2rem] p-5 md:rounded-[3rem] md:p-10" style={{ background: C.violet }}>
           <h2 className="dsp t-3 font-bold">Claim your spot</h2>

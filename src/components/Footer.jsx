@@ -10,17 +10,7 @@ const COLS = [
     title: "Products",
     links: [
       { l: "yAtI Flow",       h: "/yati-flow" },
-      { l: "Founder OS",      h: "/founder-os" },
-      { l: "Digital C-Suite", h: "/agents"    },
-    ],
-  },
-  {
-    title: "Digital C-Suite",
-    links: [
-      { l: "AI CMO", h: "/agents" },
-      { l: "AI CRO", h: "/agents" },
-      { l: "AI CFO", h: "/agents" },
-      { l: "AI COO", h: "/agents" },
+      { l: "Spark",           h: "/spark"     },
     ],
   },
   {

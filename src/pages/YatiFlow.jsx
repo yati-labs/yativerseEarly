@@ -53,9 +53,9 @@ const FLOW = [
 ];
 
 const INTEG = [
-  { n: "Gmail", I: Mail, tag: "In Founder OS", b: "Turn conversations into ready-to-review email drafts.", d: "Connect your Gmail. Approved drafts are sent from your account and replies are tracked." },
-  { n: "Google Calendar", I: CalendarDays, tag: "In Founder OS", b: "Make follow-ups and meetings easier to schedule.", d: "Your assistant can suggest free times when drafting replies and see your meetings. Linking each recording to its meeting is part of early access." },
-  { n: "Slack", I: Hash, tag: "In Founder OS", b: "Get drafts and deal alerts where you already work.", d: "A morning digest of drafts and replies, plus alerts for deals at risk, posted to your Slack. Sharing conversation insights is planned." },
+  { n: "Gmail", I: Mail, tag: "With Spark", b: "Turn conversations into ready-to-review email drafts.", d: "Connect your Gmail. Approved drafts are sent from your account and replies are tracked." },
+  { n: "Google Calendar", I: CalendarDays, tag: "With Spark", b: "Make follow-ups and meetings easier to schedule.", d: "Your assistant can suggest free times when drafting replies and see your meetings. Linking each recording to its meeting is part of early access." },
+  { n: "Slack", I: Hash, tag: "With Spark", b: "Get drafts and deal alerts where you already work.", d: "A morning digest of drafts and replies, plus alerts for deals at risk, posted to your Slack. Sharing conversation insights is planned." },
   { n: "HubSpot", I: Users, tag: "Read-only today", b: "Ground follow-ups in your real deals and contacts.", d: "Your contacts and deals are read from your HubSpot. Saving notes and tasks back to HubSpot is planned for January 2027." },
 ];
 
@@ -69,10 +69,10 @@ const USES = [
 ];
 
 const FAQ = [
-  ["What is yAtI Flow?", "yAtI Flow is a family of AI conversation recorders, Thread One and Thread Max, that work with the yAtI app and Founder OS to record, transcribe and summarize conversations and prepare follow-ups."],
+  ["What is yAtI Flow?", "yAtI Flow is a family of AI conversation recorders, Thread One and Thread Max, that work with the yAtI app and Spark to record, transcribe and summarize conversations and prepare follow-ups."],
   ["Is it just an AI voice recorder?", "No. Beyond recording, transcription and summaries, it extracts action items and drafts emails for you to review. It connects with Gmail, Google Calendar, Slack and HubSpot, with each connection labelled by its current status."],
   ["Does it send emails on its own?", "No. yAtI drafts, you review and approve. Nothing is sent without your approval."],
-  ["Which integrations work today?", "In Founder OS today: Gmail (approved drafts are sent from your account), Google Calendar, Slack (digests and alerts) and read-only HubSpot. Saving notes and tasks to HubSpot is planned for January 2027."],
+  ["Which integrations work today?", "With Spark today: Gmail (approved drafts are sent from your account), Google Calendar, Slack (digests and alerts) and read-only HubSpot. Saving notes and tasks to HubSpot is planned for January 2027."],
   ["How is my data handled?", "Details on storage and deletion will be published before orders open. See our Privacy Policy for how we handle data today."],
   ["Can I record anyone?", "Rules on recording conversations vary by place. You are responsible for getting consent where it is required."], // legal review before ads
   ["What phones and computers does it work with?", "iPhone and Mac first. Android is planned after testing."],
@@ -227,7 +227,7 @@ export default function YatiFlow() {
         {/* Hero */}
         <section className={`${wrapX} grid items-center gap-10 pt-10 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pt-20`}>
           <div>
-            <R><p className={eyebrow}><span>yAtI</span> Flow + Founder OS</p></R>
+            <R><p className={eyebrow}><span>yAtI</span> Flow + Spark</p></R>
             <R delay={0.05}><h1 className="dsp t-hero mt-4 font-bold">Your conversations. Put to work.</h1></R>
             <R delay={0.1}><p className="mt-6 max-w-lg text-lg leading-relaxed opacity-75">Thread One and Thread Max record, transcribe and summarize your conversations, then help turn them into email drafts, follow-ups and action.</p></R>
             <R delay={0.15}>

@@ -1,11 +1,10 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { lazy, Suspense, useEffect } from 'react'
 import Homepage    from './pages/Homepage'
-const Agents = lazy(() => import('./pages/Agents'))
+const Spark = lazy(() => import('./pages/Spark'))
 const Journey = lazy(() => import('./pages/Journey'))
 const Community = lazy(() => import('./pages/Community'))
 const Waitlist = lazy(() => import('./pages/Waitlist'))
-const OSPage = lazy(() => import('./pages/os'))
 const YATI = lazy(() => import('./pages/yAtI'))
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'))
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
@@ -67,7 +66,9 @@ export default function App() {
         <Routes>
           <Route path="/"             element={<Homepage />}    />
           <Route path="/wearables"    element={<RedirectKeepQuery to="/yati-flow" />} />
-          <Route path="/agents"       element={<Agents />}      />
+          <Route path="/spark"        element={<Spark />}       />
+          {/* Founder OS and the Digital C-Suite became Spark (Dec 2026). The 301s are in vercel.json / _redirects. */}
+          <Route path="/agents"       element={<RedirectKeepQuery to="/spark" />} />
           <Route path="/journey"      element={<Journey />}     />
           <Route path="/community"    element={<Community />}   />
           <Route path="/waitlist"     element={<Waitlist />}    />
@@ -85,7 +86,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/cookie-policy" element={<CookiePolicy />} />
           <Route path="/terms" element={<Terms />} />
-           <Route path="/founder-os" element={<OSPage />} />
+          <Route path="/founder-os" element={<RedirectKeepQuery to="/spark" />} />
           <Route path="/login" element={<Login />} />
           <Route path="/auth/action" element={<AuthAction />} />
           <Route path="/start" element={<BrandCampaign />} />
