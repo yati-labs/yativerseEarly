@@ -59,6 +59,7 @@ function OrderCard({ o, onChanged }) {
         <div className="mt-3">
           <p className="text-xs text-flow-ink/70">Ship to</p>
           <pre className="whitespace-pre-wrap font-body text-sm">{address || "No address saved. Open this order in Stripe."}</pre>
+          {o.phone && <p className="mt-1 text-sm">Phone: <a className="underline" href={`tel:${o.phone}`}>{o.phone}</a></p>}
         </div>
       )}
 

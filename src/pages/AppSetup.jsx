@@ -94,7 +94,7 @@ export default function AppSetup() {
       <SEO title="Set up your Thread" description="Download the yAtI app and pair your Thread in a few minutes." path="/app" />
       <main className="min-h-screen bg-flow-cream text-flow-ink">
         <div className="mx-auto max-w-xl px-5 pb-16 pt-8">
-          <Link to="/" className="inline-block"><img src="/logo.png" alt="yAtIverse" className="h-9 w-auto" /></Link>
+          <Link to="/" className="inline-block"><img src="/logo.jpeg" alt="yAtIverse" className="h-14 w-14 rounded-2xl object-contain" /></Link>
           <h1 className="dsp mt-8 text-4xl font-bold leading-tight">Set up your Thread</h1>
           <p className="mt-3 text-lg text-flow-ink/80">Get the app and pair your Thread. About five minutes.</p>
 
