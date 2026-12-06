@@ -5,17 +5,16 @@ import SEO from "../SEO";
 import { ROUTE_SEO } from "../../seo/routes";
 import { FLOW_CSS, btnDark, wrapX, useFlowFonts } from "./style";
 
-// Light header and footer shared by the yAtI Flow-style site pages (home, Founder OS, Digital C-Suite,
+// Light header and footer shared by the yAtI Flow-style site pages (home, Spark,
 // story, journey, community, waitlist). /yati-flow keeps its own campaign header.
 const NAV = [
   { l: "yAtI Flow", h: "/yati-flow" },
-  { l: "Founder OS", h: "/founder-os" },
-  { l: "Digital C-Suite", h: "/agents" },
+  { l: "Spark", h: "/spark" },
   { l: "Our story", h: "/yAtI" },
 ];
 
 const FOOTER = [
-  ["Products", [["yAtI Flow", "/yati-flow"], ["Founder OS", "/founder-os"], ["Digital C-Suite", "/agents"]]],
+  ["Products", [["yAtI Flow", "/yati-flow"], ["Spark", "/spark"]]],
   ["Company", [["yAtI — Your Story", "/yAtI"], ["Journey", "/journey"], ["Community", "/community"], ["Waitlist", "/waitlist"]]],
   ["Legal", [["Privacy Policy", "/privacy-policy"], ["Cookie Policy", "/cookie-policy"], ["Terms", "/terms"]]],
 ];

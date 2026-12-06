@@ -5,38 +5,30 @@ import WaitlistForm from "../components/WaitlistForm";
 import { C, FLOW_CSS, R, Pill, btnDark, btnLine, eyebrow, wrapX, useFlowFonts } from "../components/flow/style";
 import { SiteHeader, SiteFooter } from "../components/flow/SiteChrome";
 
-// Homepage in the yAtI Flow look (same palette and type as /yati-flow). Claims match the previous homepage:
-// yAtI Flow and Founder OS are in early access, the Digital C-Suite is "coming next".
+// Homepage in the yAtI Flow look (same palette and type as /yati-flow). Two products: yAtI Flow (Thread
+// recorders, early access) and Spark, the AI sales teammate (/spark).
 const PILLARS = [
   { n: "yAtI Flow", tag: "Early access", tone: C.yellow, d: "Thread One and Thread Max capture what was said and what comes next.", h: "/yati-flow" },
-  { n: "Founder OS", tag: "Early access", tone: C.violet, d: "Your command center: Gmail, Calendar, Slack and HubSpot in one place to decide.", h: "/founder-os" },
-  { n: "Digital C-Suite", tag: "Coming next", tone: null, d: "AI executives for marketing, revenue, finance and operations. All of them report to you.", h: "/agents" },
+  { n: "Spark", tag: "Available now", tone: C.violet, d: "Your AI sales teammate: finds people who fit, drafts outreach, and sends only what you approve.", h: "/spark" },
 ];
 
-const DAY = [
-  ["07:30", "Morning check-in", "Founder OS surfaces your top priority for the day."],
-  ["3 ready", "Decision queue", "Drafts and flags ready for review. Each takes under a minute."],
-  ["Day closed", "Agents keep working", "Content drafted. Leads scored. Numbers updated. You live your life."],
-];
-
-const AGENTS = [
-  ["CMO", "Positioning, content strategy, campaigns, product messaging and audience insights."],
-  ["CRO", "Scores leads, drafts outreach, supports deal coaching and recommends next best actions."],
-  ["CFO", "Tracks budgets, runway, unit economics, investor updates and financial scenarios."],
-  ["COO", "Turns goals into workflows, routines, delivery systems and operating dashboards."],
+const SPARK_STEPS = [
+  ["1", "Tell it who you sell to", "Industries, company sizes, regions and the problems you solve."],
+  ["2", "Ask in plain words", "\u201cFind 10 heads of operations at logistics companies in India.\u201d"],
+  ["3", "Approve and send", "Spark drafts each email. Nothing goes out from your Gmail until you say yes."],
 ];
 
 const BEFORE_AFTER = [
-  ["10 tools open. None of them talking to each other.", "One OS. Gmail, Calendar, Slack and HubSpot connected. One place to decide."],
+  ["Hours lost finding the right people and writing to them one by one.", "Spark finds who fits and drafts each email. You approve what gets sent."],
   ["Follow-ups slip because the details lived in your head.", "Thread captures what was said. You decide from the record, not from memory."],
-  ["Hiring a CMO, CFO and COO costs $600K+ a year.", "Your Digital C-Suite, coming next, is built to take on that work."],
+  ["Meeting notes sit in a notebook and the follow-up never goes out.", "Spark drafts the follow-up from your Thread recording: what was agreed and who owns what."],
 ];
 
 const PATH = [
   ["Wear it", "Start with yAtI Flow. Thread One or Thread Max goes where you go."],
   ["Capture", "Conversations, ideas and voice notes recorded and turned into summaries and next steps."],
-  ["Build", "Activate Founder OS. Scattered thoughts become structured priorities and plans."],
-  ["Scale", "Join the waitlist for your Digital C-Suite. AI executives draft and recommend while you decide."],
+  ["Reach out", "Add Spark. It finds people who fit your business and drafts the first email to each."],
+  ["Grow", "Replies come back to your inbox. Spark preps you for each call and drafts the follow-up."],
 ];
 
 const AUDIENCE = [
@@ -53,8 +45,8 @@ export default function Homepage() {
       <style>{FLOW_CSS}</style>
       <SEO
         path="/"
-        title="yAtIverse — AI Lifestyle for Founders. yAtI Flow, Digital C-Suite & OS."
-        description="yAtIverse is an AI lifestyle for founders, built on three pillars: yAtI Flow (Thread One and Thread Max, with the Signal Ring to follow), a Digital C-Suite of AI executives, and a Founder OS connecting it all into one daily rhythm."
+        title="yAtIverse — AI Lifestyle for Founders. yAtI Flow & Spark."
+        description="yAtIverse is an AI lifestyle for founders, built on yAtI Flow (Thread One and Thread Max, with the Signal Ring to follow) and Spark, an AI sales teammate that finds customers and drafts outreach you approve."
         canonical="https://yativerse.ai/"
         ogImage="https://yativerse.ai/og-image.png"
       />
@@ -70,7 +62,7 @@ export default function Homepage() {
           </R>
           <R delay={0.05}><h1 className="dsp t-display mx-auto mt-7 max-w-[12ch] font-bold">Build what matters.</h1></R>
           <R delay={0.1}>
-            <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed opacity-75 md:text-xl">yAtI Flow captures your conversations. Founder OS organizes your priorities in early access. Your Digital C-Suite, coming next, will support marketing, revenue, finance and operations.</p>
+            <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed opacity-75 md:text-xl">yAtI Flow captures your conversations. Spark, your AI sales teammate, finds customers and drafts the emails you approve.</p>
           </R>
           <R delay={0.15}>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
@@ -103,7 +95,7 @@ export default function Homepage() {
               <p className="max-w-sm text-lg opacity-75">Each one stands on its own. Together, they compound.</p>
             </div>
           </R>
-          <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-4">
+          <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-2 md:gap-4">
             {PILLARS.map((p, i) => (
               <R key={p.n} delay={i * 0.05}>
                 <Link to={p.h} className="flex h-full flex-col gap-4 rounded-[1.5rem] bg-white p-6 transition hover:-translate-y-0.5 md:rounded-[2rem] md:p-8">
@@ -117,14 +109,14 @@ export default function Homepage() {
           </div>
         </section>
 
-        {/* Founder OS */}
+        {/* Spark */}
         <section className={`${wrapX} pt-16 md:pt-36`}>
           <R className="rounded-[2rem] p-6 md:rounded-[3rem] md:p-16" style={{ background: C.violet }}>
-            <p className="text-sm font-semibold">Pillar 03 · Your command center · Early access</p>
-            <h2 className="dsp t-1 mt-4 max-w-[13ch] font-bold">Your day, without the chaos.</h2>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed opacity-80">Founder OS replaces scattered tabs, morning confusion and end-of-day guilt with one clear operating rhythm. Know what matters. Let agents handle the rest.</p>
+            <p className="text-sm font-semibold">Pillar 02 · Your AI sales teammate · Available now</p>
+            <h2 className="dsp t-1 mt-4 max-w-[14ch] font-bold">Find customers. Write to them. You say yes.</h2>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed opacity-80">Spark finds people who fit your business, writes a first email to each one in your voice, and sends it from your own Gmail. Nothing goes out until you approve it.</p>
             <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-4">
-              {DAY.map(([big, t, d], i) => (
+              {SPARK_STEPS.map(([big, t, d], i) => (
                 <div key={t} className={`rounded-[1.5rem] p-6 md:rounded-[1.75rem] ${i === 2 ? "bg-[#21200b] text-[#f7f3f0]" : "bg-[#f7f3f0]"}`}>
                   <p className={`dsp text-4xl font-bold md:text-5xl ${i === 2 ? "text-[#ffd900]" : ""}`}>{big}</p>
                   <h3 className="mt-5 text-lg font-semibold">{t}</h3>
@@ -132,41 +124,7 @@ export default function Homepage() {
                 </div>
               ))}
             </div>
-            <Link to="/founder-os" className={`${btnDark} mt-8`}>See Founder OS <ArrowRight size={16} aria-hidden="true" /></Link>
-          </R>
-        </section>
-
-        {/* Digital C-Suite */}
-        <section className={`${wrapX} pt-16 md:pt-36`}>
-          <R className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className={eyebrow}>Pillar 02 · Your AI team · Coming next</p>
-              <h2 className="dsp t-1 mt-4 font-bold">You stay in charge.</h2>
-              <p className="mt-4 max-w-xl text-lg opacity-75">Role-based AI executives, each owning a function. All of them report to you.</p>
-            </div>
-            <Link to="/waitlist" className={btnLine}>Join the waitlist <ArrowRight size={16} aria-hidden="true" /></Link>
-          </R>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-4 lg:grid-cols-4">
-            {AGENTS.map(([r, d], i) => (
-              <R key={r} delay={i * 0.04} className="rounded-[1.5rem] bg-white p-6 md:rounded-[2rem] md:p-8">
-                <p className="dsp text-4xl font-bold md:text-5xl">{r}</p>
-                <p className="mt-4 opacity-75">{d}</p>
-              </R>
-            ))}
-          </div>
-        </section>
-
-        {/* Cost */}
-        <section className={`${wrapX} pt-16 md:pt-36`}>
-          <R className="grid gap-8 rounded-[2rem] bg-[#21200b] p-6 text-[#f7f3f0] md:grid-cols-2 md:items-end md:gap-12 md:rounded-[3rem] md:p-16">
-            <div>
-              <p className="text-sm font-semibold opacity-80">What you save</p>
-              <h2 className="dsp t-1 mt-4 font-bold">A real <span className="whitespace-nowrap">C-Suite</span> costs <span className="text-[#ffd900]">$750K+</span> a year.</h2>
-            </div>
-            <div>
-              <p className="text-lg leading-relaxed">Base salaries only for a CMO, CRO, CFO and COO; benefits, bonuses and equity extra. Your Digital C-Suite, coming next: no hiring process, every draft reviewed by you.</p>
-              <p className="mt-4 text-sm opacity-75">Salary data from Built In, ZipRecruiter and Salary.com, 2025–2026.</p>
-            </div>
+            <Link to="/spark" className={`${btnDark} mt-8`}>See how Spark works <ArrowRight size={16} aria-hidden="true" /></Link>
           </R>
         </section>
 
@@ -224,7 +182,7 @@ export default function Homepage() {
           <div className="grid gap-8 rounded-[2rem] p-5 pt-8 md:grid-cols-2 md:items-center md:gap-10 md:rounded-[3rem] md:p-16" style={{ background: C.violet }}>
             <div>
               <h2 className="dsp t-1 font-bold">Your AI lifestyle starts here.</h2>
-              <p className="mt-6 text-lg opacity-80">The founders building with AI today will be the ones everyone else studies tomorrow. yAtI Flow ships first; Founder OS is in early access and your Digital C-Suite is coming next.</p>
+              <p className="mt-6 text-lg opacity-80">The founders building with AI today will be the ones everyone else studies tomorrow. yAtI Flow is in early access and Spark is available now.</p>
             </div>
             <div className="rounded-[1.5rem] bg-[#f7f3f0] p-5 md:rounded-[1.75rem] md:p-7">
               <WaitlistForm tone="light" where="home_final" source="homepage" stacked askConsent cta="Get in early" />

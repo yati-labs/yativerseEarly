@@ -29,7 +29,7 @@ function write(path, { title, description, image = DEFAULT_IMAGE, imageAlt, noin
 
 write(FLOW_PATH, { ...FLOW_SEO, fontHref: FLOW_FONT_HREF });
 // Routes drawn in the yAtI Flow look (src/components/flow) also get its fonts in the static head.
-const FLOW_ROUTES = new Set(["/founder-os", "/agents", "/yAtI", "/journey", "/community", "/waitlist"]);
+const FLOW_ROUTES = new Set(["/spark", "/yAtI", "/journey", "/community", "/waitlist"]);
 for (const [path, s] of Object.entries(ROUTE_SEO)) write(path, { ...s, title: fullTitle(s.title), fontHref: FLOW_ROUTES.has(path) ? FLOW_FONT_HREF : undefined });
 // The homepage ("/") is dist/index.html itself; give it the yAtI Flow fonts too.
 fs.writeFileSync(new URL("index.html", dist), base.replace("</head>", `  <link id="yf-fonts" rel="stylesheet" href="${esc(FLOW_FONT_HREF)}" />\n  </head>`));

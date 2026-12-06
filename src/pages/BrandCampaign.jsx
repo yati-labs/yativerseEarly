@@ -16,12 +16,11 @@ const PROBLEMS = [
 const SYSTEM = [
   { t: "yAtI Flow: Thread One and Thread Max", tag: "First in line", d: "Captures your conversations. yAtI turns them into summaries, action items and a follow-up draft." },
   { t: "Signal Ring", tag: "Coming", d: "Tracks steps, sleep and recovery, so your energy is part of how you plan your day." },
-  { t: "AI agents", tag: "Sales Agent first", d: "A Sales Agent drafts follow-ups from your CRM. More agents are planned." },
-  { t: "Founder OS", tag: "Coming", d: "One place where your devices, data and agents work together." },
+  { t: "Spark", tag: "Available", d: "Your AI sales teammate: finds people who fit and drafts outreach you approve." },
 ];
 
 const FAQ = [
-  ["What is yAtIverse?", "An AI ecosystem for founders: wearables, AI agents and a Founder OS that connects them."],
+  ["What is yAtIverse?", "An AI ecosystem for founders: Thread recorders and Spark, an AI sales teammate."],
   ["What am I joining the waitlist for?", "Early access to yAtIverse, starting with yAtI Flow. We will email waitlist members first when orders for yAtI Flow open."],
   ["Does it cost anything to join?", "No. Joining is free and carries no obligation. Pricing will be shared when orders open."],
   ["Do the AI agents act without me?", "No. Agents draft and suggest. You review and approve before anything is sent."],

@@ -70,7 +70,7 @@ export default function YATI() {
         <R className="grid gap-8 rounded-[2rem] p-6 md:grid-cols-2 md:items-center md:gap-12 md:rounded-[3rem] md:p-16" style={{ background: C.yellow }}>
           <h2 className="dsp t-1 font-bold">Leave footprints. Not excuses.</h2>
           <div>
-            <p className="text-lg">Ready to build? Start with yAtI Flow, add Founder OS, and grow into your Digital C-Suite.</p>
+            <p className="text-lg">Ready to build? Start with yAtI Flow and grow your pipeline with Spark.</p>
             <Link to="/" className={`${btnDark} mt-6`}>Enter the yAtIverse <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </R>
