@@ -18,6 +18,8 @@ const OrderConfirmed = lazy(() => import('./pages/OrderConfirmed'))
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'))
 const AuthAction = lazy(() => import('./pages/AuthAction'))
 const Returns = lazy(() => import('./pages/Returns'))
+const AppSetup = lazy(() => import('./pages/AppSetup'))
+const QrMaker = lazy(() => import('./pages/QrMaker'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const PlanPage = lazy(() => import('./pages/PlanPage'))
 const AgentsPage = lazy(() => import('./pages/dashboard/AgentsPage'))
@@ -81,6 +83,8 @@ export default function App() {
           <Route path="/checkout"     element={FLAGS.ordersEnabled ? <Checkout /> : <RedirectKeepQuery to="/yati-flow" />} />
           <Route path="/order/confirmed" element={FLAGS.ordersEnabled ? <OrderConfirmed /> : <RedirectKeepQuery to="/yati-flow" />} />
           <Route path="/returns" element={<Returns />} />
+          <Route path="/app" element={<AppSetup />} />
+          <Route path="/app/qr" element={<QrMaker />} />
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/yAtI" element={<YATI />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
