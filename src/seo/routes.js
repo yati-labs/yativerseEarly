@@ -30,6 +30,14 @@ export const ROUTE_SEO = {
     title: "Privacy Policy",
     description: "How yAtIverse collects, uses, stores and shares information from our website, waitlist, early-access sign-ups and Meta lead forms, and how to opt out or request deletion.",
   },
+  "/delete-account": {
+    title: "Delete your yAtIverse account",
+    description: "How to delete your yAtIverse account in the app, on the website or by email, what is deleted, and how long you can restore it.",
+  },
+  "/app": {
+    title: "Set up your Thread",
+    description: "Download the yAtI app and pair your Thread in a few minutes.",
+  },
   "/cookie-policy": {
     title: "Cookie Policy",
     description: "How yAtIverse uses cookies, local storage, Meta Pixel and Google Analytics, and how to control them.",
