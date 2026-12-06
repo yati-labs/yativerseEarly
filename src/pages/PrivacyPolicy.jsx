@@ -33,8 +33,8 @@ export default function PrivacyPolicy() {
       >
         <H2 id="scope">1. Who we are and what this covers</H2>
         <p>
-          yAtIverse (“we”, “us”, “our”){LEGAL.entityName ? <> is operated by {LEGAL.entityName}</> : null}. This policy applies to <strong>yativerse.ai</strong>, our campaign
-          and landing pages, our waitlist and early-access sign-ups, the yAtIverse app and dashboard, our emails, and information
+          yAtIverse (“we”, “us”, “our”){LEGAL.entityName ? <> is operated by <strong>{LEGAL.entityName}</strong></> : null}. This policy applies to <strong>yativerse.ai</strong>, our campaign
+          and landing pages, our waitlist and early-access sign-ups, the yAtIverse app and dashboard, the yAtIverse apps for iPhone and Android, the yAtI Thread recorder when it is used with them, our emails, and information
           you send us through lead forms on Facebook and Instagram (Meta Instant Forms).
         </p>
         <p>
@@ -67,6 +67,18 @@ export default function PrivacyPolicy() {
           you turned on, and you can disconnect it at any time.
         </p>
 
+        <H3>C2. Recordings and the yAtI Thread</H3>
+        <UL>
+          <li><strong>Audio recordings</strong> you make with the yAtI Thread (or upload), and the <strong>transcripts, summaries, meeting notes, action items and titles</strong> we create from them.</li>
+          <li><strong>Questions you ask Spark</strong> and Spark’s answers, and drafts it prepares for you.</li>
+          <li><strong>Information about your Thread</strong>: its serial number and Bluetooth address (so your phone can reconnect to it), battery level, and the date, time, length and size of each recording. The Thread connects to your phone over Bluetooth; our app does not use Bluetooth to find your location.</li>
+          <li><strong>Push notification tokens</strong> for your phone, so we can tell you when notes are ready or Spark has answered.</li>
+        </UL>
+        <p>
+          Recordings can include other people’s voices. You are responsible for telling the people you record, and for getting their
+          consent where the law requires it.
+        </p>
+
         <H3>D. Information collected automatically</H3>
         <UL>
           <li>Device and browser type, IP address, approximate location, pages viewed, links clicked, referring site, and the date and time of your visit.</li>
@@ -76,6 +88,7 @@ export default function PrivacyPolicy() {
 
         <H2 id="use">3. How we use information</H2>
         <UL>
+          <li><strong>Providing the recording features</strong>: storing your recordings, turning them into transcripts and notes, answering your questions in Spark, and preparing drafts you ask for. We use your recordings and transcripts only to provide these features to you. We do not use them for advertising, and we do not sell them.</li>
           <li><strong>Early-access communication</strong>: confirming your sign-up, telling you when yAtI Flow orders and early access open, and sending launch and onboarding details.</li>
           <li><strong>Product updates</strong>: sending news and offers about yAtIverse if you opted in or are otherwise allowed to receive them. You can stop these at any time.</li>
           <li><strong>Responding to you</strong>: answering questions, support requests and privacy requests.</li>
@@ -125,6 +138,10 @@ export default function PrivacyPolicy() {
           Services. Account sign-in uses Google Firebase Authentication. Our service providers may process information in the
           United States or other countries where they operate.
         </p>
+        <p>
+          Recordings are stored in a private, encrypted storage container on Microsoft Azure. Our app servers run on Render. Push
+          notifications are delivered through Google Firebase Cloud Messaging (Android) and the Apple Push Notification service (iPhone).
+        </p>
         <H3>How we protect it</H3>
         <p>
           We use encrypted connections (HTTPS), restrict access to the systems that hold personal information, and use providers
@@ -133,6 +150,9 @@ export default function PrivacyPolicy() {
         </p>
         <H3>How long we keep it</H3>
         <UL>
+          <li><strong>Recordings (audio)</strong>: kept while your account is open, until you delete them.</li>
+          <li><strong>Transcripts, notes and Spark conversations</strong>: while your account is open, until you delete them.</li>
+          <li><strong>When you delete your account</strong> in the app (Account → Delete account) or on our website: your account is paused at once and you can restore it for 14 days. After 14 days, or straight away if you choose “Delete now”, we permanently delete your account, recordings, transcripts, notes and connected-app data, except anything the law requires us to keep.</li>
           <li>
             <strong>Waitlist and lead information</strong>: until you unsubscribe or ask us to delete it, or until{" "}
             {LEGAL.waitlistRetention ? <>{LEGAL.waitlistRetention} after the early-access program ends</> : "we no longer need it for the early-access program"}
@@ -147,6 +167,16 @@ export default function PrivacyPolicy() {
         <H2 id="sharing">6. Who we share information with</H2>
         <p>We do not sell your personal information for money. We share it only as follows:</p>
         <UL>
+          <li>
+            <strong>AI processing, only with your permission</strong>: before the first recording or Spark question is processed, the app asks you to allow it, and you can turn AI processing off at any time in the app (More → AI processing). With your permission, we send data to these providers:
+            <UL>
+              <li><strong>Mistral AI</strong> turns your recordings into transcripts.</li>
+              <li><strong>Anthropic</strong> (Claude) writes summaries and notes from transcripts, and powers Spark, using your transcripts and, if you connected them, relevant emails, calendar events and CRM records.</li>
+            </UL>
+            These providers process the data only to return results to us, under terms that do not allow them to use it to train their models.
+          </li>
+          <li><strong>Composio</strong>, which securely connects your Gmail, Google Calendar, HubSpot and Slack accounts when you choose to connect them.</li>
+          <li><strong>Render</strong> (app server hosting) and <strong>Microsoft Azure</strong> (recording storage).</li>
           <li><strong>Service providers</strong> that help us run yAtIverse and act on our instructions: cloud hosting and database (Microsoft Azure), our website hosting provider, email delivery (Azure Communication Services), authentication (Google Firebase), payments (Stripe), and tools you choose to connect (Gmail, Google Calendar, Slack, HubSpot).</li>
           <li><strong>Advertising and analytics providers</strong> (Meta and Google) through the tools in Section 4. Under some state laws, this kind of sharing can count as “sharing” for targeted advertising. You can opt out as described in Sections 4 and 7.</li>
           <li><strong>Legal and safety</strong>: when required by law, or to protect the rights, safety or property of users, the public or us.</li>
@@ -160,6 +190,13 @@ export default function PrivacyPolicy() {
           still send messages needed to run your account or reply to your requests.
         </p>
         <H3>Access, correction and deletion</H3>
+        <p>
+          You can delete individual recordings in the app, disconnect Gmail, Google Calendar, HubSpot or Slack at any time in Settings,
+          and delete your whole account in the app under <strong>Account → Delete account</strong>, on our{" "}
+          <Link className="underline" to="/delete-account">account deletion page</Link>, or by emailing <PrivacyEmail />. You can also
+          turn off AI processing in the app (More → AI processing): new recordings then wait unprocessed and AI features pause until
+          you turn it back on.
+        </p>
         <p>You can ask us to:</p>
         <UL>
           <li>tell you what personal information we hold about you and give you a copy;</li>
@@ -182,6 +219,16 @@ export default function PrivacyPolicy() {
         <p>
           Deleting your information from our systems does not delete it from Meta, Google or other platforms. To manage or delete
           information they hold, use their own privacy tools.
+        </p>
+
+        <H2 id="google-data">7A. How we use information from Google accounts</H2>
+        <p>
+          If you connect Gmail or Google Calendar, we access only the data needed for the features you turn on: finding replies and
+          preparing drafts (Gmail), and preparing for and matching recordings to meetings (Calendar). yAtIverse’s use and transfer of
+          information received from Google APIs adheres to the{" "}
+          <A href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</A>,
+          including the Limited Use requirements. We do not use Google user data for advertising, we do not sell it, and we do not let
+          people read it except with your permission, for security, or where the law requires it.
         </p>
 
         <H2 id="children">8. Children</H2>

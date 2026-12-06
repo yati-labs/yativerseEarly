@@ -3,7 +3,7 @@
 export const LEGAL = {
   brand: "yAtIverse",
   // Registered legal name of the company that operates yativerse.ai. Left empty on purpose: do not guess.
-  entityName: "",
+  entityName: "Yati Solutions LLC",
   // Postal address. Also required in marketing emails under CAN-SPAM.
   mailingAddress: "",
   // Existing public support address (used across the site). Replace with a dedicated privacy@ address if you create one.
@@ -11,7 +11,7 @@ export const LEGAL = {
   // How long waitlist records are kept after the early-access program ends, e.g. "12 months". Empty = general wording.
   waitlistRetention: "",
   // Date the current version went live.
-  effectiveDate: "November 22, 2026",
+  effectiveDate: "December 6, 2026",
 };
 
 // Details still worth adding. Informational only: does not block publishing.

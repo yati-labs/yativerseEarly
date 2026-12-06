@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { Bluetooth, BatteryCharging, Download, LifeBuoy, Mic, UserRound, Sparkles } from "lucide-react"
+import { Bluetooth, BatteryCharging, Download, LifeBuoy, Mic, UserRound } from "lucide-react"
 import SEO from "../components/SEO"
 import { track } from "../lib/tracking"
 import { cleanSource, detectPlatform, setupUrl, storeButtons, SUPPORT_EMAIL, APP_LINKS } from "../lib/appLinks"
@@ -8,19 +8,62 @@ import { cleanSource, detectPlatform, setupUrl, storeButtons, SUPPORT_EMAIL, APP
 // The page behind the QR code in the Thread manual (yativerse.ai/app). One job: get a person from the box to a paired Thread.
 // Phone first: the right store button is the first thing on the page; a laptop visitor gets a QR to scan instead.
 
+// Short on purpose: five quick steps, then dropdowns for the details. The wording follows the supplier's manual
+// until our own manual is ready; check each line against the real device before launch.
 const STEPS = [
-  { Icon: BatteryCharging, title: "Charge your Thread", body: "Charge it fully before the first use. The manual in the box shows the charger and how long it takes." },
-  { Icon: Download, title: "Get the yAtI app", body: "Download the app on your phone (button above).", id: "download" },
+  { Icon: BatteryCharging, title: "Charge your Thread", body: "Use the magnetic charging cable. The light flashes red while charging and stays solid red when full." },
+  { Icon: Download, title: "Get the yAtI app", body: "Download the app on your phone (button above)." },
   { Icon: UserRound, title: "Sign in", body: "Create your account with email, Google, or Sign in with Apple on iPhone. Read and accept the Terms when asked." },
-  { Icon: Bluetooth, title: "Pair your Thread", body: "Switch the Thread on and hold it close to your phone. In the app open the Thread tab and tap Pair Thread. Allow Bluetooth when your phone asks." },
-  { Icon: Mic, title: "Record something", body: "Your recordings sync to the app and turn into notes, summaries and action items you can edit." },
-  { Icon: Sparkles, title: "Take the tour", body: "In the app, open More and tap Take the tour. It shows you each tab in under a minute." },
+  { Icon: Bluetooth, title: "Pair your Thread", body: "Press and hold the power switch for 3 seconds until the light flashes red and blue 3 times. Keep it close to your phone, then in the app open the Thread tab and tap Pair Thread. Allow Bluetooth when asked. When pairing works, the light stays blue." },
+  { Icon: Mic, title: "Record", body: "Push the recording button up to start. Push it down to stop; the recording saves by itself and syncs to the app." },
 ]
 
-const FIXES = [
-  ["The app says \"No Thread found\"", "Make sure the Thread is switched on and charged, and hold it right next to your phone. Check that Bluetooth is on, and that yAtI is allowed to use it in your phone's settings."],
-  ["It paired before but will not connect now", "In the app open the Thread tab, choose Unpair Thread, then pair again. Recordings still on the Thread stay on it."],
-  ["I did not get the sign-in or reset email", "Check your spam folder, then try again from the sign-in screen."],
+const LIGHTS = [
+  ["Charging", "Red flashes every second; solid red when full"],
+  ["Switching on or off", "Red and blue flash 3 times together"],
+  ["Not connected to your phone", "Blue flashes every second; while recording, red flashes every 5 seconds"],
+  ["Connected to your phone", "Blue stays solid; while recording, solid blue and red flashes every 5 seconds"],
+  ["Connected to a computer by USB", "Red and blue flash together every second"],
+  ["Memory full or error", "Red and blue take turns flashing every second"],
+]
+
+const MORE = [
+  ["What the lights mean", (
+    <ul className="space-y-1.5">
+      {LIGHTS.map(([k, v]) => <li key={k}><strong>{k}:</strong> {v}</li>)}
+    </ul>
+  )],
+  ["Switching on and off", (
+    <ul className="list-disc space-y-1.5 pl-5">
+      <li>Press and hold the power switch for 3 seconds to switch on or off.</li>
+      <li>It switches itself off after 3 minutes without use.</li>
+      <li>Do not look for it in your phone's Bluetooth settings. Connect it from inside the yAtI app, with your phone's Bluetooth turned on.</li>
+    </ul>
+  )],
+  ["Recording from the app", (
+    <ul className="list-disc space-y-1.5 pl-5">
+      <li>Open the app and tap Record. Tap once to pause and again to resume. Tap Save to finish.</li>
+      <li>Keep the Thread connected to the app while recording.</li>
+      <li>When you switch the Thread off and on again, it reconnects by itself. You do not need to pair again.</li>
+    </ul>
+  )],
+  ["Unpair or move to another phone", (
+    <p>In the app, open the Thread tab and choose Unpair Thread. Recordings still on the Thread stay on it. After that you can pair it with another phone.</p>
+  )],
+  ["Copy files with a computer", (
+    <ul className="list-disc space-y-1.5 pl-5">
+      <li>Connect the Thread to your computer with the USB cable. It switches on by itself and shows up as a drive.</li>
+      <li>The first time, wait until the computer recognises it, then drag and drop files.</li>
+      <li>Never unplug it while files are copying, or you can lose data.</li>
+    </ul>
+  )],
+  ["Something is not working", (
+    <ul className="list-disc space-y-1.5 pl-5">
+      <li><strong>"No Thread found":</strong> make sure it is switched on and charged, hold it right next to your phone, and check that Bluetooth is on and the yAtI app is allowed to use it in your phone settings.</li>
+      <li><strong>It paired before but will not connect now:</strong> unpair it in the app, then pair again.</li>
+      <li><strong>Red and blue taking turns:</strong> the memory is full or has an error. Copy your files off with a computer, then try again.</li>
+    </ul>
+  )],
 ]
 
 function QrForPhone({ url }) {
@@ -80,10 +123,10 @@ export default function AppSetup() {
           </section>
 
           <h2 className="dsp mt-12 text-2xl font-bold">Getting started</h2>
-          <ol className="mt-5 space-y-4">
+          <ol className="mt-5 space-y-3">
             {STEPS.map((s, i) => (
               <li key={s.title} className="flex gap-4 rounded-2xl bg-white/70 p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-flow-ink text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-flow-ink text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
                 <div>
                   <h3 className="flex items-center gap-2 font-bold"><s.Icon size={18} aria-hidden="true" />{s.title}</h3>
                   <p className="mt-1 text-sm text-flow-ink/80">{s.body}</p>
@@ -92,12 +135,12 @@ export default function AppSetup() {
             ))}
           </ol>
 
-          <h2 className="dsp mt-12 text-2xl font-bold">If something is not working</h2>
+          <h2 className="dsp mt-10 text-2xl font-bold">More help</h2>
           <div className="mt-4 divide-y divide-flow-ink/10 rounded-2xl bg-white/70">
-            {FIXES.map(([q, a]) => (
+            {MORE.map(([q, a]) => (
               <details key={q} className="group p-4">
-                <summary className="cursor-pointer list-none font-semibold">{q}</summary>
-                <p className="mt-2 text-sm text-flow-ink/80">{a}</p>
+                <summary className="cursor-pointer list-none font-semibold after:float-right after:content-['+'] group-open:after:content-['\2212']">{q}</summary>
+                <div className="mt-3 text-sm text-flow-ink/80">{a}</div>
               </details>
             ))}
           </div>
