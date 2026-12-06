@@ -49,6 +49,7 @@ export default function PrivacyPolicy() {
           <li><strong>Name and email address</strong> when you join the waitlist, request early access, subscribe to updates, create an account, or contact us.</li>
           <li><strong>Optional details</strong> you choose to share, such as your role, the device you use (for example iPhone, Mac or Android), which yAtI Flow model you are interested in, and whether you agree to receive marketing emails.</li>
           <li><strong>Messages</strong> you send us, and our replies.</li>
+          <li><strong>Phone number</strong>, if you order a device (our payment provider Stripe collects it at checkout, together with your shipping address), or if you choose to give it on a form.</li>
         </UL>
 
         <H3>B. Information you give us through Meta Instant Forms</H3>
@@ -92,6 +93,7 @@ export default function PrivacyPolicy() {
           <li><strong>Early-access communication</strong>: confirming your sign-up, telling you when yAtI Flow orders and early access open, and sending launch and onboarding details.</li>
           <li><strong>Product updates</strong>: sending news and offers about yAtIverse if you opted in or are otherwise allowed to receive them. You can stop these at any time.</li>
           <li><strong>Responding to you</strong>: answering questions, support requests and privacy requests.</li>
+          <li><strong>Your order</strong>: we use your phone number only to contact you about your order, shipping and delivery, and to help with support. We do not use it for marketing calls or texts unless you separately and clearly ask us to, and we do not sell it.</li>
           <li><strong>Running the service</strong>: creating and securing accounts, processing payments, preventing spam and abuse, and fixing problems.</li>
           <li><strong>Improving our website and ads</strong>: understanding how people use our pages and which ads lead to sign-ups, so we can improve the product and spend our advertising budget wisely.</li>
           <li><strong>Legal reasons</strong>: meeting legal obligations and protecting our rights.</li>
@@ -179,6 +181,7 @@ export default function PrivacyPolicy() {
           <li><strong>Render</strong> (app server hosting) and <strong>Microsoft Azure</strong> (recording storage).</li>
           <li><strong>Service providers</strong> that help us run yAtIverse and act on our instructions: cloud hosting and database (Microsoft Azure), our website hosting provider, email delivery (Azure Communication Services), authentication (Google Firebase), payments (Stripe), and tools you choose to connect (Gmail, Google Calendar, Slack, HubSpot).</li>
           <li><strong>Advertising and analytics providers</strong> (Meta and Google) through the tools in Section 4. Under some state laws, this kind of sharing can count as “sharing” for targeted advertising. You can opt out as described in Sections 4 and 7.</li>
+          <li><strong>Delivery</strong>: your name, shipping address and phone number go to the carrier or fulfilment partner only as needed to deliver your order.</li>
           <li><strong>Legal and safety</strong>: when required by law, or to protect the rights, safety or property of users, the public or us.</li>
           <li><strong>Business changes</strong>: if yAtIverse is involved in a merger, financing or sale of assets, information may transfer to the new owner, who must honor this policy.</li>
         </UL>
