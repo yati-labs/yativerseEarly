@@ -50,6 +50,14 @@ export const ROUTE_SEO = {
     title: "Cookie Policy",
     description: "How yAtIverse uses cookies, local storage, Meta Pixel and Google Analytics, and how to control them.",
   },
+  "/contact": {
+    title: "Contact us",
+    description: "Product info and sales: info@yativerse.ai. Support for existing customers: support@yativerse.ai.",
+  },
+  "/support": {
+    title: "Support",
+    description: "Help with your yAtIverse account, the app, your Thread device or billing. Email support@yativerse.ai.",
+  },
   "/terms": {
     title: "Terms of Service",
     description: "The terms that apply when you order a Thread device, use the yAtIverse apps and dashboard, or subscribe to a Thread plan or Spark.",

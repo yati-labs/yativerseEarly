@@ -15,7 +15,7 @@ const NAV = [
 
 const FOOTER = [
   ["Products", [["yAtI Flow", "/yati-flow"], ["Spark", "/spark"]]],
-  ["Company", [["yAtI — Your Story", "/yAtI"], ["Journey", "/journey"], ["Community", "/community"], ["Waitlist", "/waitlist"]]],
+  ["Company", [["yAtI — Your Story", "/yAtI"], ["Journey", "/journey"], ["Community", "/community"], ["Waitlist", "/waitlist"], ["Contact us", "/contact"]]],
   ["Legal", [["Privacy Policy", "/privacy-policy"], ["Cookie Policy", "/cookie-policy"], ["Terms", "/terms"]]],
 ];
 
