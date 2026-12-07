@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Check, Eye, Minus, Lock, ShieldCheck, Truck, ChevronDown, ArrowRight } from 'lucide-react'
 import { SiteHeader, SiteFooter } from '../components/flow/SiteChrome'
@@ -70,7 +70,9 @@ function Step({ n, title, hint, children }) {
 export default function Order() {
   useFlowTheme()
   const navigate = useNavigate()
-  const [deviceId, setDeviceId] = useState('thread-one')
+  const [params] = useSearchParams()
+  const wanted = params.get('device')
+  const [deviceId, setDeviceId] = useState(wanted === 'thread-max' ? 'thread-max' : 'thread-one') // /thread-max links here with ?device=
   const [captureId, setCaptureId] = useState(DEFAULT_PLAN) // every Thread order includes a plan; Starter is free
   const [sparkId, setSparkId] = useState(null)
   const [sparkUsers, setSparkUsers] = useState(1)

@@ -11,6 +11,8 @@ const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
 const Terms = lazy(() => import('./pages/Terms'))
 const Login = lazy(() => import('./pages/Login'))
 const YatiFlow = lazy(() => import('./pages/YatiFlow'))
+const ThreadOnePage = lazy(() => import('./pages/ThreadProduct').then((m) => ({ default: m.ThreadOnePage })))
+const ThreadMaxPage = lazy(() => import('./pages/ThreadProduct').then((m) => ({ default: m.ThreadMaxPage })))
 const BrandCampaign = lazy(() => import('./pages/BrandCampaign'))
 const Order = lazy(() => import('./pages/Order'))
 const Checkout = lazy(() => import('./pages/Checkout'))
@@ -99,6 +101,8 @@ export default function App() {
           {/* Parked: its CTA goes to /login. Back to this element when the CRM campaign resumes. */}
           <Route path="/sales-agent" element={<RedirectKeepQuery to="/start" />} />
           <Route path="/yati-flow" element={<YatiFlow />} />
+          <Route path="/thread-one" element={<ThreadOnePage />} />
+          <Route path="/thread-max" element={<ThreadMaxPage />} />
           <Route path="/pendant" element={<RedirectKeepQuery to="/yati-flow" />} />
           <Route path="/signup" element={<Navigate to="/login" replace />} />
           <Route path="/forgot-password" element={<Navigate to="/login" replace />} />
