@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { lazy, Suspense, useEffect } from 'react'
 import Homepage    from './pages/Homepage'
 const Spark = lazy(() => import('./pages/Spark'))
+const Contact = lazy(() => import('./pages/Contact'))
 const Journey = lazy(() => import('./pages/Journey'))
 const Community = lazy(() => import('./pages/Community'))
 const Waitlist = lazy(() => import('./pages/Waitlist'))
@@ -72,6 +73,9 @@ export default function App() {
           <Route path="/"             element={<Homepage />}    />
           <Route path="/wearables"    element={<RedirectKeepQuery to="/yati-flow" />} />
           <Route path="/spark"        element={<Spark />}       />
+          <Route path="/contact"      element={<Contact />}     />
+          {/* App Store support URL */}
+          <Route path="/support"      element={<Contact path="/support" />} />
           {/* Founder OS and the Digital C-Suite became Spark (Dec 2026). The 301s are in vercel.json / _redirects. */}
           <Route path="/agents"       element={<RedirectKeepQuery to="/spark" />} />
           <Route path="/journey"      element={<Journey />}     />

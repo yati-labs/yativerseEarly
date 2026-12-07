@@ -18,6 +18,7 @@ const COLS = [
     links: [
       { l: "yAtI — Your Story", h: "/yAtI"    },
       { l: "Journey",           h: "/journey" },
+      { l: "Contact us",        h: "/contact" },
     ],
   },
 ];
