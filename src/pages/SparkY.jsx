@@ -177,11 +177,11 @@ export default function SparkY() {
       <section id="start" className={`${wrapX} scroll-mt-24 pb-24 pt-16 md:pb-8 md:pt-32`}>
         <R className="rounded-[2rem] p-6 md:rounded-[3rem] md:p-14" style={{ background: C.yellow }}>
           <h2 className="dsp t-1 max-w-[20ch] font-bold">Your next customer is one question away.</h2>
-          <p className="mt-4 max-w-xl text-lg">{mode === "checkout" ? "Tell Spark-Y who you sell to, ask for ten people and approve your first emails today." : "Leave your email and we will tell you the moment you can start."}</p>
+          <p className="mt-4 max-w-xl text-lg">{mode === "checkout" ? "Tell Spark-Y who you sell to, ask for ten people and approve your first emails today." : "Leave your email for early access and we will tell you the moment you can start."}</p>
           <div className="mt-6 max-w-lg">
             {mode === "checkout"
               ? <button type="button" onClick={() => go("footer")} className={btnDark}>{label} <ArrowRight size={16} aria-hidden="true" /></button>
-              : <WaitlistForm where="spark-y-page" source="spark-y-page" model="Spark-Y" askLocation={false} cta="Notify me" tone="light" successText="Done. We will email you as soon as you can start." />}
+              : <WaitlistForm where="spark-y-page" source="spark-y-page" model="Spark-Y" askLocation={false} cta="Get early access" tone="light" successText="Done. We will email you as soon as you can start." />}
           </div>
           <p className="mt-6 text-xs opacity-70">Prices in USD before tax. {NAME} sends email only after you approve it.</p>
         </R>
