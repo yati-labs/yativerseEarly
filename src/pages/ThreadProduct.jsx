@@ -6,10 +6,10 @@ import WaitlistForm from "../components/WaitlistForm"
 import useFlowTheme from "../components/flow/useFlowTheme"
 import { SiteFooter } from "../components/flow/SiteChrome"
 import { C, FLOW_CSS, btnDark, btnLine, eyebrow, wrapX } from "../components/flow/style"
-import { LAUNCH_LABEL, usd } from "../lib/catalog"
+import { LAUNCH_LABEL, POLICY, usd } from "../lib/catalog"
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking"
 import { ctaMode, startCheckout } from "../lib/orderFlow"
-import { BENEFITS, FAQ, PRODUCTS, STEPS, planRows, priceFor } from "../lib/threadPages"
+import { BENEFITS, FAQ, PRODUCTS, PROMO_END_LABEL, STEPS, planRows, priceFor } from "../lib/threadPages"
 
 // One sales page per device (/thread-one, /thread-max). Built for paid and organic traffic:
 // the price and the buy button sit in the first screen, and a bar keeps the button in reach on a phone.
@@ -81,7 +81,7 @@ export default function ThreadProduct({ productId }) {
             <div className="mt-6 flex items-baseline gap-3">
               <span className="dsp text-5xl font-bold">{usd(now)}</span>
               <span className="text-lg line-through opacity-50">{usd(was)}</span>
-              <span className="rounded-full bg-[#ffd900] px-3 py-1 text-xs font-bold text-[#21200b]">Holiday price</span>
+              <span className="rounded-full bg-[#ffd900] px-3 py-1 text-xs font-bold text-[#21200b]">Holiday price until {PROMO_END_LABEL}</span>
             </div>
             <p className="mt-2 max-w-md text-sm opacity-80">Includes the Starter plan, free for six months, then {usd(19)} a month. Free US shipping. Cancel any time.</p>
 
@@ -91,7 +91,7 @@ export default function ThreadProduct({ productId }) {
             </div>
             {mode === "notify" && <p className="mt-3 text-sm font-semibold">Orders open {LAUNCH_LABEL}. We will email you the moment you can order.</p>}
             <ul className="mt-6 grid gap-2 text-sm sm:grid-cols-2">
-              {["Free shipping in the US", "12-month limited warranty", "Faulty device refunded or replaced", "You control your recordings"].map((t) => (
+              {["Free shipping in the US", POLICY.deliveryEstimate.replace(/\.$/, ""), "12-month limited warranty", "Faulty device refunded or replaced"].map((t) => (
                 <li key={t} className="flex items-center gap-2"><Check size={16} className="shrink-0 text-[#21200b]" aria-hidden="true" />{t}</li>
               ))}
             </ul>

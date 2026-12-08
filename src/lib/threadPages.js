@@ -1,7 +1,9 @@
 // Words and numbers for the Thread One and Thread Max sales pages (/thread-one, /thread-max).
 // Prices are NOT typed here: the pages read them from catalog.js so an ad, the page and checkout never disagree.
 // Specs come from the manufacturer listings already shown on /yati-flow; confirm them against real units before ads run.
-import { CAPTURE, CHANGE_PRICES, getDevice, usd } from './catalog.js'
+import { CAPTURE, CHANGE_PRICES, POLICY, PROMO_END_LABEL, getDevice, usd } from './catalog.js'
+
+export { PROMO_END_LABEL }
 
 export const PLATFORM_LINE = 'Works with the yAtI app on iPhone and Android.' // confirm before launch: /yati-flow still says Android is planned
 
@@ -48,7 +50,7 @@ export const BENEFITS = [
   ['Action items you can edit', 'Next steps pulled out for you, ready to correct and use.'],
   ['Email drafts, only with your approval', 'With Spark, drafts are prepared for you. Nothing is sent until you approve it.'],
   ['You control your data', 'Delete a recording or your whole account in the app. See our Privacy Policy.'],
-  ['Free shipping in the US', 'No shipping charge on your order.'],
+  ['Free shipping in the US', 'No shipping charge on your order. Ships within 2-3 business days.'],
 ]
 
 /** Plan rows built from the catalog so prices stay in sync with checkout. */
@@ -69,10 +71,10 @@ export function priceFor(deviceId) {
 }
 
 export const FAQ = (p) => [
-  ['What do I pay today?', `${p.short} is ${usd(priceFor(p.id).now)} today (it was ${usd(priceFor(p.id).was)}), with free US shipping. Sales tax is calculated from your address and shown before you pay. Your plan is Starter: free for six months, then ${usd(CHANGE_PRICES.capture['capture-starter'])} a month.`],
+  ['What do I pay today?', `${p.short} is ${usd(priceFor(p.id).now)} today (it was ${usd(priceFor(p.id).was)}; holiday price until ${PROMO_END_LABEL}), with free US shipping. Sales tax is calculated from your address and shown before you pay. Your plan is Starter: free for six months, then ${usd(CHANGE_PRICES.capture['capture-starter'])} a month.`],
   ['What happens after the six free months?', `Starter continues month to month at ${usd(CHANGE_PRICES.capture['capture-starter'])} a month on the card you used at checkout, until you cancel or change plan. The free six months are a one-time offer. We email you 30, 7 and 1 days before they end.`],
   ['Can I cancel?', 'Yes. You can cancel your plan any time in your account. A cancelled plan moves to Basic, which keeps the device working with limited features.'],
-  ['When will it arrive?', 'We ship within the United States only. Delivery estimates are confirmed at checkout.'],
+  ['When will it ship?', `${POLICY.deliveryEstimate} We ship within the United States only. Delivery time after shipping depends on the carrier and your address.`],
   ['What if my device is faulty?', 'It is covered by a 12-month limited warranty, and a faulty device is refunded or replaced under our Returns terms. We do not refund a change of mind.'],
   ['Does it work with my phone?', PLATFORM_LINE],
   ['Can I record anyone?', 'Rules on recording conversations vary by place. You are responsible for telling people and getting consent where it is required.'],

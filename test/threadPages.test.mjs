@@ -29,3 +29,9 @@ test('each page links to the other', () => {
   assert.equal(PRODUCTS['thread-one'].other, 'thread-max')
   assert.equal(PRODUCTS['thread-max'].other, 'thread-one')
 })
+
+test('confirmed ship promise and promo end are set', async () => {
+  const { POLICY, PROMO_END_LABEL } = await import('../src/lib/catalog.js')
+  assert.match(POLICY.deliveryEstimate, /2-3 business days/)
+  assert.equal(PROMO_END_LABEL, 'Jan 30')
+})
