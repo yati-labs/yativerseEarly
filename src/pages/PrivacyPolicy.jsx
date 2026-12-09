@@ -112,9 +112,9 @@ export default function PrivacyPolicy() {
             ["Google Tag Manager", "Loads and manages the tags above, and any other measurement tags we add."],
             ["First-party storage", "Small items saved in your browser: your sign-in session, whether you already joined the waitlist or closed a pop-up, and the campaign link you arrived from."],
           ].map(([t, d]) => (
-            <div key={t} className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-              <p className="font-semibold text-white">{t}</p>
-              <p className="mt-1 text-sm leading-6 text-white/70">{d}</p>
+            <div key={t} className="rounded-2xl bg-white p-4">
+              <p className="font-semibold">{t}</p>
+              <p className="mt-1 text-sm leading-6 opacity-75">{d}</p>
             </div>
           ))}
         </div>
@@ -130,7 +130,7 @@ export default function PrivacyPolicy() {
           <li>Opt out of interest-based advertising from many companies at <A href="https://optout.aboutads.info">optout.aboutads.info</A>.</li>
         </UL>
         <p>
-          More detail is in our <Link className="text-brand-gold underline underline-offset-2" to="/cookie-policy">Cookie Policy</Link>.
+          More detail is in our <Link className="underline font-semibold underline-offset-2" to="/cookie-policy">Cookie Policy</Link>.
         </p>
 
         <H2 id="storage">5. Storage, security and retention</H2>

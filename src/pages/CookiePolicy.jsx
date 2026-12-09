@@ -12,7 +12,7 @@ export default function CookiePolicy() {
         intro={
           <>
             This policy explains how yAtIverse uses cookies and similar technologies, including advertising and analytics tools. It
-            works together with our <Link className="text-brand-gold underline underline-offset-2" to="/privacy-policy">Privacy Policy</Link>.
+            works together with our <Link className="underline font-semibold underline-offset-2" to="/privacy-policy">Privacy Policy</Link>.
           </>
         }
       >

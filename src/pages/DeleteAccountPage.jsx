@@ -9,7 +9,7 @@ export default function DeleteAccountPage() {
       <SEO title="Delete your yAtIverse account" description="How to delete your yAtIverse account, what is deleted, and how long you can change your mind." path="/delete-account" />
       <LegalLayout title="Delete your yAtIverse account" intro="You can delete your account in the app or on the website, or ask us by email.">
         <H2 id="how">How to delete</H2>
-        <ul className="list-disc space-y-2 pl-5 marker:text-white/40">
+        <ul className="list-disc space-y-2 pl-5 marker:text-[#21200b]/40">
           <li><strong>In the app:</strong> open <strong>Account → Delete account</strong>.</li>
           <li><strong>On the web:</strong> <Link className="underline" to="/login">sign in to the dashboard</Link> and choose <strong>Delete account</strong>.</li>
           <li><strong>By email:</strong> write to <PrivacyEmail /> from the address you signed up with and ask us to delete your account.</li>

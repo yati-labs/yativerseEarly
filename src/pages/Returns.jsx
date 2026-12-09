@@ -6,7 +6,7 @@ import { FLAGS } from "../lib/catalog";
 // Returns, replacements and refunds. Review draft of 3 Dec 2026, changed on 4 Dec 2026 by owner decision: device refunds only for a faulty device; six-month plans are paid up front with no refund.
 
 export default function Returns() {
-  const cell = "border border-white/10 p-3 align-top text-sm";
+  const cell = "border border-[#21200b]/15 p-3 align-top text-sm";
   return (
     <>
       <SEO title="Returns, replacements and refunds" description="Clear steps for getting help with your device, understanding refund options and managing your independent subscriptions." path="/returns" noindex={!FLAGS.policyApproved} />
@@ -16,11 +16,11 @@ export default function Returns() {
         toc={[["scope","Scope and important definitions"],["process","Our resolution process"],["faulty","Refund for a faulty device"],["change-of-mind","Change of mind"],["what-counts","What counts as a faulty device"],["warranty","Twelve-month limited hardware warranty"],["downtime","Credit for verified downtime"],["plans","Thread plans and six-month prepaid plans"],["spark","Spark and Founder OS"],["bundle","Bundle discounts"],["shipping","Return authorization and shipping"],["timing","Inspection and refund timing"],["data","Protecting recordings and account data"],["rights","Your rights and contacting us"]]}
       >
         {!FLAGS.policyApproved && (
-          <p className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 p-4 text-sm text-yellow-100">
+          <p className="rounded-2xl bg-[#ffd900]/40 p-4 text-sm font-medium">
             Review draft — not yet effective. This proposed policy is for business and legal review. Device refunds are for a faulty device only (owner decision, 4 December 2026), and the company mailing address remains subject to final confirmation. Your existing accepted order terms continue to apply.
           </p>
         )}
-        <p className="text-sm text-white/70">Yati Solutions LLC, doing business as yAtIverse. Proposed US customer policy · Prepared December 3, 2026, updated December 4, 2026</p>
+        <p className="text-sm opacity-70">Yati Solutions LLC, doing business as yAtIverse. Proposed US customer policy · Prepared December 3, 2026, updated December 4, 2026</p>
 
 <p>Having trouble with your Thread device? Contact <a className="underline" href="mailto:support@yativerse.ai">support@yativerse.ai</a>. We first assess the problem and offer troubleshooting, repair or replacement. Eligible paid Thread plans receive a credit for verified downtime. If your device is faulty and we cannot fix it, we refund the device amount actually paid. We do not refund a device for a change of mind.</p>
         <div className="overflow-x-auto"><table className="w-full border-collapse text-left"><thead><tr><th className={cell}>Situation</th><th className={cell}>Device remedy</th><th className={cell}>What happens to subscriptions</th></tr></thead><tbody><tr><td className={cell}>Faulty device (covered defect, or fails on arrival), reported within the 12-month limited warranty</td><td className={cell}>Troubleshooting, repair or replacement first. If the fault cannot reasonably be fixed, a refund of the device amount actually paid.</td><td className={cell}>Downtime credits apply to the affected paid Thread plan. If a prepaid six-month plan cannot reasonably be supplied because of the fault, the unused prepaid months are refunded.</td></tr><tr><td className={cell}>Change of mind, at any time</td><td className={cell}>No device refund. Support can still help with setup and troubleshooting, and the warranty continues.</td><td className={cell}>Plans are not cancelled or refunded. A prepaid six-month plan runs to its end and is not refunded.</td></tr><tr><td className={cell}>Loss, theft, cosmetic wear or damage from misuse</td><td className={cell}>Not a fault, so no refund under this policy. Your legal rights are unaffected.</td><td className={cell}>Each subscription follows its own cancellation terms.</td></tr></tbody></table></div>
