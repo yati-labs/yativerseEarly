@@ -59,11 +59,11 @@ function Demo() {
         <p className="ml-auto max-w-[85%] rounded-[1.25rem] rounded-br-md bg-[#21200b] px-4 py-3 text-sm text-[#f7f3f0]">Find 10 heads of operations at logistics companies in Texas.</p>
         <p className="rounded-2xl bg-white p-3.5 text-sm">Found 10. <b>4 Strong</b>, 5 Possible, 1 Weak.</p>
         <div className="rounded-2xl bg-white p-3.5">
-          <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Priya Nair</p><p className="text-xs opacity-75">Head of Ops · Northline Freight</p></div><span className="rounded-full bg-[#ffd900] px-2.5 py-0.5 text-xs font-semibold">Strong</span></div>
+          <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Emily Carter</p><p className="text-xs opacity-75">Head of Ops · Northline Freight</p></div><span className="rounded-full bg-[#ffd900] px-2.5 py-0.5 text-xs font-semibold">Strong</span></div>
         </div>
         <div className="rounded-2xl bg-white p-3.5 text-sm leading-relaxed">
           <p className="text-xs font-semibold opacity-75">Draft email</p>
-          <p className="mt-1">Hi Priya, freight teams the size of Northline often lose hours a day planning dispatch by hand…</p>
+          <p className="mt-1">Hi Emily, freight teams the size of Northline often lose hours a day planning dispatch by hand…</p>
         </div>
         <p className="rounded-full bg-[#21200b] py-2.5 text-center text-sm font-semibold text-[#f7f3f0]">Approve and send</p>
       </div>

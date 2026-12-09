@@ -19,19 +19,19 @@ const SAMPLE_MEETINGS = [
     recorded_at: "2026-10-30T10:00:00Z",
     duration_seconds: 1860,
     summary: {
-      summary: "Iqbal agreed to a four-week pilot covering dispatch and pipeline reporting. Pricing stays at the founder plan during the pilot, and success is measured by hours saved per week.",
+      summary: "James agreed to a four-week pilot covering dispatch and pipeline reporting. Pricing stays at the founder plan during the pilot, and success is measured by hours saved per week.",
       key_points: [
-        { text: "Dispatch coordination takes Iqbal about 10 hours a week.", start_seconds: 95 },
+        { text: "Dispatch coordination takes James about 10 hours a week.", start_seconds: 95 },
         { text: "The ops lead will own the pilot day to day.", start_seconds: 612 },
       ],
       decisions: [{ text: "Run a four-week pilot starting next Monday.", start_seconds: 1420 }],
       action_items: [
         { task: "Send the pilot agreement", owner: "You", due: "Friday", start_seconds: 1495 },
-        { task: "Share last quarter's dispatch numbers", owner: "Iqbal", due: null, start_seconds: 1530 },
+        { task: "Share last quarter's dispatch numbers", owner: "James", due: null, start_seconds: 1530 },
       ],
       open_questions: ["Does the pilot include the second warehouse?"],
       highlights: [{ quote: "If this saves me even five hours a week, it pays for itself.", speaker: "speaker_2", start_seconds: 1012, why: "Clear value threshold for the pilot." }],
-      speakers: [{ label: "speaker_1", name: null, role: "founder" }, { label: "speaker_2", name: "Iqbal", role: "client" }],
+      speakers: [{ label: "speaker_1", name: null, role: "founder" }, { label: "speaker_2", name: "James", role: "client" }],
     },
     transcript: [
       { start: 95, end: 101, speaker: "speaker_2", text: "Honestly, dispatch eats about ten hours of my week." },

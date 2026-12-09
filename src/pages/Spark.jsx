@@ -87,10 +87,10 @@ const STEPS = [
     screen: (
       <Screen title="Contacts" side="10 new">
         <div className="flex flex-wrap gap-1.5"><Chip on>All 10</Chip><Chip>Strong 4</Chip><Chip>Possible 5</Chip><Chip>Weak 1</Chip></div>
-        <Person name="Priya Nair" role="Head of Ops · Northline Freight · 120 people" fit="Strong" why="Why: runs operations at a 120-person freight company in Houston: your industry, size and region, and the dispatch problem you solve." />
-        <Person name="Arjun Mehta" role="VP Operations · Kargo Labs · 60 people" fit="Strong" />
-        <Person name="Sara Iqbal" role="COO · Fleetwise · 340 people" fit="Possible" />
-        <Person name="Dev Rao" role="Founder · ParcelPoint · 8 people" fit="Weak" />
+        <Person name="Emily Carter" role="Head of Ops · Northline Freight · 120 people" fit="Strong" why="Why: runs operations at a 120-person freight company in Houston: your industry, size and region, and the dispatch problem you solve." />
+        <Person name="Michael Reyes" role="VP Operations · Kargo Labs · 60 people" fit="Strong" />
+        <Person name="Sarah Collins" role="COO · Fleetwise · 340 people" fit="Possible" />
+        <Person name="Daniel Brooks" role="Founder · ParcelPoint · 8 people" fit="Weak" />
       </Screen>
     ),
   },
@@ -101,7 +101,7 @@ const STEPS = [
     screen: (
       <Screen title="Inbox" side="Writing drafts · 3 of 4">
         <div className="rounded-2xl bg-[#21200b] p-3.5 text-[#f7f3f0]"><p className="text-sm font-semibold">Drafts ready</p><p className="text-xs opacity-80">4 emails are waiting for your OK.</p></div>
-        {[["Priya Nair", "Fewer late deliveries at Northline", "Ready"], ["Arjun Mehta", "Dispatch planning at Kargo Labs", "Ready"], ["Sara Iqbal", "Writing…", "Writing"]].map(([n, s, st]) => (
+        {[["Emily Carter", "Fewer late deliveries at Northline", "Ready"], ["Michael Reyes", "Dispatch planning at Kargo Labs", "Ready"], ["Sarah Collins", "Writing…", "Writing"]].map(([n, s, st]) => (
           <div key={n} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-3.5">
             <div className="min-w-0"><p className="text-xs opacity-75">To {n}</p><p className="truncate text-sm font-semibold">{s}</p></div>
             <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${st === "Ready" ? "bg-[#ffd900]" : "bg-[#ededf1]"}`}>{st}</span>
@@ -115,13 +115,13 @@ const STEPS = [
     d: "Open a draft, edit anything you like, and tap Approve. It's sent from your own Gmail, so it lands like any email you write. Skip the ones you don't want. Nothing is ever sent without your approval.",
     pts: ["Approve one at a time, from the app or the web.", "Sent from your address; it shows in your Gmail Sent folder."],
     screen: (
-      <Screen title="Draft to Priya" side="1 of 4">
+      <Screen title="Draft to Emily" side="1 of 4">
         <div className="rounded-2xl bg-white p-3.5">
           <p className="text-xs font-semibold opacity-75">Subject</p>
           <div className="mt-2 flex flex-col items-start gap-1.5"><Chip on>Fewer late deliveries at Northline</Chip><Chip>A quicker way to plan dispatch</Chip><Chip>Question about Northline's routes</Chip></div>
         </div>
         <div className="space-y-2 rounded-2xl bg-white p-3.5 text-sm leading-relaxed">
-          <p>Hi Priya,</p>
+          <p>Hi Emily,</p>
           <p>Freight teams the size of Northline often lose hours a day planning dispatch by hand. Northwind plans it in minutes, so drivers leave on time.</p>
           <p>Worth a 15-minute call next week?</p>
         </div>
@@ -133,13 +133,13 @@ const STEPS = [
   {
     t: "Replies come back to you.",
     d: "Spark watches for replies to the emails you sent and shows them in your Inbox, with out-of-office messages kept out of the way. Ask Spark to draft a follow-up, or to prepare you for the call.",
-    pts: ["“Did anyone reply?”", "“Draft a follow-up to people who opened but didn't reply”", "“Prep me for my 3pm with Arjun”"],
+    pts: ["“Did anyone reply?”", "“Draft a follow-up to people who opened but didn't reply”", "“Prep me for my 3pm with Michael”"],
     screen: (
       <Screen title="Inbox" side="Replies">
-        <div className="rounded-2xl bg-white p-3.5"><div className="flex justify-between gap-3"><p className="text-sm font-semibold">Priya Nair replied</p><span className="rounded-full bg-[#ffd900] px-2.5 py-0.5 text-xs font-semibold">New</span></div><p className="mt-1 text-xs opacity-80">"Yes, Tuesday 11am works. Can you send…"</p></div>
-        <Ask>Prep me for my call with Priya.</Ask>
+        <div className="rounded-2xl bg-white p-3.5"><div className="flex justify-between gap-3"><p className="text-sm font-semibold">Emily Carter replied</p><span className="rounded-full bg-[#ffd900] px-2.5 py-0.5 text-xs font-semibold">New</span></div><p className="mt-1 text-xs opacity-80">"Yes, Tuesday 11am works. Can you send…"</p></div>
+        <Ask>Prep me for my call with Emily.</Ask>
         <div className="rounded-2xl bg-white p-3.5 text-sm leading-relaxed">
-          <p className="text-xs font-semibold opacity-75">Tuesday 11:00 · Priya Nair, Northline Freight</p>
+          <p className="text-xs font-semibold opacity-75">Tuesday 11:00 · Emily Carter, Northline Freight</p>
           <p className="mt-2">She asked for pricing for 3 depots. Northline: freight, 120 people, Houston. Your email was about dispatch planning; start from her question about depots.</p>
         </div>
       </Screen>
@@ -202,8 +202,8 @@ export default function SparkPage() {
             <Ask>Find 10 heads of operations at logistics companies in Texas.</Ask>
             <p className="text-xs font-medium opacity-75">Searching · ranking against who you sell to</p>
             <p className="rounded-2xl bg-white p-3.5 text-sm">Found 10. <b>4 Strong</b>, 5 Possible, 1 Weak. The strongest four are below.</p>
-            <Person name="Priya Nair" role="Head of Ops · Northline Freight" fit="Strong" />
-            <Person name="Arjun Mehta" role="VP Operations · Kargo Labs" fit="Strong" />
+            <Person name="Emily Carter" role="Head of Ops · Northline Freight" fit="Strong" />
+            <Person name="Michael Reyes" role="VP Operations · Kargo Labs" fit="Strong" />
             <p className="rounded-2xl bg-white p-3.5 text-sm">Shall I write a first email to the 4 Strong ones?</p>
           </Screen>
           <p className="mt-3 text-center text-xs opacity-75">Screens on this page show sample people and companies.</p>

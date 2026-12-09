@@ -19,10 +19,10 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const SAMPLE_APPROVALS = [
   {
     id: "1",
-    contact_name: "Iqbal Khan",
+    contact_name: "James Mitchell",
     company: "Priority Logistics",
     subject: "CEO and COO at the same time",
-    body: "Hi Iqbal,\n\nMost logistics founders I talk to hit the same wall around 20 people — the CEO job and the COO job stop fitting in one calendar. Hiring for one means the other slips.\n\nWe built yAtI specifically for that moment. It handles the founder OS layer — pipeline health, outreach, deal coaching — so you're not personally running every thread.\n\nWorth a 15-minute call to see if it fits where Priority Logistics is right now?",
+    body: "Hi James,\n\nMost logistics founders I talk to hit the same wall around 20 people — the CEO job and the COO job stop fitting in one calendar. Hiring for one means the other slips.\n\nWe built yAtI specifically for that moment. It handles the founder OS layer — pipeline health, outreach, deal coaching — so you're not personally running every thread.\n\nWorth a 15-minute call to see if it fits where Priority Logistics is right now?",
   },
   {
     id: "2",

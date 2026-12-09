@@ -10,14 +10,14 @@ import { getInboxAssistant, setInboxAssistant, getInboxToday, draftInboxReply } 
 
 const SAMPLE = {
   summary: [
-    "Priya Mehta (Acme Logistics) wants a demo next week and asked about pricing for 20 seats.",
+    "Emily Carter (Acme Logistics) wants a demo next week and asked about pricing for 20 seats.",
     "Rahul Verma needs the signed NDA back by Friday before the pilot can start.",
     "Stripe: a payment failed because the card expired.",
   ],
   counts: { emails: 23, needs_reply: 3, from_contacts: 2, meetings: 2 },
   meetings: [{ title: "Demo with Northwind", start: new Date().toISOString(), attendees: [] }],
   needs_reply: [
-    { id: "s1", thread_id: "s1", from: "Priya Mehta <priya@acme.example>", subject: "Re: Cutting dispatch time at Acme",
+    { id: "s1", thread_id: "s1", from: "Emily Carter <emily@acme.example>", subject: "Re: Cutting dispatch time at Acme",
       why: "Wants a demo next week and pricing for 20 seats.", is_contact: true, urgent: false, received_at: new Date().toISOString() },
     { id: "s2", thread_id: "s2", from: "Rahul Verma <rahul@pilot.example>", subject: "NDA for the pilot",
       why: "Needs the signed NDA back by Friday.", is_contact: false, urgent: true, received_at: new Date().toISOString() },
