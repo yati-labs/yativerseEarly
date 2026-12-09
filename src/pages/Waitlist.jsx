@@ -55,7 +55,7 @@ export default function Waitlist() {
           <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
             <div>
               <label htmlFor="name" className="mb-1.5 block text-sm font-semibold">Your name</label>
-              <input id="name" name="name" type="text" required autoComplete="name" placeholder="Arjun Sharma" value={form.name} onChange={change} className={field} />
+              <input id="name" name="name" type="text" required autoComplete="name" placeholder="Alex Morgan" value={form.name} onChange={change} className={field} />
             </div>
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-semibold">Email address</label>
