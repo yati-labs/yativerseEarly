@@ -82,7 +82,7 @@ function TermsScreen({ version }) {
       </p>
       <label className="mt-4 flex items-start gap-3 text-sm text-white/90">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#d8ad45]" />
-        <span>I am at least 18 and I have read and agree to the Terms and Conditions.</span>
+        <span>I have read and agree to the Terms and Conditions. I understand that only people 18 or older can make purchases or payments.</span>
       </label>
       {error && <p role="alert" className="mt-3 text-sm font-medium text-red-300">{error}</p>}
       <div className="mt-5 flex flex-col gap-2">

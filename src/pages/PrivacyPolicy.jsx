@@ -237,7 +237,7 @@ export default function PrivacyPolicy() {
         <H2 id="children">8. Children</H2>
         <p>
           yAtIverse is not directed to children under 13, and we do not knowingly collect personal information from them. If you
-          believe a child has given us information, contact us and we will delete it.
+          believe a child has given us information, contact us and we will delete it. Credit card transactions and payments are for people 18 or older only; see our Terms.
         </p>
 
         <H2 id="changes">9. Changes to this policy</H2>
