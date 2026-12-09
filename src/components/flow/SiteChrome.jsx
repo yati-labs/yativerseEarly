@@ -21,7 +21,7 @@ const FOOTER = [
 
 const navClass = ({ isActive }) => (isActive ? "opacity-100 underline underline-offset-4" : "opacity-75 hover:opacity-100");
 
-export function SiteHeader() {
+export function SiteHeader({ cta }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-30 px-3 pt-3">
@@ -35,7 +35,7 @@ export function SiteHeader() {
             {NAV.map((n) => <NavLink key={n.h} to={n.h} className={navClass}>{n.l}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1">
-            <Link to="/yati-flow" className={`${btnDark} !px-5 !py-2.5 text-sm`}>Get early access</Link>
+            <Link to={cta?.to || "/yati-flow"} className={`${btnDark} !px-5 !py-2.5 text-sm`}>{cta?.label || "Get early access"}</Link>
             <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Close menu" : "Open menu"}
               className="flex h-11 w-11 items-center justify-center rounded-full md:hidden">
               {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}

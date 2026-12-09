@@ -90,7 +90,7 @@ export default function Checkout() {
         <p>Your payment is not finished and nothing has been charged. Your setup is saved on this device, so you can come back, but we only hold your order for a short time while you pay.</p>
         <p className="mt-2">Need help or have a question first? Email support@yativerse.ai.</p>
       </LeaveGuard>
-      <FlowShell>
+      <FlowShell cta={{ label: "Check out", to: "/checkout" }}>
         <main className="px-4 pb-20 pt-10 md:pt-16">
           <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-[1fr_380px]">
             <section aria-labelledby="pay-title">

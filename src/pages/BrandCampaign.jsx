@@ -6,6 +6,7 @@ import useFlowTheme from "../components/flow/useFlowTheme";
 import WaitlistForm from "../components/WaitlistForm";
 import FlowHeroMedia from "../components/FlowHeroMedia";
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking";
+import { getDevice, usd } from "../lib/catalog";
 
 // Campaign 1: introduce the brand. One goal: join the waitlist (brand + first product, yAtI Flow).
 const PROBLEMS = [
@@ -22,8 +23,9 @@ const SYSTEM = [
 
 const FAQ = [
   ["What is yAtIverse?", "An AI ecosystem for founders: Thread recorders and Spark, an AI sales teammate."],
-  ["What am I joining the waitlist for?", "Early access to yAtIverse, starting with yAtI Flow. We will email waitlist members first when orders for yAtI Flow open."],
-  ["Does it cost anything to join?", "No. Joining is free and carries no obligation. Pricing will be shared when orders open."],
+  ["What is early access?", "A free list that gets you the news first. We will email you the moment you can order Thread One or Thread Max."],
+  ["How much are Thread One and Thread Max?", `At the holiday price, Thread One is ${usd(getDevice("thread-one").committed)} (list ${usd(getDevice("thread-one").standalone)}) and Thread Max is ${usd(getDevice("thread-max").committed)} (list ${usd(getDevice("thread-max").standalone)}), until Jan 30. Shipping in the US is free, and it ships within 2 to 3 business days. Each comes with the Starter plan: free for six months, then $19 a month.`],
+  ["Does it cost anything to join?", "No. Joining is free and carries no obligation."],
   ["Do the AI agents act without me?", "No. Agents draft and suggest. You review and approve before anything is sent."],
   ["Which phones are supported?", "iPhone and Mac first. Tell us your phone when you join and we will let you know about Android."],
 ];
@@ -48,14 +50,14 @@ export default function BrandCampaign() {
 
   return (
     <div className="min-h-screen font-body text-[#21200b]">
-      <SEO title="Start up right" description="yAtIverse brings AI wearables and agents together for founders. Join the waitlist for early access, starting with yAtI Flow." path="/start" />
+      <SEO title="Start up right" description="yAtIverse brings AI wearables and agents together for founders. Get early access to Thread One and Thread Max." path="/start" />
 
       <header className="sticky top-0 z-30 border-b border-[#21200b]/10 bg-[#f7f3f0]/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
           <Link to="/" aria-label="yAtIverse home" className="flex items-center gap-2">
             <img src="/logo.jpeg" alt="yAtIverse" width="48" height="48" className="h-12 w-12 object-contain" />
           </Link>
-          <button onClick={toForm} className="btn-primary !px-5 !py-2">Join the waitlist</button>
+          <button onClick={toForm} className="btn-primary !px-5 !py-2">Get early access</button>
         </div>
       </header>
 
@@ -66,8 +68,8 @@ export default function BrandCampaign() {
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#21200b]/70">
               yAtIverse brings wearables and AI agents together for founders. First up is yAtI Flow, which captures your conversations and drafts the follow-up. You stay in charge.
             </p>
-            <div id="hero-form" className="mt-8"><WaitlistForm tone="light" where="hero" source="brand-campaign" /></div>
-            <p className="mt-4 text-sm text-[#21200b]/65">Free to join. We will email waitlist members first when orders open.</p>
+            <div id="hero-form" className="mt-8"><WaitlistForm tone="light" where="hero" source="brand-campaign" cta="Get early access" /></div>
+            <p className="mt-4 text-sm text-[#21200b]/65">Free to join. We will email you the moment you can order.</p>
           </div>
           <div className="flex justify-center">
             <FlowHeroMedia className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-[#ededf1]" />
@@ -83,7 +85,7 @@ export default function BrandCampaign() {
 
         <section className="mx-auto max-w-6xl px-5 py-20">
           <h2 className="font-display text-3xl font-bold md:text-4xl">One ecosystem, built around the founder</h2>
-          <p className="mt-4 max-w-2xl text-lg text-[#21200b]/65">We are launching in order, starting with yAtI Flow. Joining the waitlist puts you first in line for all of it.</p>
+          <p className="mt-4 max-w-2xl text-lg text-[#21200b]/65">We are launching in order, starting with yAtI Flow. Early access puts you first in line for all of it.</p>
           <div className="mt-10 grid gap-10 sm:grid-cols-2">
             {SYSTEM.map((s) => (
               <div key={s.t}>
@@ -95,7 +97,7 @@ export default function BrandCampaign() {
               </div>
             ))}
           </div>
-          <div className="mt-12 max-w-lg"><WaitlistForm tone="light" where="system" source="brand-campaign" /></div>
+          <div className="mt-12 max-w-lg"><WaitlistForm tone="light" where="system" source="brand-campaign" cta="Get early access" /></div>
         </section>
 
         <section className="border-y border-[#21200b]/10 bg-[#ededf1] py-20">
@@ -124,8 +126,8 @@ export default function BrandCampaign() {
         <section className="border-t border-[#21200b]/10 bg-[#ededf1] py-24 text-center">
           <div className="mx-auto flex max-w-2xl flex-col items-center px-5">
             <h2 className="font-display text-3xl font-bold md:text-5xl">Start up right. Be first in line.</h2>
-            <p className="mb-8 mt-4 text-lg text-[#21200b]/65">Join the waitlist and we will email you when orders open.</p>
-            <WaitlistForm tone="light" where="final" source="brand-campaign" />
+            <p className="mb-8 mt-4 text-lg text-[#21200b]/65">Get early access and we will email you the moment you can order.</p>
+            <WaitlistForm tone="light" where="final" source="brand-campaign" cta="Get early access" />
           </div>
         </section>
       </main>
