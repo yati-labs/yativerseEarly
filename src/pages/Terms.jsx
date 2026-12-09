@@ -21,11 +21,11 @@ export default function Terms() {
         toc={[["who","Who we are and what these terms cover"],["use","Who can use the Service"],["account","Your account"],["device","The Thread device and your order"],["shipping","Shipping and delivery"],["returns","Returns, replacements and warranty"],["plans","Plans, billing and automatic renewal"],["cancel","Cancelling"],["refunds","Refunds"],["spark","Spark Business and usage credits"],["scale","Spark Scale"],["recording","Recording, consent and your content"],["ai","AI output"],["connected","Connected services"],["aup","Acceptable use"],["asis","The Service as provided"],["liability","Limit of liability"],["ending","Ending the agreement"],["changes","Changes"],["law","Governing law and disputes"],["contact","Contact"]]}
       >
         {!FLAGS.policyApproved && (
-          <p className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 p-4 text-sm text-yellow-100">
+          <p className="rounded-2xl bg-[#ffd900]/40 p-4 text-sm font-medium">
             Review draft — not yet effective. These terms are submitted for business and legal review. Governing law and the company mailing address are still to be confirmed. Your existing accepted order terms continue to apply.
           </p>
         )}
-        <p className="text-sm text-white/70">Yati Solutions LLC, doing business as yAtIverse · Version {TERMS_VERSION}</p>
+        <p className="text-sm opacity-70">Yati Solutions LLC, doing business as yAtIverse · Version {TERMS_VERSION}</p>
         <H2 id="who">1. Who we are and what these terms cover</H2>
         <p>These terms are a contract between you and Yati Solutions LLC, doing business as yAtIverse (“yAtIverse”, “we”, “us”). They cover our website at yativerse.ai, your dashboard, the Thread device (Thread One and Thread Max), the Thread plans (Starter, Plus, Pro), Spark, Founder OS and the yAtIverse apps (together, the “Service”).</p>
         <p>By placing an order, creating an account or using the Service you agree to these terms and to our Privacy Policy. If you use the Service for a company, you confirm you can bind that company, and “you” includes it.</p>
@@ -84,7 +84,7 @@ export default function Terms() {
         <H2 id="contact">21. Contact</H2>
         <p>Questions or notices: support@yativerse.ai.</p>
         <p>See also our <Link className="underline" to="/returns">Returns, replacements and refunds policy</Link>, <Link className="underline" to="/privacy-policy">Privacy Policy</Link> and <Link className="underline" to="/cookie-policy">Cookie Policy</Link>.</p>
-        {LEGAL.mailingAddress && <p className="text-sm text-white/70">{LEGAL.mailingAddress}</p>}
+        {LEGAL.mailingAddress && <p className="text-sm opacity-70">{LEGAL.mailingAddress}</p>}
       </LegalLayout>
     </>
   );
