@@ -50,7 +50,7 @@ const STEPS = [
     pts: ["Takes about two minutes, once.", "Change it any time: every search uses the latest version."],
     screen: (
       <Screen title="Who you sell to" side="Saved">
-        {[["Industries", ["Logistics", "Supply chain", "Retail"]], ["Company size", ["11–50", "51–200", "201–500"]], ["Regions", ["India", "United Arab Emirates"]]].map(([h, xs]) => (
+        {[["Industries", ["Logistics", "Supply chain", "Retail"]], ["Company size", ["11–50", "51–200", "201–500"]], ["Regions", ["Texas", "Florida"]]].map(([h, xs]) => (
           <div key={h} className="rounded-2xl bg-white p-3.5">
             <p className="text-xs font-semibold opacity-75">{h}</p>
             <div className="mt-2 flex flex-wrap gap-1.5">{xs.map((x, i) => <Chip key={x} on={i < 2}>{x}</Chip>)}</div>
@@ -64,14 +64,14 @@ const STEPS = [
   {
     t: "Ask in plain words.",
     d: "Say who you want, the way you would to a colleague. Spark turns it into a search, looks people up, and ranks every person against your profile. If nobody fits, it asks how to widen the search instead of guessing.",
-    pts: ["“Find 10 founders of D2C brands in Dubai”", "“Who else at Kargo Labs should I talk to?”", "“Show me my Strong contacts”"],
+    pts: ["“Find 10 founders of D2C brands in Austin”", "“Who else at Kargo Labs should I talk to?”", "“Show me my Strong contacts”"],
     screen: (
       <Screen title="Spark" side="New chat">
-        <Ask>Find 10 heads of operations at logistics companies in India.</Ask>
+        <Ask>Find 10 heads of operations at logistics companies in Texas.</Ask>
         <div className="rounded-2xl bg-white p-3.5 text-sm">
           <p className="text-xs font-semibold opacity-75">What Spark is doing</p>
           <ul className="mt-2 space-y-1.5">
-            {["Read who you sell to", "Searched 11–200 person logistics companies in India", "Looked up the 10 best matches"].map((x) => <li key={x} className="flex gap-2"><Check size={16} className="shrink-0" aria-hidden="true" />{x}</li>)}
+            {["Read who you sell to", "Searched 11–200 person logistics companies in Texas", "Looked up the 10 best matches"].map((x) => <li key={x} className="flex gap-2"><Check size={16} className="shrink-0" aria-hidden="true" />{x}</li>)}
             <li className="flex gap-2 opacity-75"><span className="w-4 shrink-0 text-center" aria-hidden="true">◌</span>Ranking each against your profile…</li>
           </ul>
         </div>
@@ -87,7 +87,7 @@ const STEPS = [
     screen: (
       <Screen title="Contacts" side="10 new">
         <div className="flex flex-wrap gap-1.5"><Chip on>All 10</Chip><Chip>Strong 4</Chip><Chip>Possible 5</Chip><Chip>Weak 1</Chip></div>
-        <Person name="Priya Nair" role="Head of Ops · Northline Freight · 120 people" fit="Strong" why="Why: runs operations at a 120-person freight company in Mumbai: your industry, size and region, and the dispatch problem you solve." />
+        <Person name="Priya Nair" role="Head of Ops · Northline Freight · 120 people" fit="Strong" why="Why: runs operations at a 120-person freight company in Houston: your industry, size and region, and the dispatch problem you solve." />
         <Person name="Arjun Mehta" role="VP Operations · Kargo Labs · 60 people" fit="Strong" />
         <Person name="Sara Iqbal" role="COO · Fleetwise · 340 people" fit="Possible" />
         <Person name="Dev Rao" role="Founder · ParcelPoint · 8 people" fit="Weak" />
@@ -140,7 +140,7 @@ const STEPS = [
         <Ask>Prep me for my call with Priya.</Ask>
         <div className="rounded-2xl bg-white p-3.5 text-sm leading-relaxed">
           <p className="text-xs font-semibold opacity-75">Tuesday 11:00 · Priya Nair, Northline Freight</p>
-          <p className="mt-2">She asked for pricing for 3 depots. Northline: freight, 120 people, Mumbai. Your email was about dispatch planning; start from her question about depots.</p>
+          <p className="mt-2">She asked for pricing for 3 depots. Northline: freight, 120 people, Houston. Your email was about dispatch planning; start from her question about depots.</p>
         </div>
       </Screen>
     ),
@@ -199,7 +199,7 @@ export default function SparkPage() {
         </R>
         <R delay={0.1}>
           <Screen title="Spark" side="Working" tone={C.violet}>
-            <Ask>Find 10 heads of operations at logistics companies in India.</Ask>
+            <Ask>Find 10 heads of operations at logistics companies in Texas.</Ask>
             <p className="text-xs font-medium opacity-75">Searching · ranking against who you sell to</p>
             <p className="rounded-2xl bg-white p-3.5 text-sm">Found 10. <b>4 Strong</b>, 5 Possible, 1 Weak. The strongest four are below.</p>
             <Person name="Priya Nair" role="Head of Ops · Northline Freight" fit="Strong" />

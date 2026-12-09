@@ -14,7 +14,7 @@ const PILLARS = [
 
 const SPARK_STEPS = [
   ["1", "Tell it who you sell to", "Industries, company sizes, regions and the problems you solve."],
-  ["2", "Ask in plain words", "\u201cFind 10 heads of operations at logistics companies in India.\u201d"],
+  ["2", "Ask in plain words", "\u201cFind 10 heads of operations at logistics companies in Texas.\u201d"],
   ["3", "Approve and send", "Spark drafts each email. Nothing goes out from your Gmail until you say yes."],
 ];
 
