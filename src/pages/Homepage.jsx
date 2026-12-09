@@ -60,9 +60,9 @@ export default function Homepage() {
               New: yAtI Flow · Thread One &amp; Thread Max <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </R>
-          <R delay={0.05}><h1 className="dsp t-display mx-auto mt-7 max-w-[12ch] font-bold">Build what matters.</h1></R>
+          <R delay={0.05}><h1 className="dsp t-display mx-auto mt-7 max-w-[12ch] font-bold">Start Up Right</h1></R>
           <R delay={0.1}>
-            <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed opacity-75 md:text-xl">yAtI Flow captures your conversations. Spark, your AI sales teammate, finds customers and drafts the emails you approve.</p>
+            <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed opacity-75 md:text-xl">Build what matters! Turn conversations into prospects</p>
           </R>
           <R delay={0.15}>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
@@ -113,8 +113,8 @@ export default function Homepage() {
         <section className={`${wrapX} pt-16 md:pt-36`}>
           <R className="rounded-[2rem] p-6 md:rounded-[3rem] md:p-16" style={{ background: C.violet }}>
             <p className="text-sm font-semibold">Pillar 02 · Your AI sales teammate · Available now</p>
-            <h2 className="dsp t-1 mt-4 max-w-[14ch] font-bold">Find customers. Write to them. You say yes.</h2>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed opacity-80">Spark finds people who fit your business, writes a first email to each one in your voice, and sends it from your own Gmail. Nothing goes out until you approve it.</p>
+            <h2 className="dsp t-1 mt-4 max-w-[14ch] font-bold">Better Outreach, Real Prospects, Paying Customers</h2>
+            <p className="mt-5 max-w-2xl text-lg leading-relaxed opacity-80"><strong>Find customers. Write to them. You say yes!</strong> Spark takes the communication to the next level with AI models and prepares the first outreach from your Gmail. You approve the drafts before sending.</p>
             <div className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-4">
               {SPARK_STEPS.map(([big, t, d], i) => (
                 <div key={t} className={`rounded-[1.5rem] p-6 md:rounded-[1.75rem] ${i === 2 ? "bg-[#21200b] text-[#f7f3f0]" : "bg-[#f7f3f0]"}`}>
@@ -130,7 +130,7 @@ export default function Homepage() {
 
         {/* Before / after */}
         <section className={`${wrapX} pt-16 md:pt-36`}>
-          <R><p className={eyebrow}>The difference</p><h2 className="dsp t-1 mt-4 font-bold">After yAtIverse.</h2></R>
+          <R><h2 className="dsp t-1 mt-4 font-bold">The yAtIverse difference</h2></R>
           <div className="mt-8 space-y-3 md:mt-12">
             {BEFORE_AFTER.map(([b, a], i) => (
               <R key={b} delay={i * 0.04} className="grid gap-3 md:grid-cols-2 md:gap-4">
@@ -145,7 +145,7 @@ export default function Homepage() {
         <section className={`${wrapX} pt-16 md:pt-36`}>
           <R>
             <p className={eyebrow}>The path</p>
-            <h2 className="dsp t-1 mt-4 max-w-[16ch] font-bold">Start with a conversation. End up running a company.</h2>
+            <h2 className="dsp t-1 mt-4 max-w-[16ch] font-bold">Start with a conversation. Build your own company.</h2>
             <p className="mt-4 max-w-xl text-lg opacity-75">Every product you add compounds the one before it.</p>
           </R>
           <ol className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-4 lg:grid-cols-4">
