@@ -11,10 +11,10 @@ import { getEntitlements } from "../../lib/api";
 import { listContacts, generateDraft } from "../../lib/foundersApi";
 
 const SAMPLE_CONTACTS = [
-  { id: "1", name: "Iqbal Khan",     title: "CEO / COO",      company: "Priority Logistics", score: "High",   email: "iqbal@prioritylogistics.com", industry: "Logistics", company_size: "51-200", location: "Dubai, UAE", linkedin_url: "https://linkedin.com", score_reasons: ["VP+ seniority", "Logistics industry match"] },
-  { id: "2", name: "Sarah Chen",     title: "VP Operations",  company: "FleetTrack Pro",     score: "High",   email: "sarah@fleettrack.io",         industry: "SaaS",      company_size: "11-50",  location: "Singapore",  linkedin_url: "https://linkedin.com", score_reasons: ["VP+ seniority", "Tech-forward company"] },
-  { id: "3", name: "Marcus Johnson", title: "Head of Growth", company: "ShipEasy",           score: "Medium", email: "marcus@shipeasy.com",         industry: "Logistics", company_size: "11-50",  location: "London, UK", linkedin_url: null,                   score_reasons: ["Mid seniority", "Industry match"] },
-  { id: "4", name: "Priya Sharma",   title: "CTO",            company: "LogiSync",           score: "Medium", email: "priya@logisync.co",           industry: "Supply Chain", company_size: "51-200", location: "Bangalore", linkedin_url: "https://linkedin.com", score_reasons: ["C-suite", "Missing email"] },
+  { id: "1", name: "Iqbal Khan",     title: "CEO / COO",      company: "Priority Logistics", score: "High",   email: "iqbal@prioritylogistics.com", industry: "Logistics", company_size: "51-200", location: "Houston, TX", linkedin_url: "https://linkedin.com", score_reasons: ["VP+ seniority", "Logistics industry match"] },
+  { id: "2", name: "Sarah Chen",     title: "VP Operations",  company: "FleetTrack Pro",     score: "High",   email: "sarah@fleettrack.io",         industry: "SaaS",      company_size: "11-50",  location: "Chicago, IL",  linkedin_url: "https://linkedin.com", score_reasons: ["VP+ seniority", "Tech-forward company"] },
+  { id: "3", name: "Marcus Johnson", title: "Head of Growth", company: "ShipEasy",           score: "Medium", email: "marcus@shipeasy.com",         industry: "Logistics", company_size: "11-50",  location: "Atlanta, GA", linkedin_url: null,                   score_reasons: ["Mid seniority", "Industry match"] },
+  { id: "4", name: "Priya Sharma",   title: "CTO",            company: "LogiSync",           score: "Medium", email: "priya@logisync.co",           industry: "Supply Chain", company_size: "51-200", location: "Denver, CO", linkedin_url: "https://linkedin.com", score_reasons: ["C-suite", "Missing email"] },
   { id: "5", name: "Tom Bradley",    title: "Founder",        company: "FreightFlow",        score: "Low",    email: "tom@freightflow.io",          industry: "Logistics", company_size: "1-10",   location: "Austin, TX", linkedin_url: null,                   score_reasons: ["Company too small"] },
 ];
 
