@@ -6,10 +6,10 @@ import WaitlistForm from "../components/WaitlistForm"
 import useFlowTheme from "../components/flow/useFlowTheme"
 import { SiteFooter } from "../components/flow/SiteChrome"
 import { C, FLOW_CSS, btnDark, btnLine, eyebrow, wrapX } from "../components/flow/style"
-import { LAUNCH_LABEL, usd } from "../lib/catalog"
+import { POLICY, usd } from "../lib/catalog"
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking"
 import { ctaMode, startCheckout } from "../lib/orderFlow"
-import { BENEFITS, FAQ, PRODUCTS, STEPS, planRows, priceFor } from "../lib/threadPages"
+import { BENEFITS, FAQ, PRODUCTS, PROMO_END_LABEL, STEPS, planRows, priceFor } from "../lib/threadPages"
 
 // One sales page per device (/thread-one, /thread-max). Built for paid and organic traffic:
 // the price and the buy button sit in the first screen, and a bar keeps the button in reach on a phone.
@@ -46,7 +46,7 @@ export default function ThreadProduct({ productId }) {
       document.getElementById("notify")?.scrollIntoView({ behavior: "smooth", block: "center" })
     }
   }
-  const label = mode === "checkout" ? `Order ${p.short} · ${usd(now)}` : "Get notified when orders open"
+  const label = mode === "checkout" ? `Order ${p.short} · ${usd(now)}` : "Get early access"
   const faq = FAQ(p)
 
   const ld = {
@@ -67,7 +67,7 @@ export default function ThreadProduct({ productId }) {
             <a href="#plans" className="opacity-70 hover:opacity-100">Plans</a>
             <a href="#faq" className="opacity-70 hover:opacity-100">FAQ</a>
           </nav>
-          <button type="button" onClick={() => buy("header")} className={`${btnDark} !px-5 !py-2.5 text-sm`}>{mode === "checkout" ? `Order · ${usd(now)}` : "Notify me"}</button>
+          <button type="button" onClick={() => buy("header")} className={`${btnDark} !px-5 !py-2.5 text-sm`}>{mode === "checkout" ? `Order · ${usd(now)}` : "Get early access"}</button>
         </div>
       </header>
 
@@ -81,7 +81,7 @@ export default function ThreadProduct({ productId }) {
             <div className="mt-6 flex items-baseline gap-3">
               <span className="dsp text-5xl font-bold">{usd(now)}</span>
               <span className="text-lg line-through opacity-50">{usd(was)}</span>
-              <span className="rounded-full bg-[#ffd900] px-3 py-1 text-xs font-bold text-[#21200b]">Holiday price</span>
+              <span className="rounded-full bg-[#ffd900] px-3 py-1 text-xs font-bold text-[#21200b]">Holiday price until {PROMO_END_LABEL}</span>
             </div>
             <p className="mt-2 max-w-md text-sm opacity-80">Includes the Starter plan, free for six months, then {usd(19)} a month. Free US shipping. Cancel any time.</p>
 
@@ -89,9 +89,9 @@ export default function ThreadProduct({ productId }) {
               <button type="button" onClick={() => buy("hero")} className={`${btnDark} w-full sm:w-auto`}>{label} <ArrowRight size={18} aria-hidden="true" /></button>
               <Link to={`/order?device=${p.id}`} onClick={() => track("product_plans_click", { device: p.id })} className={`${btnLine} w-full sm:w-auto`}>Compare plans</Link>
             </div>
-            {mode === "notify" && <p className="mt-3 text-sm font-semibold">Orders open {LAUNCH_LABEL}. We will email you the moment you can order.</p>}
+            {mode === "notify" && <p className="mt-3 text-sm font-semibold">Join early access. We will email you the moment you can order, at the holiday price.</p>}
             <ul className="mt-6 grid gap-2 text-sm sm:grid-cols-2">
-              {["Free shipping in the US", "12-month limited warranty", "Faulty device refunded or replaced", "You control your recordings"].map((t) => (
+              {["Free shipping in the US", POLICY.deliveryEstimate.replace(/\.$/, ""), "12-month limited warranty", "Faulty device refunded or replaced"].map((t) => (
                 <li key={t} className="flex items-center gap-2"><Check size={16} className="shrink-0 text-[#21200b]" aria-hidden="true" />{t}</li>
               ))}
             </ul>
@@ -179,12 +179,12 @@ export default function ThreadProduct({ productId }) {
 
         <section id="notify" className={`${wrapX} py-16 md:py-24`}>
           <div className="rounded-[32px] bg-[#21200b] p-8 text-[#f7f3f0] md:p-14">
-            <h2 className="dsp text-3xl font-bold md:text-4xl">{mode === "checkout" ? `Get ${p.short} for ${usd(now)}` : `${p.short} is coming ${LAUNCH_LABEL}`}</h2>
+            <h2 className="dsp text-3xl font-bold md:text-4xl">{mode === "checkout" ? `Get ${p.short} for ${usd(now)}` : `Get early access to ${p.short}`}</h2>
             <p className="mt-3 max-w-xl opacity-80">{mode === "checkout" ? "Holiday price, free US shipping, and six months of Starter included." : "Leave your email and we will tell you the moment you can order, at the holiday price of " + usd(now) + "."}</p>
             <div className="mt-6 max-w-lg">
               {mode === "checkout"
                 ? <button type="button" onClick={() => buy("footer")} className="inline-flex items-center justify-center gap-2 rounded-full bg-[#ffd900] px-7 py-3.5 font-semibold text-[#21200b]">{label} <ArrowRight size={18} aria-hidden="true" /></button>
-                : <WaitlistForm where={`${p.id}-page`} source={`${p.id}-page`} model={p.short} askLocation={false} cta="Notify me" tone="dark" successText="Done. We will email you the moment orders open." />}
+                : <WaitlistForm where={`${p.id}-page`} source={`${p.id}-page`} model={p.short} askLocation={false} cta="Get early access" tone="dark" successText="Done. We will email you the moment orders open." />}
             </div>
             <p className="mt-6 text-xs opacity-70">Only record people with their permission. Tax is calculated at checkout. US shipping only.</p>
           </div>
@@ -194,7 +194,7 @@ export default function ThreadProduct({ productId }) {
 
       {showBar && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#21200b]/10 bg-[#f7f3f0]/95 px-4 py-3 backdrop-blur md:hidden" role="region" aria-label="Order">
-          <button type="button" onClick={() => buy("sticky")} className={`${btnDark} w-full`}>{mode === "checkout" ? `Order ${p.short} · ${usd(now)}` : "Notify me when orders open"}</button>
+          <button type="button" onClick={() => buy("sticky")} className={`${btnDark} w-full`}>{mode === "checkout" ? `Order ${p.short} · ${usd(now)}` : "Get early access"}</button>
         </div>
       )}
     </div>

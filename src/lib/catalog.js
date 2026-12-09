@@ -19,12 +19,13 @@ export const FLAGS = {
 }
 
 export const LAUNCH_LABEL = 'Dec 25'
+export const PROMO_END_LABEL = 'Jan 30' // holiday price ends here; confirmed by Aseem 2026-12-07 (can be extended)
 
 // Optional policy text. Shown only when set, so nothing is invented. Fill before orders open.
 export const POLICY = {
   returns: '',          // device returns and defects
   warranty: '',
-  deliveryEstimate: '', // e.g. "Ships within X business days"
+  deliveryEstimate: 'Ships within 2-3 business days.', // confirmed by Aseem 2026-12-07
   cancellation: '',     // Capture commitment cancellation / early termination / renewal
   basicLimitNote: '',   // fair-use limit on device-only transcription (open item)
 }

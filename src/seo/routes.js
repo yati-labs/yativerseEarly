@@ -6,6 +6,10 @@ export const DEFAULT_IMAGE = `${SITE}/og-image.png`;
 export const fullTitle = (t) => (t.includes("yAtIverse") ? t : `${t} — yAtIverse`);
 
 export const ROUTE_SEO = {
+  "/spark-y": {
+    title: "Spark-Y: your AI sales teammate | yAtIverse",
+    description: "Spark-Y finds people who fit your business, writes a first email to each in your voice and sends it from your own Gmail once you approve.",
+  },
   "/thread-one": {
     title: "Thread One: the slim AI conversation recorder | yAtIverse",
     description: "Thread One records, transcribes and summarizes your conversations, then lists the next steps. Slim card, 54 g. Free US shipping.",
