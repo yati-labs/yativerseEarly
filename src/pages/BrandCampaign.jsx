@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import SEO from "../components/SEO";
+import useFlowTheme from "../components/flow/useFlowTheme";
 import WaitlistForm from "../components/WaitlistForm";
 import FlowHeroMedia from "../components/FlowHeroMedia";
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking";
@@ -28,6 +29,7 @@ const FAQ = [
 ];
 
 export default function BrandCampaign() {
+  useFlowTheme();
   useEffect(() => {
     captureAttribution();
     initMetaPixel();
@@ -45,10 +47,10 @@ export default function BrandCampaign() {
   }
 
   return (
-    <div className="min-h-screen bg-brand-bg font-body text-white">
+    <div className="min-h-screen font-body text-[#21200b]">
       <SEO title="Start up right" description="yAtIverse brings AI wearables and agents together for founders. Join the waitlist for early access, starting with yAtI Flow." path="/start" />
 
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-brand-bg/90 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-[#21200b]/10 bg-[#f7f3f0]/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5">
           <Link to="/" aria-label="yAtIverse home" className="flex items-center gap-2">
             <img src="/logo.jpeg" alt="yAtIverse" width="48" height="48" className="h-12 w-12 object-contain" />
@@ -61,45 +63,45 @@ export default function BrandCampaign() {
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-12 md:grid-cols-[1.15fr_0.85fr] md:pt-20">
           <div>
             <h1 className="font-body text-4xl font-semibold leading-[1.1] tracking-tight md:text-6xl">AI that lives in your day, not in another tab.</h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#21200b]/70">
               yAtIverse brings wearables and AI agents together for founders. First up is yAtI Flow, which captures your conversations and drafts the follow-up. You stay in charge.
             </p>
-            <div id="hero-form" className="mt-8"><WaitlistForm where="hero" source="brand-campaign" /></div>
-            <p className="mt-4 text-sm text-white/65">Free to join. We will email waitlist members first when orders open.</p>
+            <div id="hero-form" className="mt-8"><WaitlistForm tone="light" where="hero" source="brand-campaign" /></div>
+            <p className="mt-4 text-sm text-[#21200b]/65">Free to join. We will email waitlist members first when orders open.</p>
           </div>
           <div className="flex justify-center">
-            <FlowHeroMedia className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-brand-bg2" />
+            <FlowHeroMedia className="aspect-square w-full max-w-md overflow-hidden rounded-3xl bg-[#ededf1]" />
           </div>
         </section>
 
-        <section className="border-y border-white/[0.06] bg-brand-bg2 py-20">
+        <section className="border-y border-[#21200b]/10 bg-[#ededf1] py-20">
           <div className="mx-auto max-w-3xl px-5">
             <h2 className="font-display text-3xl font-bold md:text-4xl">Founders do everything. Something always slips.</h2>
-            <ul className="mt-8 space-y-4 text-lg text-white/70">{PROBLEMS.map((p) => <li key={p}>{p}</li>)}</ul>
+            <ul className="mt-8 space-y-4 text-lg text-[#21200b]/70">{PROBLEMS.map((p) => <li key={p}>{p}</li>)}</ul>
           </div>
         </section>
 
         <section className="mx-auto max-w-6xl px-5 py-20">
           <h2 className="font-display text-3xl font-bold md:text-4xl">One ecosystem, built around the founder</h2>
-          <p className="mt-4 max-w-2xl text-lg text-white/65">We are launching in order, starting with yAtI Flow. Joining the waitlist puts you first in line for all of it.</p>
+          <p className="mt-4 max-w-2xl text-lg text-[#21200b]/65">We are launching in order, starting with yAtI Flow. Joining the waitlist puts you first in line for all of it.</p>
           <div className="mt-10 grid gap-10 sm:grid-cols-2">
             {SYSTEM.map((s) => (
               <div key={s.t}>
                 <div className="flex items-baseline gap-3">
                   <h3 className="font-display text-xl font-bold">{s.t}</h3>
-                  <span className="text-sm text-brand-gold">{s.tag}</span>
+                  <span className="text-sm font-semibold">{s.tag}</span>
                 </div>
-                <p className="mt-2 leading-relaxed text-white/65">{s.d}</p>
+                <p className="mt-2 leading-relaxed text-[#21200b]/65">{s.d}</p>
               </div>
             ))}
           </div>
-          <div className="mt-12 max-w-lg"><WaitlistForm where="system" source="brand-campaign" /></div>
+          <div className="mt-12 max-w-lg"><WaitlistForm tone="light" where="system" source="brand-campaign" /></div>
         </section>
 
-        <section className="border-y border-white/[0.06] bg-brand-bg2 py-20">
+        <section className="border-y border-[#21200b]/10 bg-[#ededf1] py-20">
           <div className="mx-auto max-w-3xl px-5">
             <h2 className="font-display text-3xl font-bold md:text-4xl">AI that drafts. You decide.</h2>
-            <p className="mt-5 text-lg leading-relaxed text-white/70">
+            <p className="mt-5 text-lg leading-relaxed text-[#21200b]/70">
               Every yAtIverse agent works the same way: it prepares the work and waits for your approval. Nothing is sent to a customer without you reading it first.
             </p>
           </div>
@@ -107,34 +109,34 @@ export default function BrandCampaign() {
 
         <section className="mx-auto max-w-3xl px-5 py-20">
           <h2 className="font-display text-3xl font-bold md:text-4xl">Questions, answered</h2>
-          <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
+          <div className="mt-8 divide-y divide-[#21200b]/10 border-y border-[#21200b]/10">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group py-4" onToggle={(e) => e.currentTarget.open && track("faq_open", { question: q })}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-semibold">
                   {q}<ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
                 </summary>
-                <p className="mt-3 leading-relaxed text-white/65">{a}</p>
+                <p className="mt-3 leading-relaxed text-[#21200b]/65">{a}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <section className="border-t border-white/[0.06] bg-brand-bg2 py-24 text-center">
+        <section className="border-t border-[#21200b]/10 bg-[#ededf1] py-24 text-center">
           <div className="mx-auto flex max-w-2xl flex-col items-center px-5">
             <h2 className="font-display text-3xl font-bold md:text-5xl">Start up right. Be first in line.</h2>
-            <p className="mb-8 mt-4 text-lg text-white/65">Join the waitlist and we will email you when orders open.</p>
-            <WaitlistForm where="final" source="brand-campaign" />
+            <p className="mb-8 mt-4 text-lg text-[#21200b]/65">Join the waitlist and we will email you when orders open.</p>
+            <WaitlistForm tone="light" where="final" source="brand-campaign" />
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-white/[0.06] py-8">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-sm text-white/65">
+      <footer className="border-t border-[#21200b]/10 py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 text-sm text-[#21200b]/65">
           <span>© {new Date().getFullYear()} yAtIverse</span>
           <nav aria-label="Legal" className="flex gap-5">
-            <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
-            <Link to="/cookie-policy" className="hover:text-white">Cookie Policy</Link>
-            <a href="mailto:support@yativerse.ai" className="hover:text-white">support@yativerse.ai</a>
+            <Link to="/privacy-policy" className="hover:text-[#21200b]">Privacy Policy</Link>
+            <Link to="/cookie-policy" className="hover:text-[#21200b]">Cookie Policy</Link>
+            <a href="mailto:support@yativerse.ai" className="hover:text-[#21200b]">support@yativerse.ai</a>
           </nav>
         </div>
       </footer>
