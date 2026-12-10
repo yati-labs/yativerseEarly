@@ -4,7 +4,6 @@ import { ArrowRight, Check } from "lucide-react";
 import { FlowPage } from "../components/flow/SiteChrome";
 import WaitlistForm from "../components/WaitlistForm";
 import { C, R, btnDark, btnLine, eyebrow, wrapX } from "../components/flow/style";
-import { SPARK, usd } from "../lib/catalog";
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking";
 import { ctaMode, startCheckout } from "../lib/orderFlow";
 import EarlyAccessModal from "../components/EarlyAccessModal";
@@ -13,7 +12,6 @@ import EarlyAccessModal from "../components/EarlyAccessModal";
 // Write the product name as "Spark-Y" on this page. Price comes from catalog.js so it matches checkout.
 // Screens show sample people and companies, not real ones. No customer quotes or results until we have real ones.
 const NAME = "Spark-Y";
-const PRICE = SPARK[0].price;
 // While true the page only collects early-access emails, even if checkout is switched on. Set false to sell Spark-Y here.
 const EARLY_ACCESS_ONLY = true;
 const DISMISS_KEY = "yati_spark_popup_dismissed";
@@ -50,7 +48,7 @@ const FAQ = [
   ["Will Spark-Y ever send an email on its own?", "No. Spark-Y writes drafts. Every email waits for your approval and goes out from your own Gmail."],
   ["Where do the contacts come from?", "From a licensed business-contact database, searched by role, company and region."],
   ["Do I need a Thread device?", "No. Spark-Y works on its own. With a Thread, Spark-Y can also draft follow-ups from your recorded meetings."],
-  ["How much is it?", `${usd(PRICE)} per user per month, before tax. Teams of 6 or more can ask us for a tailored Spark Scale quote.`],
+  ["How much is it?", "We will share pricing with early-access members before launch."],
   ["Can I cancel?", "Yes. See the Terms for how cancellation and billing work."],
   ["Who is it for?", "Founders and small sales teams who sell to businesses and want help with prospecting and first outreach."],
 ];
@@ -83,7 +81,7 @@ export default function SparkY() {
   const [showBar, setShowBar] = useState(false);
   const hero = useRef(null);
 
-  useEffect(() => { captureAttribution(); initMetaPixel(); track("spark_view", { value: PRICE, currency: "USD", content_name: NAME }); }, []);
+  useEffect(() => { captureAttribution(); initMetaPixel(); track("spark_view", { content_name: NAME }); }, []);
   useEffect(() => {
     if (!hero.current) return;
     const io = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && window.scrollY > 200));
@@ -92,7 +90,7 @@ export default function SparkY() {
   }, []);
 
   function go(where) {
-    track("spark_cta_click", { location: where, mode, value: PRICE, currency: "USD" });
+    track("spark_cta_click", { location: where, mode });
     if (mode === "checkout") startCheckout({ deviceId: null, commitment: "none", captureId: null, sparkId: "spark-business", sparkUsers: 1 }, navigate);
     else setModal(where);
   }
@@ -125,7 +123,7 @@ export default function SparkY() {
     if (modal === "popup") { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* ignore */ } track("spark_popup_dismiss"); }
     setModal(null);
   }
-  const label = mode === "checkout" ? `Start ${NAME} · ${usd(PRICE)}/mo` : `Get early access to ${NAME}`;
+  const label = mode === "checkout" ? `Start ${NAME}` : `Get early access to ${NAME}`;
 
   return (
     <FlowPage path="/spark-y">
@@ -134,7 +132,6 @@ export default function SparkY() {
           <p className={eyebrow}>{NAME} · Your AI sales teammate</p>
           <h1 className="dsp t-hero mt-5 font-bold">Find customers. Write to them. You say yes.</h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed opacity-80 md:text-xl">{NAME} finds people who fit your business, writes a first email to each one in your voice and sends it from your own Gmail. Nothing goes out until you approve it.</p>
-          <p className="mt-6"><span className="dsp text-4xl font-bold">{usd(PRICE)}</span> <span className="opacity-75">per user per month, before tax</span></p>
           {mode === "notify" ? (
             <div className="mt-6">
               <WaitlistForm where="spark-y-hero" source="spark-y-hero" model="Spark-Y" askLocation={false} cta="Get early access" tone="light" successText="Done. We will email you as soon as you can start." />
@@ -181,7 +178,6 @@ export default function SparkY() {
         <R className="grid gap-8 rounded-[2rem] p-6 md:grid-cols-2 md:gap-12 md:rounded-[3rem] md:p-14" style={{ background: C.violet }}>
           <div>
             <h2 className="dsp t-1 font-bold">What you get with {NAME}</h2>
-            <p className="mt-5"><span className="dsp text-5xl font-bold">{usd(PRICE)}</span> <span className="opacity-75">/mo per user</span></p>
             <button type="button" onClick={() => go("pricing")} className={`${btnDark} mt-6`}>{label} <ArrowRight size={16} aria-hidden="true" /></button>
           </div>
           <ul className="space-y-3">
