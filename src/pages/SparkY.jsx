@@ -7,12 +7,16 @@ import { C, R, btnDark, btnLine, eyebrow, wrapX } from "../components/flow/style
 import { SPARK, usd } from "../lib/catalog";
 import { captureAttribution, initMetaPixel, track } from "../lib/tracking";
 import { ctaMode, startCheckout } from "../lib/orderFlow";
+import EarlyAccessModal from "../components/EarlyAccessModal";
 
 // Spark-Y launch landing page (/spark-y), for ads and launch emails. One goal: get a person to start Spark-Y.
 // Write the product name as "Spark-Y" on this page. Price comes from catalog.js so it matches checkout.
 // Screens show sample people and companies, not real ones. No customer quotes or results until we have real ones.
 const NAME = "Spark-Y";
 const PRICE = SPARK[0].price;
+// While true the page only collects early-access emails, even if checkout is switched on. Set false to sell Spark-Y here.
+const EARLY_ACCESS_ONLY = true;
+const DISMISS_KEY = "yati_spark_popup_dismissed";
 
 const PROBLEM = [
   ["Finding the right people takes hours", "You search, check, copy, paste. Then you do it again tomorrow."],
@@ -74,7 +78,8 @@ function Demo() {
 
 export default function SparkY() {
   const navigate = useNavigate();
-  const mode = ctaMode(false);
+  const mode = EARLY_ACCESS_ONLY ? "notify" : ctaMode(false);
+  const [modal, setModal] = useState(null); // where the dialog was opened from, or null
   const [showBar, setShowBar] = useState(false);
   const hero = useRef(null);
 
@@ -89,7 +94,36 @@ export default function SparkY() {
   function go(where) {
     track("spark_cta_click", { location: where, mode, value: PRICE, currency: "USD" });
     if (mode === "checkout") startCheckout({ deviceId: null, commitment: "none", captureId: null, sparkId: "spark-business", sparkUsers: 1 }, navigate);
-    else document.getElementById("start")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    else setModal(where);
+  }
+
+  // Desktop only: one pop-up per visit, never for someone who already joined or closed it in the last 7 days.
+  useEffect(() => {
+    if (mode !== "notify" || window.matchMedia("(max-width: 767px)").matches) return;
+    let done = false;
+    const allowed = () => {
+      try {
+        if (localStorage.getItem("yati_wl_joined") || sessionStorage.getItem("yati_spark_popup_shown")) return false;
+        const d = Number(localStorage.getItem(DISMISS_KEY) || 0);
+        return !d || Date.now() - d > 7 * 864e5;
+      } catch { return true; }
+    };
+    const show = (why) => {
+      if (done || !allowed()) return;
+      done = true;
+      try { sessionStorage.setItem("yati_spark_popup_shown", "1"); } catch { /* ignore */ }
+      track("spark_popup_view", { trigger: why });
+      setModal("popup");
+    };
+    const t0 = Date.now();
+    const onOut = (e) => { if (!e.relatedTarget && e.clientY <= 0 && Date.now() - t0 > 8000) show("exit_intent"); };
+    const timer = setTimeout(() => show("timer"), 40000);
+    document.addEventListener("mouseout", onOut);
+    return () => { clearTimeout(timer); document.removeEventListener("mouseout", onOut); };
+  }, [mode]);
+  function closeModal() {
+    if (modal === "popup") { try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* ignore */ } track("spark_popup_dismiss"); }
+    setModal(null);
   }
   const label = mode === "checkout" ? `Start ${NAME} · ${usd(PRICE)}/mo` : `Get early access to ${NAME}`;
 
@@ -101,10 +135,17 @@ export default function SparkY() {
           <h1 className="dsp t-hero mt-5 font-bold">Find customers. Write to them. You say yes.</h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed opacity-80 md:text-xl">{NAME} finds people who fit your business, writes a first email to each one in your voice and sends it from your own Gmail. Nothing goes out until you approve it.</p>
           <p className="mt-6"><span className="dsp text-4xl font-bold">{usd(PRICE)}</span> <span className="opacity-75">per user per month, before tax</span></p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <button type="button" onClick={() => go("hero")} className={btnDark}>{label} <ArrowRight size={16} aria-hidden="true" /></button>
-            <a href="#how" className={btnLine}>See how it works</a>
-          </div>
+          {mode === "notify" ? (
+            <div className="mt-6">
+              <WaitlistForm where="spark-y-hero" source="spark-y-hero" model="Spark-Y" askLocation={false} cta="Get early access" tone="light" successText="Done. We will email you as soon as you can start." />
+              <p className="mt-3 text-sm opacity-75">Free to join. No card needed. <a href="#how" className="font-semibold underline underline-offset-2">See how it works</a></p>
+            </div>
+          ) : (
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={() => go("hero")} className={btnDark}>{label} <ArrowRight size={16} aria-hidden="true" /></button>
+              <a href="#how" className={btnLine}>See how it works</a>
+            </div>
+          )}
           <ul className="mt-6 space-y-2 text-sm">
             {["You approve every email", "Sends from your own Gmail", "Delete your data any time"].map((t) => <li key={t} className="flex items-center gap-2"><Check size={16} aria-hidden="true" />{t}</li>)}
           </ul>
@@ -186,6 +227,8 @@ export default function SparkY() {
           <p className="mt-6 text-xs opacity-70">Prices in USD before tax. {NAME} sends email only after you approve it.</p>
         </R>
       </section>
+
+      <EarlyAccessModal open={!!modal} where={modal || "sheet"} name={NAME} onClose={closeModal} onJoined={() => setShowBar(false)} />
 
       {showBar && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#21200b]/10 bg-[#f7f3f0]/95 px-4 py-3 backdrop-blur md:hidden" role="region" aria-label="Start">
