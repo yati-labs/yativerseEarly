@@ -4,7 +4,7 @@ import { ArrowRight, ChevronDown } from "lucide-react";
 import { FlowPage } from "../components/flow/SiteChrome";
 import { C, R, eyebrow, wrapX } from "../components/flow/style";
 import { joinWaitlist } from "../lib/api";
-import { getAttribution } from "../lib/tracking";
+import { signupAttribution } from "../lib/tracking";
 
 // Waitlist (/waitlist) in the yAtI Flow look. The form sends the same payload as before (source: "waitlist-page").
 const PERKS = [
@@ -36,7 +36,7 @@ export default function Waitlist() {
   function submit(e) {
     e.preventDefault();
     setStatus("loading");
-    joinWaitlist({ ...form, source: "waitlist-page", landing: window.location.pathname, ...getAttribution() })
+    joinWaitlist({ ...form, source: "waitlist-page", ...signupAttribution() })
       .then(() => { setStatus("success"); setForm({ name: "", email: "", role: "" }); })
       .catch(() => setStatus("error"));
   }
