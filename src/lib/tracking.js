@@ -17,6 +17,13 @@ export function getAttribution() {
   try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; }
 }
 
+// Fields for a signup: the saved UTMs/click ids, the page the form is on (landing), and the page an ad link
+// first opened (ad_landing). The saved attribution also has a "landing", so it must not overwrite the current page.
+export function signupAttribution() {
+  const { landing, ...a } = getAttribution();
+  return { ...a, ...(landing ? { ad_landing: landing } : {}), landing: window.location.pathname };
+}
+
 // Adds saved UTMs/click ids to an internal URL so they survive into signup.
 export function withAttribution(path) {
   const { landing, ...a } = getAttribution();

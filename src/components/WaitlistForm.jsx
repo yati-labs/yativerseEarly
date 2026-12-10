@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getAttribution, track } from "../lib/tracking";
+import { signupAttribution, track } from "../lib/tracking";
 import { joinWaitlist } from "../lib/api";
 import { US_STATES } from "../lib/usStates";
 
@@ -27,7 +27,7 @@ export default function WaitlistForm({ where, source, askPhone = false, model, o
     try {
       await joinWaitlist({
         email, phone, model, ...(askLocation ? { state: usState, zip: zip.trim() } : {}), marketing_consent: consent, company: honeypot, source,
-        form_location: where, landing: window.location.pathname, ...getAttribution(),
+        form_location: where, ...signupAttribution(),
       });
       setStatus("success");
       try { localStorage.setItem("yati_wl_joined", "1"); } catch { /* ignore */ }

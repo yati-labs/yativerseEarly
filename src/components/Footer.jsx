@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { fadeUp } from "../lib/motion";
 import { joinWaitlist } from "../lib/api";
-import { getAttribution, track } from "../lib/tracking";
+import { signupAttribution, track } from "../lib/tracking";
 
 const COLS = [
   {
@@ -89,7 +89,7 @@ export default function Footer() {
                     joinWaitlist({
                       email, source: "footer-subscribe", form_location: "footer",
                       marketing_consent: true, company: "",
-                      landing: window.location.pathname, ...getAttribution(),
+                      ...signupAttribution(),
                     })
                       .then(() => { setStatus("success"); setEmail(""); track("subscribe", { location: "footer" }); })
                       .catch(() => setStatus("error"));
