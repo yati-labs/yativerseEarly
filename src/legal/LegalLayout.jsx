@@ -21,7 +21,7 @@ export function A({ href, children }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2 break-words">{children}</a>;
 }
 
-export default function LegalLayout({ title, intro, toc = [], children }) {
+export default function LegalLayout({ title, intro, toc = [], updated, children }) {
   useFlowFonts();
   return (
     <div className="yf min-h-screen antialiased">
@@ -30,7 +30,7 @@ export default function LegalLayout({ title, intro, toc = [], children }) {
       <main className={`${wrapX} pb-8 pt-10 md:pt-16`}>
         <div className="mx-auto max-w-3xl">
           <h1 className="dsp text-4xl font-bold sm:text-5xl">{title}</h1>
-          <p className="mt-4 text-sm opacity-70">Last updated: {LEGAL.effectiveDate}</p>
+          <p className="mt-4 text-sm opacity-70">Last updated: {updated || LEGAL.effectiveDate}</p>
           <p className="mt-6 text-base leading-7 opacity-90">{intro}</p>
 
           {toc.length > 0 && (

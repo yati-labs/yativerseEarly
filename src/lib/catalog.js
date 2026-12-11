@@ -37,8 +37,8 @@ export const SHIPPING_STANDARD = 7.45
 export const FOUNDER_OS_VALUE = 60 // estimated $/month benefit value, never a former selling price
 
 export const DEVICES = [
-  { id: 'thread-one', name: 'Thread One', form: 'Slim aluminum card', blurb: 'Slides in with your cards and notes. Always with you, never in the way.', image: '/flow/thread-one.jpg', w: 225, h: 495, standalone: 149, committed: 119 },
-  { id: 'thread-max', name: 'Thread Max', form: 'Wearable capsule', blurb: 'Clips on and stays on. Built for the founder who is in conversations all day.', image: '/flow/thread-max.jpg', w: 230, h: 405, standalone: 179, committed: 149 },
+  { id: 'thread-one', name: 'Thread One', form: 'Slim aluminum card', blurb: 'Slides in with your cards and notes. Ready when conversation happens.', image: '/flow/thread-one.jpg', w: 225, h: 495, standalone: 149, committed: 119 },
+  { id: 'thread-max', name: 'Thread Max', form: 'Wearable capsule', blurb: 'Clips on and stays with you. For days full of conversations.', image: '/flow/thread-max.jpg', w: 230, h: 405, standalone: 179, committed: 149 },
 ]
 
 // Thread plans (limited-time enrollment). `reference` is the crossed-out comparison price only; nobody is billed it.

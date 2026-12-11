@@ -78,7 +78,7 @@ function TermsScreen({ version }) {
     <Shell labelledBy="terms-title">
       <h1 id="terms-title" className="font-display text-xl font-bold">Review and accept our Terms</h1>
       <p className="mt-3 text-sm text-white/80">
-        Please read our <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-brand-gold underline underline-offset-2">Terms and Conditions</a> (version {version}) before you continue. They cover billing and refunds, the rules for recording other people, and how disputes are resolved, including binding arbitration with a 30-day opt-out (section 27).
+        Please read our <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-brand-gold underline underline-offset-2">Terms and Conditions</a> (version {version}) before you continue. They cover billing and refunds, the rules for recording other people, and how disputes are resolved, including binding arbitration with a 30-day opt-out (section 32).
       </p>
       <label className="mt-4 flex items-start gap-3 text-sm text-white/90">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#d8ad45]" />

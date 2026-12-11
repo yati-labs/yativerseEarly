@@ -5,7 +5,7 @@ export const LEGAL = {
   // Registered legal name of the company that operates yativerse.ai. Left empty on purpose: do not guess.
   entityName: "Yati Solutions LLC",
   // Postal address. Also required in marketing emails under CAN-SPAM.
-  mailingAddress: "",
+  mailingAddress: "Yati Solutions LLC, 1942 Broadway St. STE 314C, Boulder, CO 80302, US",
   // Existing public support address (used across the site). Replace with a dedicated privacy@ address if you create one.
   privacyEmail: "support@yativerse.ai",
   // How long waitlist records are kept after the early-access program ends, e.g. "12 months". Empty = general wording.
