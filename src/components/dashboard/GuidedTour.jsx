@@ -4,6 +4,7 @@ import { useAuth } from '../../lib/auth'
 import { getStoredEmail } from '../../lib/api'
 import { useEntitlements } from '../../lib/useEntitlements'
 import { levelOf, atLeast } from '../../lib/accessLevel'
+import { gateFor } from '../../lib/accountGate'
 
 export const TOUR_EVENT = 'yati:start-tour'
 // "Seen" is remembered per person, not per browser: a second account on the same browser still gets its own first-visit tour.
@@ -41,23 +42,27 @@ export default function GuidedTour() {
   const navigate = useNavigate()
   const { data: entitlements } = useEntitlements()
   const level = levelOf(entitlements)
+  // The Terms (or Restore) screen always comes first: no tour while it is up, and it starts once the Terms are accepted.
+  const gated = gateFor(entitlements) != null
   const [step, setStep] = useState(null) // null = closed
   const [rect, setRect] = useState(null)
 
   // First visit: offer the tour on the overview page once the plan is known.
   useEffect(() => {
-    if (demo || level == null || pathname !== '/dashboard' || seen()) return undefined
+    if (demo || gated || level == null || pathname !== '/dashboard' || seen()) return undefined
     const t = setTimeout(() => setStep(0), 900)
     return () => clearTimeout(t)
-  }, [demo, level, pathname])
+  }, [demo, gated, level, pathname])
+  useEffect(() => { if (gated) setStep(null) }, [gated])
 
   useEffect(() => {
     const open = () => {
+      if (gated) return
       if (pathname === '/dashboard') { pendingStart = false; setStep(0) } else navigate('/dashboard') // the overview page's sidebar starts it
     }
     window.addEventListener(TOUR_EVENT, open)
     return () => window.removeEventListener(TOUR_EVENT, open)
-  }, [navigate, pathname])
+  }, [navigate, pathname, gated])
 
   // A requested tour starts as soon as the overview page is showing, whichever sidebar is mounted then.
   useEffect(() => {
