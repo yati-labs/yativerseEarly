@@ -38,33 +38,33 @@ export default function SessionExpiredDialog() {
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-5 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#21200b]/60 px-5 backdrop-blur-sm">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="session-expired-title"
-        className="relative w-full max-w-sm rounded-2xl border border-white/10 bg-brand-bg p-6 font-body text-white shadow-2xl"
+        className="relative w-full max-w-sm rounded-3xl bg-[#f7f3f0] p-6 font-body text-[#21200b] shadow-2xl"
       >
         <button
           onClick={() => setOpen(false)}
           aria-label="Close"
-          className="absolute right-4 top-4 text-white/30 transition hover:text-white/70"
+          className="absolute right-4 top-4 text-[#21200b]/50 transition hover:text-[#21200b]"
         >
           <X size={16} />
         </button>
         <div className="mb-1 flex items-center gap-2">
-          <LogIn size={16} className="text-white/50" />
+          <LogIn size={16} className="text-[#21200b]/60" />
           <h2 id="session-expired-title" className="font-display text-lg font-extrabold">
             Session expired
           </h2>
         </div>
-        <p className="mb-5 text-sm text-white/45">
+        <p className="mb-5 text-sm text-[#21200b]/75">
           Sign in again to keep working. Your page will pick up where it left off.
         </p>
         <FirebaseSignIn onSignedIn={handleSignedIn} />
         <button
           onClick={handleSignOut}
-          className="mt-4 w-full text-center text-xs text-white/30 underline transition hover:text-white/60"
+          className="mt-4 w-full text-center text-xs text-[#21200b]/60 underline transition hover:text-[#21200b]"
         >
           Sign out instead
         </button>
