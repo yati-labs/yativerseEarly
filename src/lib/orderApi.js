@@ -15,11 +15,11 @@ async function request(path, options) {
 }
 
 /** Starts a checkout. selection = { deviceId, commitment, captureId, sparkId }. Returns { orderId, clientSecret, quote }. */
-export function createOrderCheckout({ email, selection, consent }) {
+export function createOrderCheckout({ email, selection, consent, age = {} }) {
   return request('/api/checkout/order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, selection, consent }),
+    body: JSON.stringify({ email, selection, consent, ...age }), // age: { ageConfirmed, teenUser, guardianName, guardianConfirmed, termsVersion } (Terms 3.3)
   })
 }
 
