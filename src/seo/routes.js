@@ -62,6 +62,10 @@ export const ROUTE_SEO = {
     title: "Support",
     description: "Help with your yAtIverse account, the app, your Thread device or billing. Email support@yativerse.ai.",
   },
+  "/ai-providers": {
+    title: "Our AI providers",
+    description: "Who processes your data when you allow AI processing in yAtIverse: Mistral AI for transcripts, Anthropic for summaries and Spark.",
+  },
   "/terms": {
     title: "Terms of Service",
     description: "The terms that apply when you order a Thread device, use the yAtIverse apps and dashboard, or subscribe to a Thread plan or Spark.",

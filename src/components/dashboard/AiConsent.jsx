@@ -34,6 +34,9 @@ function Points({ text }) {
   return (
     <>
       <p className="text-sm leading-6 text-flow-ink/75">{text.body}</p>
+      {text.link && (
+        <a href={text.link.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold text-flow-ink underline">{text.link.label}</a>
+      )}
       <ul className="mt-3 space-y-2 text-sm leading-6 text-flow-ink/75">
         {text.points.map((p) => (
           <li key={p} className="flex gap-2"><span className="text-flow-ink">•</span><span>{p}</span></li>

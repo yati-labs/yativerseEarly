@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import Homepage    from './pages/Homepage'
 const Spark = lazy(() => import('./pages/Spark'))
 const Contact = lazy(() => import('./pages/Contact'))
+const AiProviders = lazy(() => import('./pages/AiProviders'))
 const Journey = lazy(() => import('./pages/Journey'))
 const Community = lazy(() => import('./pages/Community'))
 const Waitlist = lazy(() => import('./pages/Waitlist'))
@@ -97,6 +98,8 @@ export default function App() {
           <Route path="/unsubscribe" element={<Unsubscribe />} />
           <Route path="/yAtI" element={<YATI />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          {/* Linked from the AI consent screen (App Store 5.1.2(i)) */}
+          <Route path="/ai-providers" element={<AiProviders />} />
           <Route path="/cookie-policy" element={<CookiePolicy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/founder-os" element={<RedirectKeepQuery to="/spark" />} />
