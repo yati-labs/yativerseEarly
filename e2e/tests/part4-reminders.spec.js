@@ -23,7 +23,7 @@ async function moveEnd(rowKey, days, { clear = true } = {}) {
 }
 
 test.describe('Part 4: upgrade reminders', () => {
-  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING', 'AZURE_FUNCTIONS_MASTER_KEY'));
+  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'E2E_ORDER_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING', 'AZURE_FUNCTIONS_MASTER_KEY'));
   test.beforeEach(async ({ page }) => { await quietPage(page, test.info().title.startsWith('4.9') ? T2 : T1); });
 
   test('setup: a Starter account (T1) and a Plus account (T2)', async ({ page }) => {

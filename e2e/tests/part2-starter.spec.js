@@ -12,7 +12,7 @@ const T1B = dummyEmail('t1b');
 const DEVICE = 'thread-max';
 
 test.describe('Part 2: Starter plan', () => {
-  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'FIREBASE_SERVICE_ACCOUNT_JSON'));
+  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'E2E_ORDER_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON'));
   test.beforeEach(async ({ page }) => { await quietPage(page, test.info().title.includes('2.8') || test.info().title.includes('2.9') ? T1B : T1); });
 
   test('2.1 Order a Thread with Starter: charged the device price only', async ({ page }) => {

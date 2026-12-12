@@ -57,14 +57,55 @@ export async function startCheckout(page, email) {
 }
 
 async function fillIfVisible(loc, value) {
-  if (await loc.count() && await loc.first().isVisible()) { await loc.first().fill(value); return true; }
+  if (await loc.count() && await loc.first().isVisible() && !(await loc.first().inputValue().catch(() => ''))) { await loc.first().fill(value); return true; }
   return false;
 }
 
+/** Lists the fields of Stripe's payment form in the log, so a changed form can be fixed from the run log alone. */
+async function logStripeForm(page) {
+  console.log(`[stripe frames] ${page.frames().map((f) => f.url().slice(0, 90)).join(' , ')}`);
+  for (const f of page.frames()) {
+    if (!/stripe\.com/.test(f.url())) continue;
+    const fields = await f.evaluate(() => [...document.querySelectorAll('input, select, button, textarea')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return `${el.tagName.toLowerCase()} id=${el.id || '-'} name=${el.name || '-'} testid=${el.dataset.testid || '-'} label=${(el.getAttribute('aria-label') || el.placeholder || el.innerText || '').trim().slice(0, 40)} ${r.width > 0 && r.height > 0 ? 'VISIBLE' : 'hidden'}`;
+    })).catch(() => []);
+    const errors = await f.evaluate(() => [...document.querySelectorAll('[role="alert"], .FieldError, [class*="Error"]')].map((el) => el.innerText.trim()).filter(Boolean).slice(0, 10)).catch(() => []);
+    if (errors.length) console.log(`[stripe form errors] ${errors.join(' | ')}`);
+    if (fields.length) console.log(`[stripe form] ${f.url().slice(0, 80)}\n  ${fields.join('\n  ')}`);
+  }
+}
+
 /** Pays in Stripe's embedded checkout with the 4242 test card. withShipping: fill a US shipping address (device orders). */
-export async function payWithTestCard(page, { withShipping = true, card = '4242424242424242' } = {}) {
+export async function payWithTestCard(page, opts = {}) {
+  try {
+    await fillStripeForm(page, opts);
+  } catch (e) {
+    await logStripeForm(page);
+    throw e;
+  }
+}
+
+/** Finds the card number, expiry and CVC fields in whichever Stripe frame holds them (Checkout ids or Payment Element names). */
+async function findCardFrame(page, timeout = 45_000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    for (const f of page.frames()) {
+      if (!/stripe/.test(f.url())) continue;
+      for (const [n, e, c, z] of [['#cardNumber', '#cardExpiry', '#cardCvc', '#billingPostalCode'], ['input[name="number"]', 'input[name="expiry"]', 'input[name="cvc"]', 'input[name="postalCode"]'], ['input[name="cardnumber"]', 'input[name="exp-date"]', 'input[name="cvc"]', 'input[name="postal"]']]) {
+        const number = f.locator(n).first();
+        if (await number.isVisible().catch(() => false)) return { number, expiry: f.locator(e).first(), cvc: f.locator(c).first(), postal: f.locator(z).first() };
+      }
+    }
+    await page.waitForTimeout(1_000);
+  }
+  throw new Error('The card number field never appeared in the Stripe form.');
+}
+
+async function fillStripeForm(page, { withShipping = true, card = '4242424242424242' } = {}) {
   const frame = page.frameLocator('iframe[name="embedded-checkout"], iframe[src*="checkout.stripe.com"]').first();
-  await expect(frame.locator('#cardNumber, [data-testid="card-accordion-item-button"]').first()).toBeVisible({ timeout: 45_000 });
+  // The card section may start open (card fields showing) or closed (a "Pay with card" button): wait for whichever is visible.
+  await expect(frame.locator('#cardNumber:visible, [data-testid="card-accordion-item-button"]:visible, #shippingAddressLine1:visible').first()).toBeVisible({ timeout: 45_000 });
   if (withShipping) {
     await fillIfVisible(frame.locator('#shippingName'), 'E2E Test Buyer');
     const manual = frame.getByText(/Enter address manually/i);
@@ -74,16 +115,21 @@ export async function payWithTestCard(page, { withShipping = true, card = '42424
     await fillIfVisible(frame.locator('#shippingLocality'), 'Austin');
     await fillIfVisible(frame.locator('#shippingPostalCode'), '78701');
     const state = frame.locator('#shippingAdministrativeArea');
-    if (await state.count()) await state.selectOption('TX');
+    if (await state.count() && await state.isVisible()) await state.selectOption('TX');
   }
+  // The card section can load late (when scrolled into view) and its fields can sit in a nested Stripe frame.
+  await frame.locator('[data-testid="hosted-payment-submit-button"]').scrollIntoViewIfNeeded().catch(() => {});
   const cardTab = frame.locator('[data-testid="card-accordion-item-button"]');
-  if (await cardTab.count() && await cardTab.isVisible()) await cardTab.click();
-  await frame.locator('#cardNumber').fill(card);
-  await frame.locator('#cardExpiry').fill('12 / 34');
-  await frame.locator('#cardCvc').fill('123');
+  if (await cardTab.count() && !(await frame.locator('#cardNumber').isVisible().catch(() => false))) {
+    await cardTab.dispatchEvent('click').catch(() => {});
+  }
+  const cardFrame = await findCardFrame(page);
+  await cardFrame.number.fill(card);
+  await cardFrame.expiry.fill('12 / 34');
+  await cardFrame.cvc.fill('123');
+  if (cardFrame.postal) await fillIfVisible(cardFrame.postal, '78701');
   await fillIfVisible(frame.locator('#phoneNumber'), '(512) 555-0123');
   await fillIfVisible(frame.locator('#billingName'), 'E2E Test Buyer');
-  await fillIfVisible(frame.locator('#billingPostalCode'), '78701');
   await frame.locator('[data-testid="hosted-payment-submit-button"], button.SubmitButton').first().click();
 }
 
@@ -95,13 +141,38 @@ export async function waitForConfirmation(page) {
   return (await line.innerText()).replace(/.*Order number:\s*/, '').trim();
 }
 
-/** Whole purchase as a new customer. Returns { due, firstCharge, orderId }. */
+/**
+ * Whole purchase as a new customer. Returns { due, firstCharge, orderId }.
+ * Builds the cart on /order and opens Checkout (so the prices shown are checked), then pays through the API's
+ * test-mode-only /api/test/paid-order with Stripe's test card: Stripe's payment page shows a captcha to automated
+ * browsers. Set E2E_PAY_ON_STRIPE_PAGE=1 to pay on Stripe's page instead (may stop at the captcha).
+ */
 export async function buy(page, email, cart) {
   const due = await buildCart(page, cart);
-  const { firstCharge } = await startCheckout(page, email);
-  await payWithTestCard(page, { withShipping: cart.device !== null });
-  const orderId = await waitForConfirmation(page);
-  return { due, firstCharge, orderId };
+  if (process.env.E2E_PAY_ON_STRIPE_PAGE) {
+    const { firstCharge } = await startCheckout(page, email);
+    await payWithTestCard(page, { withShipping: cart.device !== null });
+    let orderId;
+    try {
+      orderId = await waitForConfirmation(page);
+    } catch (e) {
+      await logStripeForm(page); // the payment did not go through: show what the form says
+      throw e;
+    }
+    return { due, firstCharge, orderId };
+  }
+  await page.getByRole('button', { name: /Review order/ }).first().click();
+  await expect(page).toHaveURL(/\/checkout/);
+  const firstCharge = money(await page.getByText('First charge before tax*').locator('xpath=..').locator('span').last().innerText());
+  const selection = await page.evaluate(() => JSON.parse(sessionStorage.getItem('yati_order_selection')));
+  if (!env.orderToken) throw new Error('E2E_ORDER_TOKEN is not set: it is needed to place test orders. See e2e/README.md.');
+  const res = await page.request.post(`${env.apiBase}/api/test/paid-order`, { headers: { 'x-e2e-token': env.orderToken }, data: { email, selection } });
+  const body = await res.json().catch(() => ({}));
+  if (res.status() === 404) throw new Error('The API has no test order endpoint (yati-api #48 not deployed, or E2E_ORDER_TOKEN differs from the Azure setting, or Stripe is not on a test key).');
+  if (!res.ok()) throw new Error(`Test order refused: HTTP ${res.status()} ${JSON.stringify(body)}`);
+  expect(body.status, `order ${body.orderId} status`).toBe('confirmed');
+  expect(body.firstChargeCents / 100, 'charged what Checkout showed').toBe(firstCharge);
+  return { due, firstCharge, orderId: body.orderId };
 }
 
 /** Signs in with email and password (the account must already exist and be verified), and clears the Terms gate. */
@@ -114,13 +185,16 @@ export async function signIn(page, email, password = env.password) {
   await clearGates(page);
 }
 
-/** Accepts the Terms screen and skips the tour if they appear. */
+/** Accepts the Terms screen and skips the tour if they appear. The Terms screen shows once the account details have loaded. */
 export async function clearGates(page) {
+  await page.waitForResponse((r) => r.url().includes('/api/entitlements'), { timeout: 20_000 }).catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   const terms = page.getByRole('dialog', { name: 'Review and accept our Terms' });
-  if (await terms.isVisible({ timeout: 5_000 }).catch(() => false)) {
+  if (await terms.isVisible({ timeout: 4_000 }).catch(() => false) || await terms.waitFor({ state: 'visible', timeout: 4_000 }).then(() => true).catch(() => false)) {
     await terms.getByRole('checkbox').check();
     await terms.getByRole('button', { name: 'Accept and continue' }).click();
-    await page.waitForLoadState('load');
+    await expect(terms).toHaveCount(0, { timeout: 30_000 });
+    await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   }
   const tour = page.getByRole('dialog', { name: 'Dashboard tour' });
   if (await tour.isVisible({ timeout: 3_000 }).catch(() => false)) await tour.getByRole('button', { name: 'Skip tour' }).click();

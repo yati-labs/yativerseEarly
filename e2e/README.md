@@ -23,6 +23,14 @@ A full run takes about 20 to 30 minutes. When it finishes:
 
 Steps in one part run in order; if one fails, the rest of that part is skipped (they build on it).
 
+## How the tests pay
+
+Stripe's payment page shows a captcha to automated browsers, so the tests do not pay there. They build the cart on
+/order and open Checkout (checking the prices shown), then place the order through the API's test-mode-only
+`/api/test/paid-order`, which pays with Stripe's test card and runs the same steps as a real checkout (order, access,
+price schedule, emails). It only works when Stripe is on a test key, the token matches and the email has `+e2e-`.
+Stripe's payment page itself is checked by hand (step 2.1 of the manual script).
+
 ## Safety
 
 - The tests stop **before paying** unless Stripe answers with a test checkout session (`cs_test_`), and they refuse
@@ -39,6 +47,7 @@ Steps in one part run in order; if one fails, the rest of that part is skipped (
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | The same value as the `FIREBASE_SERVICE_ACCOUNT_JSON` setting on the Azure Function App | Creating dummy sign-ins that are already email-verified |
 | `AZURE_STORAGE_CONNECTION_STRING` | Storage account `yatistore7421` > Security + networking > Access keys > Connection string | Reading rows, moving enrollment dates (Part 4), fast-forwarding deletion (6.11) |
 | `AZURE_FUNCTIONS_MASTER_KEY` | Function App `yati-api-7421` > Functions > App keys > `_master` | Running the reminder and deletion jobs now instead of at their daily time |
+| `E2E_ORDER_TOKEN` | A long random value you make up (40+ characters). Put the **same value** in the Azure Function App as the app setting `E2E_ORDER_TOKEN`. | Placing paid test orders (see below) |
 | `E2E_PASSWORD` (optional) | Any strong password | Password of the dummy sign-ins |
 
 | Variable (optional) | Default |

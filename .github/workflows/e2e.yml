@@ -34,6 +34,7 @@ jobs:
       AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
       AZURE_FUNCTIONS_MASTER_KEY: ${{ secrets.AZURE_FUNCTIONS_MASTER_KEY }}
       FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      E2E_ORDER_TOKEN: ${{ secrets.E2E_ORDER_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
