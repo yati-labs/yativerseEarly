@@ -166,13 +166,16 @@ export async function signIn(page, email, password = env.password) {
   await clearGates(page);
 }
 
-/** Accepts the Terms screen and skips the tour if they appear. */
+/** Accepts the Terms screen and skips the tour if they appear. The Terms screen shows once the account details have loaded. */
 export async function clearGates(page) {
+  await page.waitForResponse((r) => r.url().includes('/api/entitlements'), { timeout: 20_000 }).catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   const terms = page.getByRole('dialog', { name: 'Review and accept our Terms' });
-  if (await terms.isVisible({ timeout: 5_000 }).catch(() => false)) {
+  if (await terms.isVisible({ timeout: 4_000 }).catch(() => false) || await terms.waitFor({ state: 'visible', timeout: 4_000 }).then(() => true).catch(() => false)) {
     await terms.getByRole('checkbox').check();
     await terms.getByRole('button', { name: 'Accept and continue' }).click();
-    await page.waitForLoadState('load');
+    await expect(terms).toHaveCount(0, { timeout: 30_000 });
+    await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   }
   const tour = page.getByRole('dialog', { name: 'Dashboard tour' });
   if (await tour.isVisible({ timeout: 3_000 }).catch(() => false)) await tour.getByRole('button', { name: 'Skip tour' }).click();
