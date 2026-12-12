@@ -63,6 +63,7 @@ async function fillIfVisible(loc, value) {
 
 /** Lists the fields of Stripe's payment form in the log, so a changed form can be fixed from the run log alone. */
 async function logStripeForm(page) {
+  console.log(`[stripe frames] ${page.frames().map((f) => f.url().slice(0, 90)).join(' , ')}`);
   for (const f of page.frames()) {
     if (!/stripe\.com/.test(f.url())) continue;
     const fields = await f.evaluate(() => [...document.querySelectorAll('input, select, button, textarea')].map((el) => {
@@ -85,6 +86,22 @@ export async function payWithTestCard(page, opts = {}) {
   }
 }
 
+/** Finds the card number, expiry and CVC fields in whichever Stripe frame holds them (Checkout ids or Payment Element names). */
+async function findCardFrame(page, timeout = 45_000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    for (const f of page.frames()) {
+      if (!/stripe/.test(f.url())) continue;
+      for (const [n, e, c, z] of [['#cardNumber', '#cardExpiry', '#cardCvc', '#billingPostalCode'], ['input[name="number"]', 'input[name="expiry"]', 'input[name="cvc"]', 'input[name="postalCode"]'], ['input[name="cardnumber"]', 'input[name="exp-date"]', 'input[name="cvc"]', 'input[name="postal"]']]) {
+        const number = f.locator(n).first();
+        if (await number.isVisible().catch(() => false)) return { number, expiry: f.locator(e).first(), cvc: f.locator(c).first(), postal: f.locator(z).first() };
+      }
+    }
+    await page.waitForTimeout(1_000);
+  }
+  throw new Error('The card number field never appeared in the Stripe form.');
+}
+
 async function fillStripeForm(page, { withShipping = true, card = '4242424242424242' } = {}) {
   const frame = page.frameLocator('iframe[name="embedded-checkout"], iframe[src*="checkout.stripe.com"]').first();
   // The card section may start open (card fields showing) or closed (a "Pay with card" button): wait for whichever is visible.
@@ -100,18 +117,19 @@ async function fillStripeForm(page, { withShipping = true, card = '4242424242424
     const state = frame.locator('#shippingAdministrativeArea');
     if (await state.count() && await state.isVisible()) await state.selectOption('TX');
   }
-  const cardNumber = frame.locator('#cardNumber');
-  if (!(await cardNumber.isVisible())) {
-    const cardTab = frame.locator('[data-testid="card-accordion-item-button"]');
-    if (await cardTab.isVisible()) await cardTab.click();
+  // The card section can load late (when scrolled into view) and its fields can sit in a nested Stripe frame.
+  await frame.locator('[data-testid="hosted-payment-submit-button"]').scrollIntoViewIfNeeded().catch(() => {});
+  const cardTab = frame.locator('[data-testid="card-accordion-item-button"]');
+  if (await cardTab.count() && !(await frame.locator('#cardNumber').isVisible().catch(() => false))) {
+    await cardTab.dispatchEvent('click').catch(() => {});
   }
-  await expect(cardNumber).toBeVisible();
-  await cardNumber.fill(card);
-  await frame.locator('#cardExpiry').fill('12 / 34');
-  await frame.locator('#cardCvc').fill('123');
+  const cardFrame = await findCardFrame(page);
+  await cardFrame.number.fill(card);
+  await cardFrame.expiry.fill('12 / 34');
+  await cardFrame.cvc.fill('123');
+  if (cardFrame.postal) await fillIfVisible(cardFrame.postal, '78701');
   await fillIfVisible(frame.locator('#phoneNumber'), '(512) 555-0123');
   await fillIfVisible(frame.locator('#billingName'), 'E2E Test Buyer');
-  await fillIfVisible(frame.locator('#billingPostalCode'), '78701');
   await frame.locator('[data-testid="hosted-payment-submit-button"], button.SubmitButton').first().click();
 }
 
