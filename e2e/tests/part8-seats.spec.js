@@ -5,14 +5,15 @@ import { test, expect } from '@playwright/test';
 import { PRICES, dummyEmail, needs } from '../helpers/env.js';
 import { buy, quietPage, signIn } from '../helpers/site.js';
 import { createVerifiedUser } from '../helpers/firebase.js';
-import { workspaceFor, findWorkspace, patchWorkspace, userRow } from '../helpers/azure.js';
+import { workspaceFor, findWorkspace, patchWorkspace, patchUser, userRow } from '../helpers/azure.js';
 import { activeSubscription, eventually } from '../helpers/stripe.js';
 
 test.describe.configure({ mode: 'serial' });
 
 const OWNER = dummyEmail('t8owner');
 const MEMBER = dummyEmail('t8member');
-const seats = (sub) => sub.items.data.reduce((n, it) => n + (it.quantity || 0), 0);
+// Spark users are billed as one monthly line priced for all users ($249 x users).
+const monthly = (sub) => sub.items.data.reduce((n, it) => n + (it.price.unit_amount * (it.quantity || 1)) / 100, 0);
 
 test.describe('Part 8: Spark Business seat freed', () => {
   test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'E2E_ORDER_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING'));
@@ -24,13 +25,15 @@ test.describe('Part 8: Spark Business seat freed', () => {
     const ws = await workspaceFor(OWNER);
     const members = JSON.parse(ws.memberEmailsJson || '[]');
     await patchWorkspace(ws.rowKey, { memberEmailsJson: JSON.stringify([...new Set([OWNER, ...members, MEMBER])]) });
-    expect(seats(await activeSubscription(OWNER))).toBe(2);
+    expect(monthly(await activeSubscription(OWNER))).toBe(PRICES.sparkBusiness * 2);
     await createVerifiedUser(MEMBER);
   });
 
   test('8.2 + 8.4 The member deletes now: removed from the workspace, still two paid seats', async ({ page }) => {
     await quietPage(page, MEMBER);
     await signIn(page, MEMBER);
+    // Join the owner's workspace the way an invite does: the member's account points at it.
+    await patchUser(MEMBER, { workspaceId: (await findWorkspace(OWNER)).rowKey });
     await page.goto('/dashboard/settings');
     await page.getByRole('button', { name: 'Delete account', exact: true }).click();
     const dlg = page.getByRole('dialog', { name: 'Delete your account' });
@@ -40,7 +43,7 @@ test.describe('Part 8: Spark Business seat freed', () => {
     await eventually(async () => (await userRow(MEMBER)) === null, { what: 'member account deleted' });
     const ws = await findWorkspace(OWNER);
     expect(JSON.parse(ws.memberEmailsJson || '[]')).not.toContain(MEMBER);
-    expect(seats(await activeSubscription(OWNER)), 'billing is not changed automatically').toBe(2);
+    expect(monthly(await activeSubscription(OWNER)), 'billing is not changed automatically').toBe(PRICES.sparkBusiness * 2);
   });
 
   test('8.3 Owner gets one "A seat is free" email', () => test.skip(true, 'Manual: check the owner inbox (the +t8owner address).'));

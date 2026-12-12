@@ -8,6 +8,7 @@ export async function quietPage(page, email) {
     try {
       localStorage.setItem('yati_wl_joined', '1');
       if (em) localStorage.setItem(`yati_tour_done_v1:${em.toLowerCase()}`, '1');
+      sessionStorage.setItem('yati_ai_consent_dismissed', '1'); // "Not now" on the AI processing question
     } catch { /* storage blocked */ }
   }, email || '');
 }
@@ -166,7 +167,7 @@ export async function buy(page, email, cart) {
   const firstCharge = money(await page.getByText('First charge before tax*').locator('xpath=..').locator('span').last().innerText());
   const selection = await page.evaluate(() => JSON.parse(sessionStorage.getItem('yati_order_selection')));
   if (!env.orderToken) throw new Error('E2E_ORDER_TOKEN is not set: it is needed to place test orders. See e2e/README.md.');
-  const res = await page.request.post(`${env.apiBase}/api/test/paid-order`, { headers: { 'x-e2e-token': env.orderToken }, data: { email, selection } });
+  const res = await page.request.post(`${env.apiBase}/api/test/paid-order`, { headers: { 'x-e2e-token': env.orderToken }, data: { email, selection }, timeout: 150_000 }); // creates the Stripe objects and runs the order steps
   const body = await res.json().catch(() => ({}));
   if (res.status() === 404) throw new Error('The API has no test order endpoint (yati-api #48 not deployed, or E2E_ORDER_TOKEN differs from the Azure setting, or Stripe is not on a test key).');
   if (!res.ok()) throw new Error(`Test order refused: HTTP ${res.status()} ${JSON.stringify(body)}`);
@@ -196,6 +197,9 @@ export async function clearGates(page) {
     await expect(terms).toHaveCount(0, { timeout: 30_000 });
     await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => {});
   }
+  // The AI processing question: answer "not now" (its first button) if it still shows.
+  const ai = page.locator('div[role="dialog"][aria-labelledby="ai-consent-title"]');
+  if (await ai.isVisible({ timeout: 2_000 }).catch(() => false)) await ai.getByRole('button').first().click();
   const tour = page.getByRole('dialog', { name: 'Dashboard tour' });
   if (await tour.isVisible({ timeout: 3_000 }).catch(() => false)) await tour.getByRole('button', { name: 'Skip tour' }).click();
 }
