@@ -64,7 +64,7 @@ export const ROUTE_SEO = {
   },
   "/ai-providers": {
     title: "Our AI providers",
-    description: "Who processes your data when you allow AI processing in yAtIverse: Mistral AI for transcripts, Anthropic for summaries and Spark.",
+    description: "The third-party AI providers yAtIverse uses when you allow AI processing: Mistral AI and Anthropic.",
   },
   "/terms": {
     title: "Terms of Service",
