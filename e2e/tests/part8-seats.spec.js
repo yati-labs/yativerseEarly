@@ -12,7 +12,8 @@ test.describe.configure({ mode: 'serial' });
 
 const OWNER = dummyEmail('t8owner');
 const MEMBER = dummyEmail('t8member');
-const seats = (sub) => sub.items.data.reduce((n, it) => n + (it.quantity || 0), 0);
+// Spark users are billed as one monthly line priced for all users ($249 x users).
+const monthly = (sub) => sub.items.data.reduce((n, it) => n + (it.price.unit_amount * (it.quantity || 1)) / 100, 0);
 
 test.describe('Part 8: Spark Business seat freed', () => {
   test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'E2E_ORDER_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING'));
@@ -24,7 +25,7 @@ test.describe('Part 8: Spark Business seat freed', () => {
     const ws = await workspaceFor(OWNER);
     const members = JSON.parse(ws.memberEmailsJson || '[]');
     await patchWorkspace(ws.rowKey, { memberEmailsJson: JSON.stringify([...new Set([OWNER, ...members, MEMBER])]) });
-    expect(seats(await activeSubscription(OWNER))).toBe(2);
+    expect(monthly(await activeSubscription(OWNER))).toBe(PRICES.sparkBusiness * 2);
     await createVerifiedUser(MEMBER);
   });
 
@@ -40,7 +41,7 @@ test.describe('Part 8: Spark Business seat freed', () => {
     await eventually(async () => (await userRow(MEMBER)) === null, { what: 'member account deleted' });
     const ws = await findWorkspace(OWNER);
     expect(JSON.parse(ws.memberEmailsJson || '[]')).not.toContain(MEMBER);
-    expect(seats(await activeSubscription(OWNER)), 'billing is not changed automatically').toBe(2);
+    expect(monthly(await activeSubscription(OWNER)), 'billing is not changed automatically').toBe(PRICES.sparkBusiness * 2);
   });
 
   test('8.3 Owner gets one "A seat is free" email', () => test.skip(true, 'Manual: check the owner inbox (the +t8owner address).'));
