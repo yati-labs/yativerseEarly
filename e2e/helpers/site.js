@@ -57,14 +57,38 @@ export async function startCheckout(page, email) {
 }
 
 async function fillIfVisible(loc, value) {
-  if (await loc.count() && await loc.first().isVisible()) { await loc.first().fill(value); return true; }
+  if (await loc.count() && await loc.first().isVisible() && !(await loc.first().inputValue().catch(() => ''))) { await loc.first().fill(value); return true; }
   return false;
 }
 
+/** Lists the fields of Stripe's payment form in the log, so a changed form can be fixed from the run log alone. */
+async function logStripeForm(page) {
+  for (const f of page.frames()) {
+    if (!/stripe\.com/.test(f.url())) continue;
+    const fields = await f.evaluate(() => [...document.querySelectorAll('input, select, button, textarea')].map((el) => {
+      const r = el.getBoundingClientRect();
+      return `${el.tagName.toLowerCase()} id=${el.id || '-'} name=${el.name || '-'} testid=${el.dataset.testid || '-'} label=${(el.getAttribute('aria-label') || el.placeholder || el.innerText || '').trim().slice(0, 40)} ${r.width > 0 && r.height > 0 ? 'VISIBLE' : 'hidden'}`;
+    })).catch(() => []);
+    const errors = await f.evaluate(() => [...document.querySelectorAll('[role="alert"], .FieldError, [class*="Error"]')].map((el) => el.innerText.trim()).filter(Boolean).slice(0, 10)).catch(() => []);
+    if (errors.length) console.log(`[stripe form errors] ${errors.join(' | ')}`);
+    if (fields.length) console.log(`[stripe form] ${f.url().slice(0, 80)}\n  ${fields.join('\n  ')}`);
+  }
+}
+
 /** Pays in Stripe's embedded checkout with the 4242 test card. withShipping: fill a US shipping address (device orders). */
-export async function payWithTestCard(page, { withShipping = true, card = '4242424242424242' } = {}) {
+export async function payWithTestCard(page, opts = {}) {
+  try {
+    await fillStripeForm(page, opts);
+  } catch (e) {
+    await logStripeForm(page);
+    throw e;
+  }
+}
+
+async function fillStripeForm(page, { withShipping = true, card = '4242424242424242' } = {}) {
   const frame = page.frameLocator('iframe[name="embedded-checkout"], iframe[src*="checkout.stripe.com"]').first();
-  await expect(frame.locator('#cardNumber, [data-testid="card-accordion-item-button"]').first()).toBeVisible({ timeout: 45_000 });
+  // The card section may start open (card fields showing) or closed (a "Pay with card" button): wait for whichever is visible.
+  await expect(frame.locator('#cardNumber:visible, [data-testid="card-accordion-item-button"]:visible, #shippingAddressLine1:visible').first()).toBeVisible({ timeout: 45_000 });
   if (withShipping) {
     await fillIfVisible(frame.locator('#shippingName'), 'E2E Test Buyer');
     const manual = frame.getByText(/Enter address manually/i);
@@ -74,11 +98,15 @@ export async function payWithTestCard(page, { withShipping = true, card = '42424
     await fillIfVisible(frame.locator('#shippingLocality'), 'Austin');
     await fillIfVisible(frame.locator('#shippingPostalCode'), '78701');
     const state = frame.locator('#shippingAdministrativeArea');
-    if (await state.count()) await state.selectOption('TX');
+    if (await state.count() && await state.isVisible()) await state.selectOption('TX');
   }
-  const cardTab = frame.locator('[data-testid="card-accordion-item-button"]');
-  if (await cardTab.count() && await cardTab.isVisible()) await cardTab.click();
-  await frame.locator('#cardNumber').fill(card);
+  const cardNumber = frame.locator('#cardNumber');
+  if (!(await cardNumber.isVisible())) {
+    const cardTab = frame.locator('[data-testid="card-accordion-item-button"]');
+    if (await cardTab.isVisible()) await cardTab.click();
+  }
+  await expect(cardNumber).toBeVisible();
+  await cardNumber.fill(card);
   await frame.locator('#cardExpiry').fill('12 / 34');
   await frame.locator('#cardCvc').fill('123');
   await fillIfVisible(frame.locator('#phoneNumber'), '(512) 555-0123');
@@ -100,7 +128,13 @@ export async function buy(page, email, cart) {
   const due = await buildCart(page, cart);
   const { firstCharge } = await startCheckout(page, email);
   await payWithTestCard(page, { withShipping: cart.device !== null });
-  const orderId = await waitForConfirmation(page);
+  let orderId;
+  try {
+    orderId = await waitForConfirmation(page);
+  } catch (e) {
+    await logStripeForm(page); // the payment did not go through: show what the form says
+    throw e;
+  }
   return { due, firstCharge, orderId };
 }
 
