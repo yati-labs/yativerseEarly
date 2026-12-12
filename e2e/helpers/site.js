@@ -1,0 +1,150 @@
+// Browser steps a tester does by hand: ordering, paying with the Stripe test card, signing in, the Plan page.
+import { expect } from '@playwright/test';
+import { env } from './env.js';
+
+/** Turns off the marketing pop-ups (exit intent, scroll pop-up) and, once signed in, the dashboard tour. */
+export async function quietPage(page, email) {
+  await page.addInitScript((em) => {
+    try {
+      localStorage.setItem('yati_wl_joined', '1');
+      if (em) localStorage.setItem(`yati_tour_done_v1:${em.toLowerCase()}`, '1');
+    } catch { /* storage blocked */ }
+  }, email || '');
+}
+
+const money = (s) => Number(String(s).replace(/[^0-9.]/g, ''));
+
+/**
+ * Builds a cart on /order. device: 'thread-one' | 'thread-max' | null (Spark only).
+ * plan: 'Starter' | 'Plus' | 'Pro'. enroll: true = six months up front.
+ * Returns the "Due today, before tax" amount shown in the summary.
+ */
+export async function buildCart(page, { device = 'thread-one', plan = 'Starter', enroll = true, spark = false, sparkUsers = 1 } = {}) {
+  await page.goto(device === 'thread-max' ? '/order?device=thread-max' : '/order');
+  if (!device) {
+    await page.getByRole('radio', { name: 'Spark only' }).click();
+  } else {
+    await page.getByRole('radiogroup', { name: 'Device' }).getByRole('radio', { name: device === 'thread-max' ? /Thread Max/ : /Thread One/ }).click();
+    await page.getByRole('button', { name: enroll ? '6 months upfront' : 'Monthly', exact: true }).click();
+    await page.getByRole('radiogroup', { name: 'Thread plan' }).getByRole('radio', { name: new RegExp(`^${plan}`) }).click();
+    if (spark) await page.getByLabel('Add Spark Business').check();
+  }
+  if (spark || !device) for (let i = 1; i < sparkUsers; i++) await page.getByRole('button', { name: 'One more user' }).click();
+  const summary = page.getByRole('complementary', { name: 'Your order' });
+  const due = await summary.getByText('Due today, before tax').locator('xpath=..').locator('span').last().innerText();
+  return money(due);
+}
+
+/** Order page -> Checkout -> Stripe form. Refuses to continue unless Stripe answered with a TEST session. */
+export async function startCheckout(page, email) {
+  await page.getByRole('button', { name: /Review order/ }).first().click();
+  await expect(page).toHaveURL(/\/checkout/);
+  await page.locator('#co-email').fill(email);
+  await page.getByLabel(/Yes, I am 18 or older/).check();
+  const consent = page.getByLabel(/I agree to pay/);
+  if (await consent.count()) await consent.check();
+  const firstCharge = money(await page.getByText('First charge before tax*').locator('xpath=..').locator('span').last().innerText());
+  const [res] = await Promise.all([
+    page.waitForResponse((r) => r.url().includes('/api/checkout/order') && r.request().method() === 'POST'),
+    page.getByRole('button', { name: 'Continue to payment' }).click(),
+  ]);
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok()) throw new Error(`Checkout was refused: HTTP ${res.status()} ${JSON.stringify(body)}`);
+  if (!String(body.clientSecret || '').startsWith('cs_test_')) {
+    throw new Error('Stripe did not answer with a TEST checkout session (cs_test_). The site may be on live keys: stopping before paying.');
+  }
+  return { firstCharge, session: body };
+}
+
+async function fillIfVisible(loc, value) {
+  if (await loc.count() && await loc.first().isVisible()) { await loc.first().fill(value); return true; }
+  return false;
+}
+
+/** Pays in Stripe's embedded checkout with the 4242 test card. withShipping: fill a US shipping address (device orders). */
+export async function payWithTestCard(page, { withShipping = true, card = '4242424242424242' } = {}) {
+  const frame = page.frameLocator('iframe[name="embedded-checkout"], iframe[src*="checkout.stripe.com"]').first();
+  await expect(frame.locator('#cardNumber, [data-testid="card-accordion-item-button"]').first()).toBeVisible({ timeout: 45_000 });
+  if (withShipping) {
+    await fillIfVisible(frame.locator('#shippingName'), 'E2E Test Buyer');
+    const manual = frame.getByText(/Enter address manually/i);
+    if (await manual.count() && await manual.first().isVisible()) await manual.first().click();
+    await frame.locator('#shippingAddressLine1').fill('500 W 2nd St');
+    await frame.locator('#shippingAddressLine1').press('Escape'); // closes address suggestions
+    await fillIfVisible(frame.locator('#shippingLocality'), 'Austin');
+    await fillIfVisible(frame.locator('#shippingPostalCode'), '78701');
+    const state = frame.locator('#shippingAdministrativeArea');
+    if (await state.count()) await state.selectOption('TX');
+  }
+  const cardTab = frame.locator('[data-testid="card-accordion-item-button"]');
+  if (await cardTab.count() && await cardTab.isVisible()) await cardTab.click();
+  await frame.locator('#cardNumber').fill(card);
+  await frame.locator('#cardExpiry').fill('12 / 34');
+  await frame.locator('#cardCvc').fill('123');
+  await fillIfVisible(frame.locator('#phoneNumber'), '(512) 555-0123');
+  await fillIfVisible(frame.locator('#billingName'), 'E2E Test Buyer');
+  await fillIfVisible(frame.locator('#billingPostalCode'), '78701');
+  await frame.locator('[data-testid="hosted-payment-submit-button"], button.SubmitButton').first().click();
+}
+
+/** Waits for the order confirmation page and returns the order number. */
+export async function waitForConfirmation(page) {
+  await expect(page).toHaveURL(/\/order\/confirmed/, { timeout: 90_000 });
+  const line = page.getByText(/Order number:/);
+  await expect(line).toBeVisible({ timeout: 90_000 });
+  return (await line.innerText()).replace(/.*Order number:\s*/, '').trim();
+}
+
+/** Whole purchase as a new customer. Returns { due, firstCharge, orderId }. */
+export async function buy(page, email, cart) {
+  const due = await buildCart(page, cart);
+  const { firstCharge } = await startCheckout(page, email);
+  await payWithTestCard(page, { withShipping: cart.device !== null });
+  const orderId = await waitForConfirmation(page);
+  return { due, firstCharge, orderId };
+}
+
+/** Signs in with email and password (the account must already exist and be verified), and clears the Terms gate. */
+export async function signIn(page, email, password = env.password) {
+  await page.goto('/login');
+  await page.locator('#email').fill(email);
+  await page.locator('#password').fill(password);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 45_000 });
+  await clearGates(page);
+}
+
+/** Accepts the Terms screen and skips the tour if they appear. */
+export async function clearGates(page) {
+  const terms = page.getByRole('dialog', { name: 'Review and accept our Terms' });
+  if (await terms.isVisible({ timeout: 5_000 }).catch(() => false)) {
+    await terms.getByRole('checkbox').check();
+    await terms.getByRole('button', { name: 'Accept and continue' }).click();
+    await page.waitForLoadState('load');
+  }
+  const tour = page.getByRole('dialog', { name: 'Dashboard tour' });
+  if (await tour.isVisible({ timeout: 3_000 }).catch(() => false)) await tour.getByRole('button', { name: 'Skip tour' }).click();
+}
+
+export async function openPlanPage(page) {
+  await page.goto('/dashboard/plan');
+  await clearGates(page);
+  await expect(page.getByRole('heading', { name: 'Your Plan' })).toBeVisible();
+  await expect(page.getByText('Loading', { exact: false })).toHaveCount(0, { timeout: 30_000 }).catch(() => {});
+}
+
+/** The current plan's name under "Your Plan" (for example "Thread Starter"). */
+export const planName = (page) => page.getByRole('main').getByRole('heading', { level: 2 }).first();
+
+/** The plan card on the Plan page, e.g. planCard(page, 'Plus plan'). */
+export const planCard = (page, name) => page.locator('div.rounded-2xl').filter({ has: page.locator('h4', { hasText: new RegExp(`^${name}$`) }) });
+
+/** Clicks Confirm in the plan dialog and returns the result dialog's text. */
+export async function confirmAndRead(page) {
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  const done = page.getByRole('dialog', { name: /Plan updated|Plan not changed/ });
+  await expect(done).toBeVisible({ timeout: 60_000 });
+  const text = await done.innerText();
+  await done.getByRole('button', { name: 'OK' }).click();
+  return text;
+}
