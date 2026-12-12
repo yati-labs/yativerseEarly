@@ -23,7 +23,7 @@ async function openDeleteDialog(page) {
 const in14 = () => new Date(Date.now() + 14 * 86_400_000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 test.describe('Part 6: delete account (website)', () => {
-  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING'));
+  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'E2E_ORDER_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING'));
   test.beforeEach(async ({ page }) => { await quietPage(page, test.info().title.match(/6\.(9|10)/) ? T5 : T1); });
 
   test('setup: T1 buys a Thread with Starter and signs up', async ({ page }) => {

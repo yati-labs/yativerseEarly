@@ -15,7 +15,7 @@ const MEMBER = dummyEmail('t8member');
 const seats = (sub) => sub.items.data.reduce((n, it) => n + (it.quantity || 0), 0);
 
 test.describe('Part 8: Spark Business seat freed', () => {
-  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING'));
+  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'E2E_ORDER_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON', 'AZURE_STORAGE_CONNECTION_STRING'));
 
   test('8.1 Owner buys Spark Business for 2 users; the member is on the workspace', async ({ page }) => {
     await quietPage(page, OWNER);

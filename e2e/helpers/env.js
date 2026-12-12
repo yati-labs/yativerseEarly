@@ -13,6 +13,7 @@ export const env = {
   functionsKey: process.env.AZURE_FUNCTIONS_MASTER_KEY || '',
   functionApp: process.env.AZURE_FUNCTION_APP_URL || 'https://yati-api-7421.azurewebsites.net',
   firebaseSa: process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '',
+  orderToken: process.env.E2E_ORDER_TOKEN || '',
 };
 
 // Never run the buying tests against live Stripe: a live key here means the settings are wrong.

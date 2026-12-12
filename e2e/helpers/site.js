@@ -141,19 +141,38 @@ export async function waitForConfirmation(page) {
   return (await line.innerText()).replace(/.*Order number:\s*/, '').trim();
 }
 
-/** Whole purchase as a new customer. Returns { due, firstCharge, orderId }. */
+/**
+ * Whole purchase as a new customer. Returns { due, firstCharge, orderId }.
+ * Builds the cart on /order and opens Checkout (so the prices shown are checked), then pays through the API's
+ * test-mode-only /api/test/paid-order with Stripe's test card: Stripe's payment page shows a captcha to automated
+ * browsers. Set E2E_PAY_ON_STRIPE_PAGE=1 to pay on Stripe's page instead (may stop at the captcha).
+ */
 export async function buy(page, email, cart) {
   const due = await buildCart(page, cart);
-  const { firstCharge } = await startCheckout(page, email);
-  await payWithTestCard(page, { withShipping: cart.device !== null });
-  let orderId;
-  try {
-    orderId = await waitForConfirmation(page);
-  } catch (e) {
-    await logStripeForm(page); // the payment did not go through: show what the form says
-    throw e;
+  if (process.env.E2E_PAY_ON_STRIPE_PAGE) {
+    const { firstCharge } = await startCheckout(page, email);
+    await payWithTestCard(page, { withShipping: cart.device !== null });
+    let orderId;
+    try {
+      orderId = await waitForConfirmation(page);
+    } catch (e) {
+      await logStripeForm(page); // the payment did not go through: show what the form says
+      throw e;
+    }
+    return { due, firstCharge, orderId };
   }
-  return { due, firstCharge, orderId };
+  await page.getByRole('button', { name: /Review order/ }).first().click();
+  await expect(page).toHaveURL(/\/checkout/);
+  const firstCharge = money(await page.getByText('First charge before tax*').locator('xpath=..').locator('span').last().innerText());
+  const selection = await page.evaluate(() => JSON.parse(sessionStorage.getItem('yati_order_selection')));
+  if (!env.orderToken) throw new Error('E2E_ORDER_TOKEN is not set: it is needed to place test orders. See e2e/README.md.');
+  const res = await page.request.post(`${env.apiBase}/api/test/paid-order`, { headers: { 'x-e2e-token': env.orderToken }, data: { email, selection } });
+  const body = await res.json().catch(() => ({}));
+  if (res.status() === 404) throw new Error('The API has no test order endpoint (yati-api #48 not deployed, or E2E_ORDER_TOKEN differs from the Azure setting, or Stripe is not on a test key).');
+  if (!res.ok()) throw new Error(`Test order refused: HTTP ${res.status()} ${JSON.stringify(body)}`);
+  expect(body.status, `order ${body.orderId} status`).toBe('confirmed');
+  expect(body.firstChargeCents / 100, 'charged what Checkout showed').toBe(firstCharge);
+  return { due, firstCharge, orderId: body.orderId };
 }
 
 /** Signs in with email and password (the account must already exist and be verified), and clears the Terms gate. */

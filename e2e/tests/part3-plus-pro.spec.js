@@ -13,7 +13,7 @@ const T4 = dummyEmail('t4');
 const DEVICE = 'thread-one';
 
 test.describe('Part 3: Plus and Pro', () => {
-  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'FIREBASE_SERVICE_ACCOUNT_JSON'));
+  test.beforeAll(() => needs('STRIPE_TEST_SECRET_KEY', 'E2E_ORDER_TOKEN', 'FIREBASE_SERVICE_ACCOUNT_JSON'));
   test.beforeEach(async ({ page }) => { await quietPage(page, /3\.[5-7]/.test(test.info().title) ? T4 : T2); });
 
   test('3.1 Device + Plus six months up front: device + $114 today, $0 a month during the six months', async ({ page }) => {
