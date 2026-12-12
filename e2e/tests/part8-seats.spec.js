@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 import { PRICES, dummyEmail, needs } from '../helpers/env.js';
 import { buy, quietPage, signIn } from '../helpers/site.js';
 import { createVerifiedUser } from '../helpers/firebase.js';
-import { workspaceFor, findWorkspace, patchWorkspace, userRow } from '../helpers/azure.js';
+import { workspaceFor, findWorkspace, patchWorkspace, patchUser, userRow } from '../helpers/azure.js';
 import { activeSubscription, eventually } from '../helpers/stripe.js';
 
 test.describe.configure({ mode: 'serial' });
@@ -32,6 +32,8 @@ test.describe('Part 8: Spark Business seat freed', () => {
   test('8.2 + 8.4 The member deletes now: removed from the workspace, still two paid seats', async ({ page }) => {
     await quietPage(page, MEMBER);
     await signIn(page, MEMBER);
+    // Join the owner's workspace the way an invite does: the member's account points at it.
+    await patchUser(MEMBER, { workspaceId: (await findWorkspace(OWNER)).rowKey });
     await page.goto('/dashboard/settings');
     await page.getByRole('button', { name: 'Delete account', exact: true }).click();
     const dlg = page.getByRole('dialog', { name: 'Delete your account' });

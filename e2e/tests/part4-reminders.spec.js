@@ -14,7 +14,23 @@ const T2 = dummyEmail('t2r');
 let ws1; // the Starter account's Workspaces row
 let originalEnd;
 
-const sent = async (email) => String((await findWorkspace(email)).commitmentRemindersSent || '');
+const sentNow = async (email) => String((await findWorkspace(email)).commitmentRemindersSent || '');
+/**
+ * What the job has recorded as sent. When a different value is expected, waits for it and runs the job once more
+ * halfway (Azure runs one copy of a timer job at a time, so a run started right after another can be skipped).
+ */
+async function sent(email, want) {
+  if (want === undefined) return sentNow(email);
+  const end = Date.now() + 90_000;
+  let rerun = Date.now() + 40_000;
+  let v = await sentNow(email);
+  while (v !== want && Date.now() < end) {
+    await new Promise((r) => setTimeout(r, 5_000));
+    if (rerun && Date.now() > rerun) { rerun = 0; await runFunction('commitmentReminders'); }
+    v = await sentNow(email);
+  }
+  return v;
+}
 const bar = (page) => page.locator('div[role="status"]').filter({ hasText: /plan ends (in \d+ days|tomorrow)/ });
 
 async function moveEnd(rowKey, days, { clear = true } = {}) {
@@ -39,7 +55,7 @@ test.describe('Part 4: upgrade reminders', () => {
 
   test('4.1 + 4.6 Ends in 25 days: dashboard bar and one 30-day email', async ({ page }) => {
     await moveEnd(ws1.rowKey, 25);
-    expect(await sent(T1), 'the 30-day email was sent').toBe('30');
+    expect(await sent(T1, '30'), 'the 30-day email was sent').toBe('30');
     await signIn(page, T1);
     await expect(bar(page)).toContainText(/Your free Starter plan ends in 2[45] days, on .+\. After that it is \$19 a month on your card unless you upgrade or cancel\./);
     await expect(bar(page).getByRole('link', { name: 'Choose a plan' })).toBeVisible();
@@ -72,14 +88,14 @@ test.describe('Part 4: upgrade reminders', () => {
 
   test('4.7 Six days away: the bar comes back and the 7-day email is sent', async ({ page }) => {
     await moveEnd(ws1.rowKey, 6, { clear: false });
-    expect(await sent(T1)).toBe('30,7');
+    expect(await sent(T1, '30,7')).toBe('30,7');
     await signIn(page, T1);
     await expect(bar(page)).toContainText(/ends in [56] days/);
   });
 
   test('4.8 One day away: "ends tomorrow" and the 1-day email', async ({ page }) => {
     await moveEnd(ws1.rowKey, 1, { clear: false });
-    expect(await sent(T1)).toBe('30,7,1');
+    expect(await sent(T1, '30,7,1')).toBe('30,7,1');
     await signIn(page, T1);
     await expect(bar(page)).toContainText('ends tomorrow');
   });
@@ -88,7 +104,7 @@ test.describe('Part 4: upgrade reminders', () => {
     const ws2 = await findWorkspace(T2);
     const end2 = ws2.commitmentEndsAt;
     await moveEnd(ws2.rowKey, 25);
-    expect(await sent(T2)).toBe('30');
+    expect(await sent(T2, '30')).toBe('30');
     await signIn(page, T2);
     await expect(bar(page)).toContainText(new RegExp(`Your six-month plan ends in 2[45] days, on .+\\. It then continues month to month at \\$${PRICES.plus.monthly} a month\\.`));
     await patchWorkspace(ws2.rowKey, { commitmentEndsAt: end2, commitmentRemindersSent: '', commitmentReminderSentAt: '' }); // put it back
