@@ -13,7 +13,7 @@ These show as "manual / skipped" in the results.
 GitHub > **Actions** > **E2E dummy-user tests** > **Run workflow**.
 
 - *Site to test*: `https://yativerse.ai` while it is on Stripe test keys, or a preview address.
-- *Which parts*: leave empty for everything, or for example `part1 part3`.
+- *Which parts*: pick from the list (All parts, or one part).
 
 A full run takes about 20 to 30 minutes. When it finishes:
 
