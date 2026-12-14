@@ -10,8 +10,17 @@ on:
         description: Site to test (must be on Stripe test keys)
         default: https://yativerse.ai
       parts:
-        description: Which parts to run (e.g. "part1 part3"); empty = all
-        default: ''
+        description: Which parts to run
+        type: choice
+        default: All parts
+        options:
+          - All parts
+          - Part 1 (pages and prices)
+          - Part 2 (Starter plan)
+          - Part 3 (Plus and Pro)
+          - Part 4 (reminders)
+          - Part 6 (delete account)
+          - Part 8 (Spark seats)
 
 concurrency:
   group: e2e
@@ -47,7 +56,14 @@ jobs:
       - name: Run tests
         env:
           PARTS: ${{ inputs.parts }}
-        run: npx playwright test $PARTS
+        # "Part 3 (Plus and Pro)" -> part3; "All parts" -> every file
+        run: |
+          case "$PARTS" in
+            "Part "[0-9]*) FILES="part$(echo "$PARTS" | sed -E 's/^Part ([0-9]+).*/\1/')" ;;
+            *) FILES="" ;;
+          esac
+          echo "Running: ${FILES:-all parts}"
+          npx playwright test $FILES
       - name: Summary
         if: always()
         run: node summary.mjs >> "$GITHUB_STEP_SUMMARY"
