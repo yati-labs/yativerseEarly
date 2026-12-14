@@ -285,13 +285,13 @@ export default function PlanPage() {
               )}
 
               {cancelling && canManage && (
-                <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg bg-flow-stone px-3 py-2 text-sm">
-                  <AlertTriangle size={15} className="shrink-0" />
+                <div role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-flow-ink bg-flow-yellow px-4 py-3 text-sm font-semibold text-flow-ink">
+                  <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
                   <span className="flex-1">
                     {[captureCancelled && `Your ${freeStarter ? "free Starter plan" : "Thread plan"} ends ${endsLabel(p.cancellation.captureEndsAfterMonth)}.`, sparkCancelled && `Spark ends ${endsLabel(p.cancellation.sparkEndsAfterMonth)}.`].filter(Boolean).join(" ")}{" "}
                     Changed your mind? Keep your plan, or pick a plan below to upgrade instead.
                   </span>
-                  <button className={btn} disabled={busy} onClick={keepPlan}>Keep my plan</button>
+                  <button className="inline-flex items-center rounded-full bg-flow-ink px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60" disabled={busy} onClick={keepPlan}>Keep my plan</button>
                 </div>
               )}
 
