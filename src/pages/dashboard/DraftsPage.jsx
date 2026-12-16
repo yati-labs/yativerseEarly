@@ -257,12 +257,12 @@ export default function DraftsPage({ embedded = false, forcedTab = null }) {
     try {
       if (!d.contact_email) {
         const ok = window.confirm(
-          "This contact has no email address.\n\nTry to unlock it via Apollo and then send?"
+          "This contact has no email address.\n\nTry to unlock it via Spark and then send?"
         );
         if (!ok) return;
         const unlocked = await unlockContactEmail(d.object_id);
         if (!unlocked.unlocked) {
-          showToast(unlocked.message || "Email not available via Apollo. Add it in the Contacts tab.", "error");
+          showToast(unlocked.message || "Email not available via Spark. Add it in the Contacts tab.", "error");
           return;
         }
       }
@@ -468,7 +468,7 @@ export default function DraftsPage({ embedded = false, forcedTab = null }) {
                   {!d.contact_email && !offline && (
                     <div className="mb-4 flex items-start gap-2 rounded-xl border border-flow-ink/15 bg-flow-stone px-4 py-3 text-xs text-flow-ink">
                       <AlertCircle size={14} className="mt-0.5 shrink-0" />
-                      This contact has no email address. Approving will try to unlock it through Apollo first.
+                      This contact has no email address. Approving will try to unlock it through Spark first.
                     </div>
                   )}
 
