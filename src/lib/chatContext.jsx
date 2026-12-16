@@ -37,7 +37,7 @@ const DEMO_MESSAGES = {
   ],
   'demo-2': [
     { role: 'user',      content: 'Find VP-level ops contacts at logistics firms' },
-    { role: 'assistant', content: "Running prospecting for VP Operations contacts at logistics companies. I'll search Apollo for matching profiles and score them against your ICP." },
+    { role: 'assistant', content: "Running prospecting for VP Operations contacts at logistics companies. I'll search Spark for matching profiles and score them against your ICP." },
     { role: 'user',      content: 'How many contacts did we find?' },
     { role: 'assistant', content: 'Found 5 contacts — 2 scored High, 2 Medium, 1 Low. The High-score leads are James Mitchell (CEO/COO, Priority Logistics) and Sarah Chen (VP Operations, FleetTrack Pro).' },
     { role: 'user',      content: 'Generate outreach for the high-score ones' },
