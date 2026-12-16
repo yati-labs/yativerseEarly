@@ -14,6 +14,10 @@ export default function DeleteAccountPage() {
           <li><strong>On the web:</strong> <Link className="underline" to="/login">sign in to the dashboard</Link> and choose <strong>Delete account</strong>.</li>
           <li><strong>By email:</strong> write to <PrivacyEmail /> from the address you signed up with and ask us to delete your account.</li>
         </ul>
+        <p>
+          <strong>Before you delete:</strong> if you use a Thread, unpair it in the app first (Thread tab → … → Unpair Thread).
+          Otherwise it stays locked to your email and can't be paired with another account.
+        </p>
         <H2 id="what">What is deleted</H2>
         <p>
           We delete your account, recordings, transcripts, notes, Spark conversations and connected-app data. Deleting your account

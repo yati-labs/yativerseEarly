@@ -69,7 +69,7 @@ export function DeleteDialog({ onClose, nowOnly = false, scheduledFor = '' }) {
             <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-flow-ink/75">
               <li>Your saved cards are removed. Months you already paid for are not refunded.</li>
               <li>Deleting does not give you the 30-day export window that follows a plan ending. Export your notes and transcripts first.</li>
-              <li>Your Thread device stays yours.</li>
+              <li>Using a Thread? Unpair it in the yAtIverse app first (Thread tab → … → Unpair Thread), or it stays locked to this email.</li>
               <li>If you share a Spark Business workspace, it ends for everyone on it.</li>
             </ul>
             <label htmlFor="delete-confirm" className="mt-4 block text-xs font-medium text-flow-ink/80">Type DELETE to confirm</label>
