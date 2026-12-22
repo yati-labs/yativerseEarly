@@ -13,6 +13,7 @@ import { saveSelection } from "../lib/orderFlow";
 import SparkWallet from "../components/dashboard/SparkWallet";
 import { requestScaleQuote } from "../lib/orderApi";
 import { SPARK_COPY, sparkName } from "../lib/catalog";
+import { appleBilled, appleBilledText } from "../lib/appleBilling";
 import { CAPTURE, SPARK, SPARK_SCALE, DEVICES, FLAGS, FOUNDER_OS_VALUE, CHANGE_PRICES, CAPTURE_RANK, getCapture, getSpark, toCredits, usd } from "../lib/catalog";
 import { SAMPLE_ENTITLEMENTS } from "../lib/sampleRingData";
 
@@ -167,7 +168,10 @@ export default function PlanPage() {
   const orderLink = FLAGS.ordersEnabled ? "/order" : "/yati-flow";
   const canManage = Boolean(p) && ent?.isOwner !== false && !demo;
   const pending = p?.pendingChange || null;
-  const captureCancelled = p?.cancellation?.captureEndsAfterMonth != null;
+  // Plans bought in the iPhone app are billed by Apple: only Apple can change or cancel them, so no buttons for them here.
+  const apple = appleBilled(p);
+  // The free website Starter that an Apple plan replaced also has an end date. It is not theirs to keep: that would be a second bill.
+  const captureCancelled = !apple.thread && p?.cancellation?.captureEndsAfterMonth != null;
   const sparkCancelled = p?.cancellation?.sparkEndsAfterMonth != null;
   const cancelling = captureCancelled || sparkCancelled;
   // What "Keep my plan" (and an upgrade made while a cancellation is scheduled) takes back.
@@ -176,17 +180,19 @@ export default function PlanPage() {
   const endsLabel = (month) => (month === (p?.billedMonths || 1) && p?.cycle?.endsAt ? `on ${fmtDate(p.cycle.endsAt)}` : `after billing month ${month}`);
   const freeStarter = captureId === "capture-starter";
   // Someone with no active plan (free trial, or plans that ended) can add one here and pay in the secure checkout.
-  const noPlan = Boolean(ent) && !demo && ent.isOwner !== false && (!p || (p.planIds || []).length === 0);
+  const hasWebPlan = (Boolean(captureId) && !apple.thread) || (Boolean(sparkId) && !apple.spark);
+  const noPlan = Boolean(ent) && !demo && ent.isOwner !== false && !hasWebPlan;
   const canBuy = noPlan && FLAGS.ordersOpen && FLAGS.planCheckout;
   const ownsDevice = Boolean(ent?.ownsDevice);
   function buyPlan(extra) {
     saveSelection({ deviceId: "", commitment: "none", captureId: null, sparkId: null, ...extra });
     navigate("/checkout");
   }
-  const inCommitment = Boolean(p?.commitment) && (p.billedMonths || 1) < p.commitment.months;
+  const inCommitment = !apple.thread && Boolean(p?.commitment) && (p.billedMonths || 1) < p.commitment.months;
 
   // Why a Thread plan button is not offered, or null when it is.
   function captureBlock(id) {
+    if (apple.thread) return "Your Thread plan is billed by Apple. Change it in the iPhone app.";
     if (!captureId) return canBuy && ownsDevice ? null : "A Thread plan comes with a Thread device.";
     if (CAPTURE_RANK[id] < CAPTURE_RANK[captureId] && inCommitment) return `You can move down to this smaller plan once your six-month enrollment ends${p.commitment.endsAt ? " on " + fmtDate(p.commitment.endsAt) : ""}. Until then your current plan stays.`;
     return null;
@@ -295,6 +301,13 @@ export default function PlanPage() {
                 </div>
               )}
 
+              {(apple.thread || apple.spark) && (
+                <div className="mt-4 flex items-start gap-2 rounded-lg bg-flow-stone px-3 py-2 text-sm">
+                  <Info size={15} className="mt-0.5 shrink-0" />
+                  <span>{appleBilledText(p, fmtDate)}</span>
+                </div>
+              )}
+
               {pending && (
                 <div className="mt-4 flex items-start gap-2 rounded-lg bg-flow-stone px-3 py-2 text-sm">
                   <Info size={15} className="mt-0.5 shrink-0" />
@@ -362,7 +375,7 @@ export default function PlanPage() {
               })}
             </div>
 
-            {canManage && captureId && !inCommitment && !pending && !cancelling && getCapture(captureId)?.price > 0 && Boolean(p?.commitment) && (
+            {canManage && captureId && !apple.thread && !inCommitment && !pending && !cancelling && getCapture(captureId)?.price > 0 && Boolean(p?.commitment) && (
               <div className="mt-4 rounded-2xl border border-flow-ink/10 bg-flow-white p-5 text-sm">
                 <p className="font-semibold">Your six-month enrollment has ended, so your Thread plan is {usd(CHANGE_PRICES.capture[captureId])}/mo.</p>
                 <p className="mt-1 text-flow-ink/75">Sign up for another six months for {usd(getCapture(captureId).price * 6)} up front ({usd(getCapture(captureId).price)}/mo), charged on your next billing date.</p>
@@ -370,17 +383,17 @@ export default function PlanPage() {
               </div>
             )}
 
-            {p?.spark?.usageBased && canManage && <div className="mt-8"><SparkWallet /></div>}
+            {p?.spark?.usageBased && canManage && <div className="mt-8"><SparkWallet cardOnFile={hasWebPlan} /></div>}
             <h3 className="dsp mb-3 mt-8 text-xl font-bold">Spark<InfoTip title="Spark Business">Priced per user per month, 1 to 5 users, with 250 usage credits per user each month. Your price pays for the agent seat and support; credits are what it spends on AI and data. Adding users starts right away and you pay only for the days left in your billing month. Fewer users starts at your next billing month. For 6 or more, ask for Spark Scale.</InfoTip></h3>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {SPARK.map((sp) => {
-                const can = canManage && sparkId !== sp.id && !pending;
+                const can = canManage && hasWebPlan && sparkId !== sp.id && !pending;
                 const total = sp.price * newUsers;
                 return (
                   <div key={sp.id} className="sm:col-span-2">
                     <PlanOption name={sp.name} price={sp.price}
                       lines={[SPARK_COPY.tagline, ...SPARK_COPY.bullets, `${newUsers} user${newUsers === 1 ? "" : "s"}: ${usd(total)}/mo, ${toCredits(newUsers * sp.creditPerUser)} credits/mo`]} current={sparkId === sp.id}
-                      action={(can || canBuy) ? (
+                      action={apple.spark ? <p className="text-xs text-flow-ink/70">Spark is billed by Apple. Change it in the iPhone app.</p> : (can || canBuy) ? (
                         <div className="space-y-3">
                           <div className="flex items-center gap-3 text-sm">
                             <span>Users</span>
@@ -443,7 +456,7 @@ export default function PlanPage() {
               </div>
             )}
 
-            {canManage && p.planIds?.length > 0 && (
+            {canManage && hasWebPlan && (
               <div className="mt-8">
                 <h3 className="dsp mb-2 text-xl font-bold">Payment method<InfoTip title="Paying with a different card">Your plan, upgrades and automatic top-ups are charged to the card on file. Add a new card and choose it as the one to use. The card page is run by Stripe; we never see your card number.</InfoTip></h3>
                 <p className="mb-3 text-sm text-flow-ink/75">Want to pay with a different card? Add it on Stripe's secure page and we will use it from your next charge.</p>
@@ -453,16 +466,16 @@ export default function PlanPage() {
                 }}>{cardBusy ? "Opening…" : "Update payment method"}</button>
               </div>
             )}
-            {canManage && (p.planIds?.length > 0) && !pending && !cancelling && (
+            {canManage && hasWebPlan && !pending && !cancelling && (
               <div className="mt-8">
                 <h3 className="dsp mb-2 text-xl font-bold">Cancel<InfoTip title="What happens when I cancel">Spark ends after the billing month you paid for. A paid Thread plan keeps working until the six months you paid for are over (nothing more is charged, and the prepaid months are not refunded), or until the end of the month you paid for if you are month to month. You keep your device and basic access, and you can undo before it takes effect.</InfoTip></h3>
                 <p className="mb-3 text-sm text-flow-ink/75">Spark ends after the month you have paid for. A paid Thread plan ends when the six months you paid for are over, with nothing more to pay; a free Starter plan ends after the current month. You keep your device.</p>
                 <div className="flex flex-wrap gap-3">
-                  {sparkId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "spark", title: "Cancel Spark", text: "Spark will end after the month you have already paid for. Your Thread plan continues." })}>Cancel Spark</button>}
-                  {captureId && (freeStarter
+                  {sparkId && !apple.spark && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "spark", title: "Cancel Spark", text: "Spark will end after the month you have already paid for. Your Thread plan continues." })}>Cancel Spark</button>}
+                  {captureId && !apple.thread && (freeStarter
                     ? <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "capture", title: "Cancel your free Starter plan", text: `Your free Starter plan ends ${p?.cycle?.endsAt ? "on " + fmtDate(p.cycle.endsAt) : "at the end of this billing month"}. Nothing is charged, now or later: you will not move to the ${usd(CHANGE_PRICES.capture["capture-starter"])} a month price that starts after the six free months. You keep your Thread and what you paid for it. When it ends, your account moves to Basic access: Founder OS insights and meeting prep switch off. You can undo this until then, and later you can add a plan at its regular price.` })}>Cancel Starter plan</button>
                     : <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "capture", title: "Cancel your Thread plan", text: "Your Thread plan will end after the month you have paid for, or when your prepaid six months end if that is later. Nothing more is charged, and the prepaid months are not refunded." })}>Cancel Thread plan</button>)}
-                  {sparkId && captureId && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "all", title: "Cancel everything", text: "Spark and your Thread plan will both end on their dates. You keep your device and Basic Founder OS." })}>Cancel everything</button>}
+                  {sparkId && captureId && !apple.spark && !apple.thread && <button className={btn} onClick={() => setConfirm({ kind: "cancel", target: "all", title: "Cancel everything", text: "Spark and your Thread plan will both end on their dates. You keep your device and Basic Founder OS." })}>Cancel everything</button>}
                 </div>
               </div>
             )}

@@ -14,6 +14,7 @@ const SECTIONS = [
     ['How do I connect Gmail, Calendar, Slack or HubSpot?', 'Settings, then Connected accounts, then Connect next to the service. You approve access on the service’s own page and can disconnect any time.'],
   ] },
   { title: 'Billing', items: [
+    ['I subscribed in the iPhone app. How do I change or cancel?', 'Apple bills that plan, so change or cancel it with Apple: on your iPhone open Settings, tap your name, then Subscriptions. Deleting your yAtIverse account does not cancel it.'],
     ['What is a billing month?', 'Your billing month starts on the day your plan was activated and runs to the same day next month. Monthly limits and credits reset on that day, not on the 1st.'],
     ['How do upgrades work?', 'An upgrade starts right away and you pay only for the days left in your billing month (just the difference if you already pay for the plan). Your billing date does not move, and from then on you pay the full price.'],
     ['What happens if I move to a smaller plan or remove Spark users?', 'It starts at your next billing month and nothing is charged today. Your current plan keeps working until then.'],
@@ -23,7 +24,7 @@ const SECTIONS = [
   ] },
   { title: 'Spark and usage credits', items: [
     ['What are credits?', 'Credits pay for the AI and data Spark uses when it works for you. Bigger jobs use more. Each Spark user gets 250 credits every billing month.'],
-    ['Do unused credits roll over?', 'Included monthly credits do not roll over. Credits you add yourself last 12 months and are used after the included ones.'],
+    ['Do unused credits roll over?', 'Included monthly credits do not roll over. Credits you add on the website last 12 months; credits bought in the iPhone app do not expire. Both are used after the included ones.'],
     ['What is automatic top-up?', 'Optional. When your balance drops below 50 credits we charge your saved card for the pack you choose, never above the monthly limit you set. You can turn it off any time.'],
     ['What if credits run out?', 'Spark jobs pause until you add credits or your included credits renew. Work already finished is charged.'],
   ] },
