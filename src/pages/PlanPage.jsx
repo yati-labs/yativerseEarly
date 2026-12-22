@@ -180,7 +180,8 @@ export default function PlanPage() {
   const endsLabel = (month) => (month === (p?.billedMonths || 1) && p?.cycle?.endsAt ? `on ${fmtDate(p.cycle.endsAt)}` : `after billing month ${month}`);
   const freeStarter = captureId === "capture-starter";
   // Someone with no active plan (free trial, or plans that ended) can add one here and pay in the secure checkout.
-  const hasWebPlan = (Boolean(captureId) && !apple.thread) || (Boolean(sparkId) && !apple.spark);
+  // A free website Starter plan under an Apple plan still runs in Stripe, though the page shows only the Apple plan.
+  const hasWebPlan = p?.billing?.website ?? ((Boolean(captureId) && !apple.thread) || (Boolean(sparkId) && !apple.spark));
   const noPlan = Boolean(ent) && !demo && ent.isOwner !== false && !hasWebPlan;
   const canBuy = noPlan && FLAGS.ordersOpen && FLAGS.planCheckout;
   const ownsDevice = Boolean(ent?.ownsDevice);
@@ -387,13 +388,14 @@ export default function PlanPage() {
             <h3 className="dsp mb-3 mt-8 text-xl font-bold">Spark<InfoTip title="Spark Business">Priced per user per month, 1 to 5 users, with 250 usage credits per user each month. Your price pays for the agent seat and support; credits are what it spends on AI and data. Adding users starts right away and you pay only for the days left in your billing month. Fewer users starts at your next billing month. For 6 or more, ask for Spark Scale.</InfoTip></h3>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
               {SPARK.map((sp) => {
-                const can = canManage && hasWebPlan && sparkId !== sp.id && !pending;
+                const sparkInApp = apple.spark || (apple.thread && hasWebPlan); // the ending Starter subscription cannot take Spark on
+                const can = canManage && hasWebPlan && !sparkInApp && sparkId !== sp.id && !pending;
                 const total = sp.price * newUsers;
                 return (
                   <div key={sp.id} className="sm:col-span-2">
                     <PlanOption name={sp.name} price={sp.price}
                       lines={[SPARK_COPY.tagline, ...SPARK_COPY.bullets, `${newUsers} user${newUsers === 1 ? "" : "s"}: ${usd(total)}/mo, ${toCredits(newUsers * sp.creditPerUser)} credits/mo`]} current={sparkId === sp.id}
-                      action={apple.spark ? <p className="text-xs text-flow-ink/70">Spark is billed by Apple. Change it in the iPhone app.</p> : (can || canBuy) ? (
+                      action={sparkInApp ? <p className="text-xs text-flow-ink/70">{apple.spark ? "Spark is billed by Apple. Change it in the iPhone app." : sparkId ? "Your Thread plan is billed by Apple. To change Spark, email support@yativerse.ai." : "Your Thread plan is billed by Apple. Add Spark in the iPhone app."}</p> : (can || canBuy) ? (
                         <div className="space-y-3">
                           <div className="flex items-center gap-3 text-sm">
                             <span>Users</span>
@@ -466,7 +468,7 @@ export default function PlanPage() {
                 }}>{cardBusy ? "Opening…" : "Update payment method"}</button>
               </div>
             )}
-            {canManage && hasWebPlan && !pending && !cancelling && (
+            {canManage && ((sparkId && !apple.spark) || (captureId && !apple.thread)) && !pending && !cancelling && (
               <div className="mt-8">
                 <h3 className="dsp mb-2 text-xl font-bold">Cancel<InfoTip title="What happens when I cancel">Spark ends after the billing month you paid for. A paid Thread plan keeps working until the six months you paid for are over (nothing more is charged, and the prepaid months are not refunded), or until the end of the month you paid for if you are month to month. You keep your device and basic access, and you can undo before it takes effect.</InfoTip></h3>
                 <p className="mb-3 text-sm text-flow-ink/75">Spark ends after the month you have paid for. A paid Thread plan ends when the six months you paid for are over, with nothing more to pay; a free Starter plan ends after the current month. You keep your device.</p>
