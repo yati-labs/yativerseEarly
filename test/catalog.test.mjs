@@ -1,7 +1,8 @@
 // Prices the website shows must match the pricing model. Run: npm test  (uses Node's built-in test runner, nothing to install)
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { computeQuote, PRICING_FLAGS, toCredits, CHANGE_PRICES } from '../src/lib/catalog.js'
+import { readFileSync } from 'node:fs'
+import { computeQuote, creditPacks, PRICING_FLAGS, toCredits, CHANGE_PRICES } from '../src/lib/catalog.js'
 
 const q = (sel) => computeQuote({ deviceId: 'thread-one', commitment: '6', ...sel })
 
@@ -48,7 +49,20 @@ test('Spark Business is $249 per user, no discount, and users multiply it', () =
   assert.equal(two.spark, 498)
 })
 
-test('credits: 1 credit is $0.20', () => {
+test('monthly allowance in credits', () => {
   assert.equal(toCredits(50), '250')
   assert.equal(toCredits(250), '1,250')
+})
+
+test('extra credits: packs come from the server, and an older server still shows what it sells', () => {
+  const packs = [{ dollars: 50, credits: 50 }, { dollars: 100, credits: 100 }]
+  assert.deepEqual(creditPacks({ topUpPacks: packs, topUpOptions: [50, 100] }), packs)
+  assert.deepEqual(creditPacks({ topUpOptions: [50] }), [{ dollars: 50, credits: 250 }])
+  assert.deepEqual(creditPacks(null), [])
+})
+
+test('customers are never shown a dollar value for a credit', () => {
+  for (const f of ['lib/catalog.js', 'pages/PlanPage.jsx', 'pages/Order.jsx', 'pages/dashboard/HelpPage.jsx', 'components/dashboard/SparkWallet.jsx', 'legal/termsText.jsx']) {
+    assert.doesNotMatch(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), /\$0\.20|of listed usage/, f)
+  }
 })

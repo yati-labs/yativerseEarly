@@ -4,7 +4,7 @@ import { getStripe } from '../../lib/stripe'
 import { dismissScalePrompt, getSparkWallet, saveSparkAutoTopUp, startSparkTopUp } from '../../lib/api'
 import { requestScaleQuote } from '../../lib/orderApi'
 import { getStoredEmail } from '../../lib/api'
-import { toCredits } from '../../lib/catalog'
+import { creditPacks, toCredits } from '../../lib/catalog'
 import InfoTip from '../InfoTip'
 import { track } from '../../lib/tracking'
 import { Meter } from './UsageMeters'
@@ -13,7 +13,7 @@ const cr = (d) => `${toCredits(d)} credits`
 const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')
 
-/** Spark Business usage credit: balance, what expires when, add credit by card, optional automatic top-up. Owner only. */
+/** Spark Business credits: balance, what expires when, buy more by card, optional automatic top-up. Owner only. */
 export default function SparkWallet() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -31,18 +31,20 @@ export default function SparkWallet() {
   }, [])
 
   if (error) return <p className="rounded-2xl bg-flow-stone p-4 text-sm">{error}</p>
-  if (!data) return <p className="text-sm text-flow-ink/70">Loading your Spark credit…</p>
+  if (!data) return <p className="text-sm text-flow-ink/70">Loading your Spark credits…</p>
   const w = data.wallet
   const auto = w.auto
+  const packs = creditPacks(w)
+  const n0 = (n) => Number(n).toLocaleString('en-US')
 
-  async function buy(amount) {
+  async function buy(pack) {
     setBusy(true); setError('')
-    track('spark_topup_start', { value: amount, currency: 'USD' })
-    try { setPay(await startSparkTopUp(amount)) } catch (e) { setError(e.message) } finally { setBusy(false) }
+    track('spark_topup_start', { value: pack.dollars, currency: 'USD' })
+    try { setPay(await startSparkTopUp(pack)) } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
   async function saveAuto(patch) {
     setBusy(true); setError('')
-    try { await saveSparkAutoTopUp(patch); await load() } catch (e) { setError(e.message) } finally { setBusy(false) }
+    try { await saveSparkAutoTopUp({ ...patch, packVersion: w.packVersion }); await load() } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
 
   const scale = !scaleGone && data.scalePrompt
@@ -52,10 +54,9 @@ export default function SparkWallet() {
   }
 
   return (
-    <section aria-label="Spark usage credit" className="rounded-2xl border border-flow-ink/10 bg-flow-white p-5">
-      <h3 className="dsp text-xl font-bold">Spark usage credit<InfoTip title="What are credits?">Credits pay for the AI and data Spark uses when it works for you. 1 credit is $0.20 of usage. Each Spark user gets 250 credits every billing month; unused included credits do not roll over.</InfoTip></h3>
+    <section aria-label="Spark credits" className="rounded-2xl border border-flow-ink/10 bg-flow-white p-5">
+      <h3 className="dsp text-xl font-bold">Spark credits<InfoTip title="What are credits?">Credits pay for the AI and data Spark uses when it works for you. Bigger jobs use more. Each Spark user gets 250 credits every billing month; unused included credits do not roll over.</InfoTip></h3>
       <p className="mt-2 text-3xl font-bold">{toCredits(w.availableDollars)} <span className="text-sm font-normal text-flow-ink/70">credits available</span></p>
-      <p className="text-xs text-flow-ink/60">1 credit is $0.20 of usage at list rates.</p>
       {(() => {
         const n = (d) => Math.round(Number(d || 0) / 0.2), used = n(w.spentThisCycleDollars), total = n(Number(w.availableDollars) + Number(w.spentThisCycleDollars))
         const pct = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0
@@ -70,16 +71,16 @@ export default function SparkWallet() {
         </div>
       )}
       <ul className="mt-3 space-y-1 text-sm text-flow-ink/75">
-        <li>{cr(w.includedDollars)} included this month{w.includedExpiresAt ? `, renews ${day(w.includedExpiresAt)}. Unused included credit does not roll over.` : '.'}</li>
-        <li>{cr(w.paidDollars)} added by you{w.paidLots.length ? `. Earliest expiry ${day(w.paidLots[0].expiresAt)}; added credit lasts 12 months.` : '.'}</li>
+        <li>{cr(w.includedDollars)} included this month{w.includedExpiresAt ? `, renews ${day(w.includedExpiresAt)}. Unused included credits do not roll over.` : '.'}</li>
+        <li>{cr(w.paidDollars)} added by you{w.paidLots.length ? `. Earliest expiry ${day(w.paidLots[0].expiresAt)}; added credits last 12 months.` : '.'}</li>
         <li>{cr(w.spentThisCycleDollars)} used this month.</li>
       </ul>
 
-      <h4 className="mt-5 font-display text-sm font-bold">Add credit<InfoTip title="Added credit">Credits you add last 12 months and are used after your included credits. They are not refundable except where the law requires.</InfoTip></h4>
+      <h4 className="mt-5 font-display text-sm font-bold">Add credits<InfoTip title="Added credits">Credits you add last 12 months and are used after your included credits. They are not refundable except where the law requires.</InfoTip></h4>
       <div className="mt-2 flex flex-wrap gap-2">
-        {w.topUpOptions.map((a) => <button key={a} disabled={busy} className="btn-ghost !px-5 !py-2.5 text-sm" onClick={() => buy(a)}>Add {toCredits(a)} credits (${a})</button>)}
+        {packs.map((p) => <button key={p.dollars} disabled={busy} className="btn-ghost !px-5 !py-2.5 text-sm" onClick={() => buy(p)}>{n0(p.credits)} credits for ${p.dollars}</button>)}
       </div>
-      <p className="mt-2 text-xs text-flow-ink/70">Credit is added after your card payment succeeds. Prices before tax.</p>
+      <p className="mt-2 text-xs text-flow-ink/70">Credits are added after your card payment succeeds. Prices before tax.</p>
       {pay && (
         <div className="mt-4 overflow-hidden rounded-2xl bg-white">
           <EmbeddedCheckoutProvider stripe={getStripe()} options={{ fetchClientSecret: async () => pay.clientSecret }}>
@@ -88,13 +89,13 @@ export default function SparkWallet() {
         </div>
       )}
 
-      <h4 className="mt-5 font-display text-sm font-bold">Automatic top-up<InfoTip title="How it works">When you drop below 50 credits we charge your saved card for the amount you choose, never above your monthly limit. If the charge fails nothing is added and we email you once a day at most.</InfoTip></h4>
-      <p className="mt-1 text-xs text-flow-ink/70">Off unless you turn it on. When you drop below 50 credits we add the amount you choose, never more than your monthly limit.</p>
+      <h4 className="mt-5 font-display text-sm font-bold">Automatic top-up<InfoTip title="How it works">When you drop below 50 credits we charge your saved card for the pack you choose, never above your monthly limit. If the charge fails nothing is added and we email you once a day at most.</InfoTip></h4>
+      <p className="mt-1 text-xs text-flow-ink/70">Off unless you turn it on. When you drop below 50 credits we charge your saved card for the pack you choose, never more than your monthly limit.</p>
       <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={auto.enabled} disabled={busy} onChange={(e) => saveAuto({ enabled: e.target.checked })} /> Turn on automatic top-up</label>
       {auto.enabled && (
         <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-          <label>Add <select value={auto.amountDollars} disabled={busy} onChange={(e) => saveAuto({ amountDollars: Number(e.target.value) })}>{w.topUpOptions.map((a) => <option key={a} value={a}>{toCredits(a)} credits (${a})</option>)}</select></label>
-          <label>Monthly limit <select value={auto.monthlyCapDollars} disabled={busy} onChange={(e) => saveAuto({ monthlyCapDollars: Number(e.target.value) })}>{[50, 100, 250, 500].map((a) => <option key={a} value={a}>{toCredits(a)} credits (${a})</option>)}</select></label>
+          <label>Add <select value={auto.amountDollars} disabled={busy} onChange={(e) => saveAuto({ amountDollars: Number(e.target.value) })}>{packs.map((p) => <option key={p.dollars} value={p.dollars}>{n0(p.credits)} credits for ${p.dollars}</option>)}</select></label>
+          <label>Monthly limit <select value={auto.monthlyCapDollars} disabled={busy} onChange={(e) => saveAuto({ monthlyCapDollars: Number(e.target.value) })}>{[50, 100, 250, 500].map((a) => <option key={a} value={a}>${a}</option>)}</select></label>
         </div>
       )}
 
@@ -102,7 +103,7 @@ export default function SparkWallet() {
         <details className="mt-5 text-sm">
           <summary className="cursor-pointer font-semibold">Recent activity</summary>
           <ul className="mt-2 space-y-1 text-flow-ink/75">
-            {data.ledger.map((l, i) => <li key={i}>{day(l.at)} · {l.kind === 'usage' ? 'Spark usage' : l.kind === 'topup' ? 'Credit added' : l.kind === 'reversal' ? 'Charge reversed' : 'Monthly credit'} · {cr(l.dollars)}</li>)}
+            {data.ledger.map((l, i) => <li key={i}>{day(l.at)} · {l.kind === 'usage' ? 'Spark usage' : l.kind === 'topup' ? 'Credits added' : l.kind === 'reversal' ? 'Charge reversed' : 'Monthly credits'} · {cr(l.dollars)}</li>)}
           </ul>
         </details>
       )}

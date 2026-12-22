@@ -269,7 +269,7 @@ export default function Order() {
                       {on && q.tooManyUsers && <p className="mt-3 font-body text-sm font-semibold">Spark Business is for 1 to 5 users. For 6 or more, ask us for a Spark Scale quote below.</p>}
                       <details className="mt-4">
                         <summary className="cursor-pointer text-sm font-semibold underline underline-offset-4">250 usage credits per user / month. How do they work?</summary>
-                        <p className="mt-2 font-body text-sm leading-6 text-flow-ink/75">Spark uses credits for AI and data. One credit represents $0.20 of usage at list rates. Your seat price includes 250 credits each month; top-ups cost extra. Included credits do not roll over. Purchased credits last 12 months. This allowance is separate from Founder OS AI assists.</p>
+                        <p className="mt-2 font-body text-sm leading-6 text-flow-ink/75">Spark uses credits for AI and data. Bigger jobs use more. Your seat price includes 250 credits each month; top-ups cost extra. Included credits do not roll over. Purchased credits last 12 months. This allowance is separate from Founder OS AI assists.</p>
                         <p className="mt-2 font-body text-sm leading-6 text-flow-ink/75">Research costs vary by the work requested. Credits do not promise a fixed number of leads, contacts or meetings. Spark is billed monthly and can be cancelled monthly.</p>
                       </details>
                     </div>

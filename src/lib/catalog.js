@@ -49,7 +49,8 @@ export const CAPTURE = [
   { id: 'capture-pro', name: 'Pro plan', price: 29, reference: 49, minutes: 'Unlimited transcription minutes', storage: '15 GB', credits: 10 },
 ]
 
-// Spark Business: priced per named user. Each user brings $50 of Spark usage credit every month. Keep in sync with yati-api orderPricing.js.
+// Spark Business: priced per named user. creditPerUser is the server's internal dollar figure for the 250 credits each user
+// gets every month; show it with toCredits, never as dollars. Keep in sync with yati-api orderPricing.js.
 export const SPARK = [
   { id: 'spark-business', name: 'Spark Business', perUser: true, price: 249, intro: 125, feedback: 174, creditPerUser: 50, minUsers: 1, maxUsers: 5, storage: '2 GB', credits: 200 },
 ]
@@ -69,14 +70,16 @@ export const SPARK_COPY = {
   bullets: ['Researches companies and contacts', 'Drafts outreach you approve before it sends', 'Keeps your CRM up to date'],
   credit: 'Includes 250 usage credits per user, every month. Add more any time.',
   covers: 'Your $249 pays for the Spark sales agent seat: prospect research, outreach drafts, CRM updates and team support. The 250 monthly credits are what the agent spends on AI and data when it works for you.',
-  creditExplain: '1 credit is $0.20 of usage at list rates.',
   noQuotas: 'No separate prospect or task quotas; usage charges apply.',
   scale: 'Spark Scale: tailored CRM, revenue and operational workflows. Contact sales for a scoped quote.',
 }
 
-// Usage is shown in credits so nobody has to think in cents. 1 credit = $0.20 of usage at list rates.
+// People only ever see credits. The server sends USAGE and balances in internal dollars; toCredits turns those into credits.
+// It is NOT the price of extra credits (that is $1 a credit): for a pack, use creditPacks below.
 export const CREDIT_DOLLARS = 0.2
 export const toCredits = (dollars) => Math.round(Number(dollars || 0) / CREDIT_DOLLARS).toLocaleString('en-US')
+/** The extra-credit packs on sale, from the server: [{ dollars, credits }]. A server from before the packs changed sends only prices, at 5 credits a dollar. */
+export const creditPacks = (wallet) => (wallet && wallet.topUpPacks) || ((wallet && wallet.topUpOptions) || []).map((d) => ({ dollars: d, credits: d * 5 }))
 
 export const sparkUsersOf = (sel) => {
   const spark = SPARK.find((s) => s.id === sel.sparkId)

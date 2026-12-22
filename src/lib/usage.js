@@ -9,7 +9,7 @@ const MAX_AGE = 120_000
 /**
  * What the person has used this billing month: Spark credits (owner of a Spark Business plan) and Thread minutes (a plan with a minute limit).
  * Returns { credits: { left, used, total, pct }|null, minutes: { used, cap, pct }|null, cycle: { startsAt, endsAt }|null, loading }.
- * 1 credit = $0.20 of usage. Quietly returns nothing for a part it cannot read, so the page never breaks because of a meter.
+ * Quietly returns nothing for a part it cannot read, so the page never breaks because of a meter.
  */
 export function useUsage() {
   const { data: ent } = useEntitlements()
