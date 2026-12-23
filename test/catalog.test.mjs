@@ -76,3 +76,12 @@ test('plans billed by Apple are named, dated, and pointed at Apple', async () =>
   assert.deepEqual(appleBilled({ planIds: ['capture-plus'] }), { thread: false, spark: false }) // an older server says nothing about billing
   assert.deepEqual(appleBilled(null), { thread: false, spark: false })
 })
+
+test('18 and older only: no page still allows or mentions teen users', async () => {
+  const { readFileSync } = await import('node:fs')
+  for (const f of ['src/legal/termsText.jsx', 'src/pages/PrivacyPolicy.jsx', 'src/pages/Checkout.jsx', 'src/pages/Order.jsx', 'src/components/dashboard/AccountGate.jsx']) {
+    const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(text, /13\s?(–|-|to)\s?17|under 13|teen|parental/i, f)
+    assert.match(text, /18 (years old|or older)/, f)
+  }
+})

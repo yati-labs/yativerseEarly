@@ -3,11 +3,11 @@ import LegalLayout from "../legal/LegalLayout";
 import { FLAGS } from "../lib/catalog";
 import TermsBody, { TERMS_TOC } from "../legal/termsText";
 
-// Terms of Service, version 2026-12-10 (the review draft supplied on 10 Dec 2026; the text is in src/legal/termsText.jsx).
+// Terms of Service, version 2026-12-22 (the review draft of 10 Dec 2026 with later changes; the text is in src/legal/termsText.jsx).
 // Shown with a review banner and noindex until VITE_POLICY_APPROVED is set. Keep the version string below in step with the text:
 // the checkout, the app and the API record which version a person accepted.
-export const TERMS_VERSION = "2026-12-10";
-export const TERMS_EFFECTIVE = "December 10, 2026";
+export const TERMS_VERSION = "2026-12-22";
+export const TERMS_EFFECTIVE = "December 22, 2026";
 
 export default function Terms() {
   return (

@@ -19,7 +19,7 @@ export function createOrderCheckout({ email, selection, consent, age = {} }) {
   return request('/api/checkout/order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, selection, consent, ...age }), // age: { ageConfirmed, teenUser, guardianName, guardianConfirmed, termsVersion } (Terms 3.3)
+    body: JSON.stringify({ email, selection, consent, ...age }), // age: { ageConfirmed, termsVersion } (Terms 3.2)
   })
 }
 
