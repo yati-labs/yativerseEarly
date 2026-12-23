@@ -453,10 +453,10 @@ async function sparkCall(path, method = 'GET', body) {
   return data
 }
 
-/** Spark usage credit: balance, expiry, recent charges, rates. Owner of a Spark Business account only. */
+/** Spark credits: balance, expiry, recent charges, rates. Owner of a Spark Business account only. */
 export const getSparkWallet = () => sparkCall('spark/wallet')
-/** Starts a card payment for $50, $100 or $250 of credit. Credit is added only after the payment succeeds. */
-export const startSparkTopUp = (amountDollars) => sparkCall('spark/wallet/topup', 'POST', { amountDollars })
+/** Starts a card payment for a credit pack { dollars, credits }. Credits are added only after the payment succeeds. The server refuses if the page showed an old pack. */
+export const startSparkTopUp = (pack) => sparkCall('spark/wallet/topup', 'POST', { amountDollars: pack.dollars, credits: pack.credits })
 export const dismissScalePrompt = () => sparkCall('spark/scale/dismiss', 'POST', {})
 export const saveSparkAutoTopUp = (settings) => sparkCall('spark/wallet/auto', 'POST', settings)
 

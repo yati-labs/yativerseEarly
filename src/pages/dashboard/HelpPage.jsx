@@ -22,9 +22,9 @@ const SECTIONS = [
     ['How do I cancel?', 'Plan, then Cancel. A Spark plan ends after the billing month you paid for. You can undo a cancellation with Keep my plan until it takes effect.'],
   ] },
   { title: 'Spark and usage credits', items: [
-    ['What are credits?', 'Credits pay for the AI and data Spark uses when it works for you. 1 credit is $0.20 of usage at list rates. Each Spark user gets 250 credits every billing month.'],
+    ['What are credits?', 'Credits pay for the AI and data Spark uses when it works for you. Bigger jobs use more. Each Spark user gets 250 credits every billing month.'],
     ['Do unused credits roll over?', 'Included monthly credits do not roll over. Credits you add yourself last 12 months and are used after the included ones.'],
-    ['What is automatic top-up?', 'Optional. When your balance drops below 50 credits we add the amount you choose, never above the monthly limit you set. You can turn it off any time.'],
+    ['What is automatic top-up?', 'Optional. When your balance drops below 50 credits we charge your saved card for the pack you choose, never above the monthly limit you set. You can turn it off any time.'],
     ['What if credits run out?', 'Spark jobs pause until you add credits or your included credits renew. Work already finished is charged.'],
   ] },
   { title: 'Recording and privacy', items: [
