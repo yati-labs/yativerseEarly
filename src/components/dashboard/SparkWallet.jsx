@@ -14,7 +14,7 @@ const usd = (n) => `$${Number(n || 0).toLocaleString('en-US', { minimumFractionD
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '')
 
 /** Spark Business credits: balance, what expires when, buy more by card, optional automatic top-up. Owner only. */
-export default function SparkWallet() {
+export default function SparkWallet({ cardOnFile = true }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [pay, setPay] = useState(null) // { clientSecret }
@@ -34,6 +34,8 @@ export default function SparkWallet() {
   if (!data) return <p className="text-sm text-flow-ink/70">Loading your Spark credits…</p>
   const w = data.wallet
   const auto = w.auto
+  // Credits bought in the iPhone app have no end date.
+  const nextExpiry = w.paidLots.map((l) => l.expiresAt).filter(Boolean).sort()[0]
   const packs = creditPacks(w)
   const n0 = (n) => Number(n).toLocaleString('en-US')
 
@@ -72,7 +74,7 @@ export default function SparkWallet() {
       )}
       <ul className="mt-3 space-y-1 text-sm text-flow-ink/75">
         <li>{cr(w.includedDollars)} included this month{w.includedExpiresAt ? `, renews ${day(w.includedExpiresAt)}. Unused included credits do not roll over.` : '.'}</li>
-        <li>{cr(w.paidDollars)} added by you{w.paidLots.length ? `. Earliest expiry ${day(w.paidLots[0].expiresAt)}; added credits last 12 months.` : '.'}</li>
+        <li>{cr(w.paidDollars)} added by you{nextExpiry ? `. Earliest expiry ${day(nextExpiry)}.` : '.'}</li>
         <li>{cr(w.spentThisCycleDollars)} used this month.</li>
       </ul>
 
@@ -89,6 +91,8 @@ export default function SparkWallet() {
         </div>
       )}
 
+      {/* Automatic top-up charges a card saved here. Someone who only pays Apple has none. */}
+      {cardOnFile && <>
       <h4 className="mt-5 font-display text-sm font-bold">Automatic top-up<InfoTip title="How it works">When you drop below 50 credits we charge your saved card for the pack you choose, never above your monthly limit. If the charge fails nothing is added and we email you once a day at most.</InfoTip></h4>
       <p className="mt-1 text-xs text-flow-ink/70">Off unless you turn it on. When you drop below 50 credits we charge your saved card for the pack you choose, never more than your monthly limit.</p>
       <label className="mt-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={auto.enabled} disabled={busy} onChange={(e) => saveAuto({ enabled: e.target.checked })} /> Turn on automatic top-up</label>
@@ -99,11 +103,13 @@ export default function SparkWallet() {
         </div>
       )}
 
+      </>}
+
       {data.ledger.length > 0 && (
         <details className="mt-5 text-sm">
           <summary className="cursor-pointer font-semibold">Recent activity</summary>
           <ul className="mt-2 space-y-1 text-flow-ink/75">
-            {data.ledger.map((l, i) => <li key={i}>{day(l.at)} · {l.kind === 'usage' ? 'Spark usage' : l.kind === 'topup' ? 'Credits added' : l.kind === 'reversal' ? 'Charge reversed' : 'Monthly credits'} · {cr(l.dollars)}</li>)}
+            {data.ledger.map((l, i) => <li key={i}>{day(l.at)} · {l.kind === 'usage' ? 'Spark usage' : l.kind === 'topup' ? 'Credits added' : l.kind === 'reversal' ? 'Charge reversed' : l.kind === 'refund' ? 'Refunded credits removed' : 'Monthly credits'} · {cr(l.dollars)}</li>)}
           </ul>
         </details>
       )}

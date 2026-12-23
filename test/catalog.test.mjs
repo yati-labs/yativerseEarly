@@ -66,3 +66,13 @@ test('customers are never shown a dollar value for a credit', () => {
     assert.doesNotMatch(readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8'), /\$0\.20|of listed usage/, f)
   }
 })
+
+test('plans billed by Apple are named, dated, and pointed at Apple', async () => {
+  const { appleBilled, appleBilledText } = await import('../src/lib/appleBilling.js')
+  const p = { billing: { thread: { by: 'apple', renewsAt: '2027-01-22', autoRenew: true }, spark: { by: 'website' } } }
+  assert.deepEqual(appleBilled(p), { thread: true, spark: false })
+  assert.match(appleBilledText(p, (d) => d), /Thread plan is billed by Apple and renews on 2027-01-22\. To change or cancel/)
+  assert.match(appleBilledText({ billing: { spark: { by: 'apple', renewsAt: 'X', autoRenew: false } } }, (d) => d), /^Spark is billed by Apple and ends on X\./)
+  assert.deepEqual(appleBilled({ planIds: ['capture-plus'] }), { thread: false, spark: false }) // an older server says nothing about billing
+  assert.deepEqual(appleBilled(null), { thread: false, spark: false })
+})
