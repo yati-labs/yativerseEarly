@@ -55,8 +55,8 @@ test('monthly allowance in credits', () => {
 })
 
 test('extra credits: packs come from the server, and an older server still shows what it sells', () => {
-  const packs = [{ dollars: 50, credits: 50 }, { dollars: 100, credits: 100 }]
-  assert.deepEqual(creditPacks({ topUpPacks: packs, topUpOptions: [50, 100] }), packs)
+  const packs = [{ dollars: 49, credits: 50 }, { dollars: 89, credits: 100 }]
+  assert.deepEqual(creditPacks({ topUpPacks: packs, topUpOptions: [49, 89] }), packs)
   assert.deepEqual(creditPacks({ topUpOptions: [50] }), [{ dollars: 50, credits: 250 }])
   assert.deepEqual(creditPacks(null), [])
 })
