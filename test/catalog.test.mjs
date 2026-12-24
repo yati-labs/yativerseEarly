@@ -55,8 +55,8 @@ test('monthly allowance in credits', () => {
 })
 
 test('extra credits: packs come from the server, and an older server still shows what it sells', () => {
-  const packs = [{ dollars: 50, credits: 50 }, { dollars: 100, credits: 100 }]
-  assert.deepEqual(creditPacks({ topUpPacks: packs, topUpOptions: [50, 100] }), packs)
+  const packs = [{ dollars: 49, credits: 50 }, { dollars: 89, credits: 100 }]
+  assert.deepEqual(creditPacks({ topUpPacks: packs, topUpOptions: [49, 89] }), packs)
   assert.deepEqual(creditPacks({ topUpOptions: [50] }), [{ dollars: 50, credits: 250 }])
   assert.deepEqual(creditPacks(null), [])
 })
@@ -75,4 +75,13 @@ test('plans billed by Apple are named, dated, and pointed at Apple', async () =>
   assert.match(appleBilledText({ billing: { spark: { by: 'apple', renewsAt: 'X', autoRenew: false } } }, (d) => d), /^Spark is billed by Apple and ends on X\./)
   assert.deepEqual(appleBilled({ planIds: ['capture-plus'] }), { thread: false, spark: false }) // an older server says nothing about billing
   assert.deepEqual(appleBilled(null), { thread: false, spark: false })
+})
+
+test('18 and older only: no page still allows or mentions teen users', async () => {
+  const { readFileSync } = await import('node:fs')
+  for (const f of ['src/legal/termsText.jsx', 'src/pages/PrivacyPolicy.jsx', 'src/pages/Checkout.jsx', 'src/pages/Order.jsx', 'src/components/dashboard/AccountGate.jsx']) {
+    const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8')
+    assert.doesNotMatch(text, /13\s?(–|-|to)\s?17|under 13|teen|parental/i, f)
+    assert.match(text, /18 (years old|or older)/, f)
+  }
 })

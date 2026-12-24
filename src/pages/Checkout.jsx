@@ -49,11 +49,8 @@ export default function Checkout() {
   const selection = useMemo(() => loadSelection(), [])
   const [email, setEmail] = useState(getStoredEmail() || '')
   const [consent, setConsent] = useState(false)
-  // Terms 3.3: the adult buyer confirms they are 18 or older; for a user aged 13 to 17 a parent or guardian also gives their name and approval.
+  // Terms 3.2: the buyer confirms that they, and anyone who will use the purchase, are 18 or older.
   const [ageOk, setAgeOk] = useState(false)
-  const [teen, setTeen] = useState(false)
-  const [guardianName, setGuardianName] = useState('')
-  const [guardianOk, setGuardianOk] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [session, setSession] = useState(null) // { clientSecret, quote }
@@ -75,14 +72,12 @@ export default function Checkout() {
     e.preventDefault()
     setError('')
     if (!emailOk) { setError('Please enter a valid email address.'); return }
-    if (!ageOk) { setError('Please confirm you are 18 or older to make this purchase.'); return }
-    if (teen && guardianName.trim().length < 2) { setError('Please enter the full name of the parent or guardian.'); return }
-    if (teen && !guardianOk) { setError('Please confirm the parent or guardian approval to continue.'); return }
+    if (!ageOk) { setError('Please confirm that you and anyone who will use this are 18 or older.'); return }
     if (hasPlan && !consent) { setError('Please confirm the plan terms to continue.'); return }
     if (!stripePromise) { setError('Payment is not available right now. Please try again later or email support@yativerse.ai.'); return }
     setBusy(true)
     try {
-      const res = await createOrderCheckout({ email: email.trim(), selection, consent, age: { ageConfirmed: ageOk, teenUser: teen, guardianName: teen ? guardianName.trim() : '', guardianConfirmed: teen && guardianOk, termsVersion: TERMS_VERSION } })
+      const res = await createOrderCheckout({ email: email.trim(), selection, consent, age: { ageConfirmed: ageOk, termsVersion: TERMS_VERSION } })
       track('order_payment_started', { device: selection.deviceId })
       setSession(res)
     } catch (err) {
@@ -119,28 +114,11 @@ export default function Checkout() {
                   </div>
 
                   <fieldset className="space-y-3 rounded-2xl border border-[#21200b]/10 bg-white p-4 font-body text-sm leading-6 text-[#21200b]/80">
-                    <legend className="px-1 font-semibold text-[#21200b]">Are you above 18 years to make this transaction?</legend>
+                    <legend className="px-1 font-semibold text-[#21200b]">Are you 18 or older?</legend>
                     <label className="flex items-start gap-3">
                       <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} className="mt-1 h-4 w-4 flex-shrink-0 accent-[#21200b]" />
-                      <span>Yes, I am 18 or older and I am making this purchase myself. Only an adult can pay or authorize recurring charges (see section 3 of our <Link to="/terms" className="underline" target="_blank" data-leave-guard-ignore>Terms</Link>).</span>
+                      <span>Yes, I am 18 or older, I am making this purchase myself, and anyone who will use it is 18 or older. yAtIverse is for adults only (see section 3 of our <Link to="/terms" className="underline" target="_blank" data-leave-guard-ignore>Terms</Link>).</span>
                     </label>
-                    <label className="flex items-start gap-3">
-                      <input type="checkbox" checked={teen} onChange={(e) => setTeen(e.target.checked)} className="mt-1 h-4 w-4 flex-shrink-0 accent-[#21200b]" />
-                      <span>I am buying this for a user aged 13 to 17.</span>
-                    </label>
-                    {teen && (
-                      <div className="space-y-3 border-t border-[#21200b]/10 pt-3">
-                        <div>
-                          <label htmlFor="co-guardian" className="mb-1 block font-semibold text-[#21200b]">Name of Parent or Guardian</label>
-                          <input id="co-guardian" type="text" autoComplete="name" value={guardianName} onChange={(e) => setGuardianName(e.target.value)} maxLength={120}
-                            className="w-full rounded-xl border border-[#21200b]/15 bg-white px-4 py-3 text-[#21200b] focus:border-[#21200b] focus:outline-none" />
-                        </div>
-                        <label className="flex items-start gap-3">
-                          <input type="checkbox" checked={guardianOk} onChange={(e) => setGuardianOk(e.target.checked)} className="mt-1 h-4 w-4 flex-shrink-0 accent-[#21200b]" />
-                          <span>I am the parent or legal guardian of the identified user aged 13–17. I authorize the permitted use described in section 3 of the Terms, accept the Terms as the adult account owner, and personally approve the transaction shown.</span>
-                        </label>
-                      </div>
-                    )}
                   </fieldset>
 
                   {hasPlan && (

@@ -12,7 +12,7 @@ const TOC = [
   ["storage", "Storage, security and retention"],
   ["sharing", "Who we share information with"],
   ["rights", "Your choices and rights"],
-  ["children", "Children"],
+  ["children", "People under 18"],
   ["changes", "Changes to this policy"],
   ["contact", "Contact us"],
 ];
@@ -23,6 +23,7 @@ export default function PrivacyPolicy() {
       <SEO path="/privacy-policy" {...ROUTE_SEO["/privacy-policy"]} />
       <LegalLayout
         title="Privacy Policy"
+        updated="December 22, 2026"
         toc={TOC}
         intro={
           <>
@@ -234,10 +235,10 @@ export default function PrivacyPolicy() {
           people read it except with your permission, for security, or where the law requires it.
         </p>
 
-        <H2 id="children">8. Children</H2>
+        <H2 id="children">8. People under 18</H2>
         <p>
-          yAtIverse is not directed to children under 13, and we do not knowingly collect personal information from them. If you
-          believe a child has given us information, contact us and we will delete it. People aged 13 to 17 may use only the features our Terms allow, with the permission of a parent or legal guardian (Terms, section 3). Credit card transactions and payments are for people 18 or older only; see our Terms.
+          yAtIverse is only for people 18 or older, and we do not knowingly collect account information from anyone under 18. If you
+          believe someone under 18 has an account, contact us and we will delete it. See section 3 of our Terms.
         </p>
 
         <H2 id="changes">9. Changes to this policy</H2>

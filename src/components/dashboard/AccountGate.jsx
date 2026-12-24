@@ -78,11 +78,11 @@ function TermsScreen({ version }) {
     <Shell labelledBy="terms-title">
       <h1 id="terms-title" className="font-display text-xl font-bold">Review and accept our Terms</h1>
       <p className="mt-3 text-sm text-[#21200b]/80">
-        Please read our <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">Terms and Conditions</a> (version {version}) before you continue. They cover billing and refunds, the rules for recording other people, and how disputes are resolved, including binding arbitration with a 30-day opt-out (section 32). Teen users aged 13 to 17 need a parent or guardian’s permission (section 3).
+        Please read our <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">Terms and Conditions</a> (version {version}) before you continue. They cover billing and refunds, the rules for recording other people, and how disputes are resolved, including binding arbitration with a 30-day opt-out (section 32). You must be 18 or older to use yAtIverse (section 3).
       </p>
       <label className="mt-4 flex items-start gap-3 text-sm text-[#21200b]/90">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[#21200b]" />
-        <span>I have read and agree to the Terms and Conditions. I understand that only people 18 or older can make purchases or payments.</span>
+        <span>I am 18 or older, and I have read and agree to the Terms and Conditions.</span>
       </label>
       {error && <p role="alert" className="mt-3 text-sm font-medium text-[#B42318]">{error}</p>}
       <div className="mt-5 flex flex-col gap-2">
